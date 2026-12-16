@@ -2,7 +2,7 @@
 
 Golden test helpers of the oito2_ui packages: the real fonts and a tolerant comparator that accepts anti-aliasing noise and fails on visual changes.
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
@@ -17,7 +17,7 @@ Golden test helpers of the oito2_ui packages: the real fonts and a tolerant comp
 
 ## Overview
 
-oito2_ui_test_utils is part of the [oito2_ui](https://github.com/oito2/oito2_ui) design system. The oito2_ui packages use it in their golden tests, and apps built on oito2_ui can use it in theirs.
+oito2_ui_test_utils is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system. The oito2_ui packages use it in their golden tests, and apps built on oito2_ui can use it in theirs.
 
 - `loadGoldenFonts` loads Inter, the Lucide icons and, when the package under test bundles them, JetBrains Mono and the Material icons, so goldens show real glyphs instead of the test font's boxes. The fonts come from the packages the test depends on, such as `oito2_ui` and `oito2_ui_syntax`.
 - `installGoldenComparator` replaces the golden comparator with `TolerantGoldenComparator`.

@@ -28,4 +28,4 @@ class _EditorState extends State<Editor> {
 }
 ```
 
-The [oito2_ui showcase](https://oito2.github.io/oito2_ui/) shows every component of the oito2_ui packages, live, with its documentation. Its source is the [`example`](https://github.com/oito2/oito2_ui/tree/main/example) app of the repository.
+The [oito2_ui showcase](https://oito2.github.io/oito2_ui_flutter/) shows every component of the oito2_ui packages, live, with its documentation. Its source is the [`example`](https://github.com/oito2/oito2_ui_flutter/tree/main/example) app of the repository.

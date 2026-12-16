@@ -2,11 +2,11 @@
 
 oito2_ui file components on the official file_selector plugin: a file upload with a drop zone, previews and validation, and a download trigger.
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![Oito2FileUpload with its drop zone, accepted types and size limit in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui/main/packages/oito2_ui_files/doc/screenshot.png)
+![Oito2FileUpload with its drop zone, accepted types and size limit in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui_files/doc/screenshot.png)
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ oito2_ui file components on the official file_selector plugin: a file upload wit
 
 ## Overview
 
-oito2_ui_files is part of the [oito2_ui](https://github.com/oito2/oito2_ui) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_files is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2FileUpload` picks files with the system dialog or takes them dropped on its zone, with previews, size and type validation and the reason for each refused file.
 - `Oito2FileUploadController` holds the chosen and the refused files, with the accepted types, the file count and the size limit.
@@ -86,10 +86,10 @@ class _UploadState extends State<Upload> {
 
 ## Documentation
 
-- [Showcase and documentation site](https://oito2.github.io/oito2_ui/): every component, live, with its API reference and guides.
+- [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [CHANGELOG](CHANGELOG.md)
-- [Source repository](https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui_files)
-- [Issue tracker](https://github.com/oito2/oito2_ui/issues)
+- [Source repository](https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui_files)
+- [Issue tracker](https://github.com/oito2/oito2_ui_flutter/issues)
 
 ## License
 

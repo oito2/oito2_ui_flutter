@@ -1,9 +1,9 @@
 name: oito2_ui_files
 description: "oito2_ui file components on the official file_selector plugin: a file upload with a drop zone, previews and validation, and a download trigger."
-version: 0.3.0
-homepage: https://oito2.github.io/oito2_ui/
-repository: https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui_files
-issue_tracker: https://github.com/oito2/oito2_ui/issues
+version: 0.3.1
+homepage: https://oito2.github.io/oito2_ui_flutter/
+repository: https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui_files
+issue_tracker: https://github.com/oito2/oito2_ui_flutter/issues
 
 screenshots:
   - description: "Oito2FileUpload with its drop zone, accepted types and size limit in the oito2_ui showcase."

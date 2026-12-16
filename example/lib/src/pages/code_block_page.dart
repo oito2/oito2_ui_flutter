@@ -65,7 +65,7 @@ done''',
 <!doctype html>
 <html lang="en">
   <body class="page">
-    <a href="https://oito2.github.io/oito2_ui/">Showcase</a>
+    <a href="https://oito2.github.io/oito2_ui_flutter/">Showcase</a>
   </body>
 </html>''',
   'sql': '''

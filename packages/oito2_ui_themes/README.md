@@ -2,11 +2,11 @@
 
 The 13 named color presets for oito2_ui: Everforest, Rosé Pine, Nord, Dracula/Alucard and Catppuccin, mapped to complete, WCAG-checked oito2 schemes.
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![The Everforest Light theme preset applied to the Material theme page of the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui/main/packages/oito2_ui_themes/doc/screenshot.png)
+![The Everforest Light theme preset applied to the Material theme page of the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui_themes/doc/screenshot.png)
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ The 13 named color presets for oito2_ui: Everforest, Rosé Pine, Nord, Dracula/A
 
 ## Overview
 
-oito2_ui_themes is part of the [oito2_ui](https://github.com/oito2/oito2_ui) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_themes is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2ThemePreset` lists the presets, each with its `label`, its brightness, its role colors and a ready `ThemeData` from `theme()`.
 - High-contrast variants of every preset through `theme(highContrast: true)`.
@@ -57,10 +57,10 @@ List<String> names() => [
 
 ## Documentation
 
-- [Showcase and documentation site](https://oito2.github.io/oito2_ui/): every component, live, with its API reference and guides.
+- [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [CHANGELOG](CHANGELOG.md)
-- [Source repository](https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui_themes)
-- [Issue tracker](https://github.com/oito2/oito2_ui/issues)
+- [Source repository](https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui_themes)
+- [Issue tracker](https://github.com/oito2/oito2_ui_flutter/issues)
 
 ## License
 

@@ -3,7 +3,7 @@
   <img alt="oito2_ui by OITO2 Labs — Material 3 design system for Flutter apps on every platform" src="docs/img/github-header-light.svg" width="100%">
 </picture>
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ This repository is a Dart workspace with the oito2_ui packages and their showcas
 - **Components:** buttons, fields, lists, menus, dialogs, title bars, sidebars, status bars and more, styled with the oito2 tokens.
 - **Themes:** light, dark and high-contrast schemes, the system accent color, corner roundness and density, and 13 named color presets.
 - **Desktop integration:** client-side or server-side window decorations by desktop environment, window buttons in the system layout, and the system settings kept in sync while the app runs.
-- **Showcase:** every component, live, with its API reference and guides, at <https://oito2.github.io/oito2_ui/>.
+- **Showcase:** every component, live, with its API reference and guides, at <https://oito2.github.io/oito2_ui_flutter/>.
 
 ## Packages
 
@@ -57,7 +57,7 @@ flutter pub add oito2_ui material_ui
 To run the showcase from a clone:
 
 ```bash
-git clone https://github.com/oito2/oito2_ui.git
+git clone https://github.com/oito2/oito2_ui_flutter.git
 cd oito2_ui
 flutter pub get
 cd example
@@ -76,7 +76,7 @@ flutter test
 | Folder | Content |
 |---|---|
 | `packages/` | The published packages. |
-| `example/` | The showcase app, published at <https://oito2.github.io/oito2_ui/>. |
+| `example/` | The showcase app, published at <https://oito2.github.io/oito2_ui_flutter/>. |
 | `tools/parity/` | The design data exported as JSON fixtures for the sibling implementations; see its [README](tools/parity/README.md). |
 | `tool/generate_docs.dart` | Regenerates the API reference and changelogs shown by the showcase; `--check` fails when they are stale. |
 | `tool/check_web_build.dart` | Checks a web build of the showcase. |
@@ -103,7 +103,7 @@ A `vX.Y.Z` tag creates the GitHub release: its notes come from the package CHANG
 
 ## Documentation
 
-- [Showcase and documentation site](https://oito2.github.io/oito2_ui/): every component, live, with its API reference and guides.
+- [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [Showcase app README](example/README.md): running and building the showcase.
 
 ## License

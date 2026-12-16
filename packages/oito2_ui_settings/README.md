@@ -2,11 +2,11 @@
 
 System integration for oito2_ui: desktop environment detection, window button layout, accent color, high contrast, and the corner roundness and density of COSMIC.
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![The system settings read by oito2_ui_settings on the Foundation page of the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui/main/packages/oito2_ui_settings/doc/screenshot.png)
+![The system settings read by oito2_ui_settings on the Foundation page of the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui_settings/doc/screenshot.png)
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ System integration for oito2_ui: desktop environment detection, window button la
 
 ## Overview
 
-oito2_ui_settings is part of the [oito2_ui](https://github.com/oito2/oito2_ui) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_settings is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2Settings.load` reads the platform, the desktop environment, the window button layout, the accent color, high contrast, the color scheme, reduced motion, the text scale and, on COSMIC, the corner roundness and the interface density.
 - On Linux it reads GSettings, the desktop configuration files (such as those of KDE and COSMIC) and the XDG desktop portal; elsewhere it reads the platform accent color and brightness.
@@ -72,10 +72,10 @@ class App extends StatelessWidget {
 
 ## Documentation
 
-- [Showcase and documentation site](https://oito2.github.io/oito2_ui/): every component, live, with its API reference and guides.
+- [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [CHANGELOG](CHANGELOG.md)
-- [Source repository](https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui_settings)
-- [Issue tracker](https://github.com/oito2/oito2_ui/issues)
+- [Source repository](https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui_settings)
+- [Issue tracker](https://github.com/oito2/oito2_ui_flutter/issues)
 
 ## License
 

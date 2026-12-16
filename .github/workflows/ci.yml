@@ -143,9 +143,9 @@ jobs:
       # from the site itself, under the GitHub Pages project path.
       - name: Build web
         working-directory: example
-        run: flutter build web --release --no-web-resources-cdn --base-href /oito2_ui/
+        run: flutter build web --release --no-web-resources-cdn --base-href /oito2_ui_flutter/
       - name: Check the web build
-        run: dart run tool/check_web_build.dart example/build/web /oito2_ui/
+        run: dart run tool/check_web_build.dart example/build/web /oito2_ui_flutter/
       - name: Cache the HTML validator
         id: vnu-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

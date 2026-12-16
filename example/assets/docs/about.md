@@ -19,4 +19,4 @@ oito2_ui is free software under the GNU General Public License, version 3 or lat
 
 ## Source
 
-The source code, the issue tracker and the releases are on [GitHub](https://github.com/oito2/oito2_ui).
+The source code, the issue tracker and the releases are on [GitHub](https://github.com/oito2/oito2_ui_flutter).

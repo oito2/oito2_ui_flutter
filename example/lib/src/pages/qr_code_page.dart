@@ -33,7 +33,7 @@ class QrCodePage extends StatefulWidget {
 
 class _QrCodePageState extends State<QrCodePage> {
   final _text = TextEditingController(
-    text: 'https://oito2.github.io/oito2_ui/',
+    text: 'https://oito2.github.io/oito2_ui_flutter/',
   );
   Oito2QrErrorLevel _level = Oito2QrErrorLevel.medium;
   bool _rounded = false;
@@ -90,7 +90,7 @@ class _QrCodePageState extends State<QrCodePage> {
         const ExamplePanel(
           region: 'preview',
           // #region preview
-          child: Oito2QrCode(data: 'https://oito2.github.io/oito2_ui/'),
+          child: Oito2QrCode(data: 'https://oito2.github.io/oito2_ui_flutter/'),
           // #endregion
         ),
         const DocHeading('Usage'),

@@ -39,7 +39,8 @@ class HoverCardPage extends StatelessWidget {
           region: 'preview',
           // #region preview
           child: Oito2HoverCard(
-            cardBuilder: (context) => const Text('github.com/oito2/oito2_ui'),
+            cardBuilder: (context) =>
+                const Text('github.com/oito2/oito2_ui_flutter'),
             child: TextButton(onPressed: () {}, child: const Text('oito2_ui')),
           ),
           // #endregion
@@ -120,7 +121,8 @@ class HoverCardPage extends StatelessWidget {
           child: Oito2HoverCard(
             placement: Oito2PopoverPlacement.top,
             showArrow: false,
-            cardBuilder: (context) => const Text('github.com/oito2/oito2_ui'),
+            cardBuilder: (context) =>
+                const Text('github.com/oito2/oito2_ui_flutter'),
             child: TextButton(
               onPressed: () {},
               child: const Text('Repository'),

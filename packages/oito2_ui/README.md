@@ -2,11 +2,11 @@
 
 Material 3 design system for oito2 apps on Linux, Windows, macOS, iOS, Android and Web, with desktop-grade density and the oito2 brand colors.
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![The oito2_ui showcase: an app skeleton with the title bar, sidebar, content, context panel and status bar, built only from kit widgets.](https://raw.githubusercontent.com/oito2/oito2_ui/main/packages/oito2_ui/doc/screenshot.png)
+![The oito2_ui showcase: an app skeleton with the title bar, sidebar, content, context panel and status bar, built only from kit widgets.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui/doc/screenshot.png)
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ Material 3 design system for oito2 apps on Linux, Windows, macOS, iOS, Android a
 
 ## Overview
 
-The core package of the [oito2_ui](https://github.com/oito2/oito2_ui) design system for Flutter apps on the desktop, mobile and the web; the other oito2_ui packages build on it.
+The core package of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web; the other oito2_ui packages build on it.
 
 - **Themes**: `Oito2Theme.light`, `Oito2Theme.dark`, `Oito2Theme.fromColors`, `Oito2Theme.fromSystem` and `Oito2Theme.fromPreferences`, with high-contrast variants, three corner roundness levels (`Oito2Roundness`), three densities (`Oito2Density`) and the bundled Inter font; `Oito2AppearancePanel` lets the user pick them.
 - **Window chrome**: `Oito2WindowTitleBar` and `Oito2HeaderBar` with the window buttons of GNOME, KDE, XFCE, COSMIC, Windows and macOS, client-side or server-side decorations (`Oito2DecorationMode`), and `Oito2StatusBar`.
@@ -85,10 +85,10 @@ The library builds on `material_ui`; import it instead of `package:flutter/mater
 
 ## Documentation
 
-- [Showcase and documentation site](https://oito2.github.io/oito2_ui/): every component, live, with its API reference and guides.
+- [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [CHANGELOG](CHANGELOG.md)
-- [Source repository](https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui)
-- [Issue tracker](https://github.com/oito2/oito2_ui/issues)
+- [Source repository](https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui)
+- [Issue tracker](https://github.com/oito2/oito2_ui_flutter/issues)
 
 ## License
 

@@ -25,7 +25,7 @@ class _SignState extends State<Sign> {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      const Oito2QrCode(data: 'https://oito2.github.io/oito2_ui/'),
+      const Oito2QrCode(data: 'https://oito2.github.io/oito2_ui_flutter/'),
       Oito2SignaturePad(controller: _signature),
       TextButton(
         onPressed: () => debugPrint(_signature.toSvg()),
@@ -36,4 +36,4 @@ class _SignState extends State<Sign> {
 }
 ```
 
-The [oito2_ui showcase](https://oito2.github.io/oito2_ui/) shows every component of the oito2_ui packages, live, with its documentation. Its source is the [`example`](https://github.com/oito2/oito2_ui/tree/main/example) app of the repository.
+The [oito2_ui showcase](https://oito2.github.io/oito2_ui_flutter/) shows every component of the oito2_ui packages, live, with its documentation. Its source is the [`example`](https://github.com/oito2/oito2_ui_flutter/tree/main/example) app of the repository.

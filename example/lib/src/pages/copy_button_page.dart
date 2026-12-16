@@ -42,12 +42,12 @@ class CopyButtonPage extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  'git clone https://github.com/oito2/oito2_ui.git',
+                  'git clone https://github.com/oito2/oito2_ui_flutter.git',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               Oito2CopyButton(
-                text: 'git clone https://github.com/oito2/oito2_ui.git',
+                text: 'git clone https://github.com/oito2/oito2_ui_flutter.git',
               ),
             ],
           ),
@@ -96,7 +96,7 @@ class CopyButtonPage extends StatelessWidget {
             // #region field
             child: Oito2CopyField(
               labelText: 'Share link',
-              value: 'https://oito2.github.io/oito2_ui/',
+              value: 'https://oito2.github.io/oito2_ui_flutter/',
             ),
             // #endregion
           ),

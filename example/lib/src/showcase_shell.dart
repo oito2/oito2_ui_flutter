@@ -35,7 +35,7 @@ const _settingsId = '#settings';
 
 /// The GitHub URL of the repository folder that holds the page sources.
 const _sourceUrl =
-    'https://github.com/oito2/oito2_ui/blob/main/example/lib/src/pages/';
+    'https://github.com/oito2/oito2_ui_flutter/blob/main/example/lib/src/pages/';
 
 /// The showcase shell, in the oito2 frame and islands layout: a bar with
 /// the sidebar toggle, the Pages, View and Help menus, the command search

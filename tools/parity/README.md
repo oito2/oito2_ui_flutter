@@ -46,7 +46,7 @@ test` can't run them. `PARITY_OUT=<dir>` writes the files somewhere else.
 ## Consuming
 
 Copy the files from a commit or tag of this repository, for example from
-`https://raw.githubusercontent.com/oito2/oito2_ui/<ref>/tools/parity/fixtures/<name>.json`,
+`https://raw.githubusercontent.com/oito2/oito2_ui_flutter/<ref>/tools/parity/fixtures/<name>.json`,
 and record the commit SHA next to the copy. `manifest.json` tells which
 versions produced the data. A weekly job in each consumer can compare its
 copy with `main` to learn that `oito2_ui` moved.

@@ -2,11 +2,11 @@
 
 Syntax highlighting for oito2_ui: code colored with the oito2 color schemes, in pure Dart, plus a ready-made code block widget.
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![A Dart snippet highlighted by Oito2CodeBlock in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui/main/packages/oito2_ui_syntax/doc/screenshot.png)
+![A Dart snippet highlighted by Oito2CodeBlock in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui_syntax/doc/screenshot.png)
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ Syntax highlighting for oito2_ui: code colored with the oito2 color schemes, in 
 
 ## Overview
 
-oito2_ui_syntax is part of the [oito2_ui](https://github.com/oito2/oito2_ui) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_syntax is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2Highlighter` colors code with `re_highlight` and the `Oito2SyntaxPalette` of the current theme.
 - `Oito2CodeBlock` shows highlighted code with line numbers, highlighted lines and a copy button, in the bundled JetBrains Mono font.
@@ -62,10 +62,10 @@ bool ignored() =>
 
 ## Documentation
 
-- [Showcase and documentation site](https://oito2.github.io/oito2_ui/): every component, live, with its API reference and guides.
+- [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [CHANGELOG](CHANGELOG.md)
-- [Source repository](https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui_syntax)
-- [Issue tracker](https://github.com/oito2/oito2_ui/issues)
+- [Source repository](https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui_syntax)
+- [Issue tracker](https://github.com/oito2/oito2_ui_flutter/issues)
 
 ## License
 

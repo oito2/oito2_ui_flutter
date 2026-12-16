@@ -37,6 +37,7 @@ coverage/
 # AI assistant settings (machine-specific)
 .claude/
 .codex/
+.gemini/
 *.local.json
 
 # Golden test diffs written on failure

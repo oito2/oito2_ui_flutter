@@ -1,9 +1,9 @@
 name: oito2_ui
 description: Material 3 design system for oito2 apps on Linux, Windows, macOS, iOS, Android and Web, with desktop-grade density and the oito2 brand colors.
-version: 0.3.0
-homepage: https://oito2.github.io/oito2_ui/
-repository: https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui
-issue_tracker: https://github.com/oito2/oito2_ui/issues
+version: 0.3.1
+homepage: https://oito2.github.io/oito2_ui_flutter/
+repository: https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui
+issue_tracker: https://github.com/oito2/oito2_ui_flutter/issues
 
 screenshots:
   - description: "The oito2_ui showcase: an app skeleton with the title bar, sidebar, content, context panel and status bar, built only from kit widgets."

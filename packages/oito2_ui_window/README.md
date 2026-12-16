@@ -2,11 +2,11 @@
 
 Window chrome integration for oito2_ui: client-side decorations and window controls on Linux, Windows and macOS.
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.50-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![The title bar with window controls in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui/main/packages/oito2_ui_window/doc/screenshot.png)
+![The title bar with window controls in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui_window/doc/screenshot.png)
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ Window chrome integration for oito2_ui: client-side decorations and window contr
 
 ## Overview
 
-oito2_ui_window is part of the [oito2_ui](https://github.com/oito2/oito2_ui) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_window is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2Window.ensureInitialized` hides the native title bar (keeping the macOS traffic lights) and returns an `Oito2WindowController` backed by `window_manager`.
 - Client-side or server-side decorations by the desktop: the app draws its title bar on Windows, macOS, GNOME, COSMIC, KDE Plasma, Budgie and Pantheon, and the system draws it on Cinnamon, Xfce, MATE, LXQt, Unity, tiling window managers and unknown desktops. `ensureInitialized(decoration: ...)` picks one instead, and the controller, an `Oito2WindowDecorator`, switches them while the app runs. With server-side decorations `Oito2WindowTitleBar` is a toolbar below the system title bar, without window buttons, and the app draws no resize edges.
@@ -89,10 +89,10 @@ if (window case final Oito2WindowDecorator decorator) {
 
 ## Documentation
 
-- [Showcase and documentation site](https://oito2.github.io/oito2_ui/): every component, live, with its API reference and guides.
+- [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [CHANGELOG](CHANGELOG.md)
-- [Source repository](https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui_window)
-- [Issue tracker](https://github.com/oito2/oito2_ui/issues)
+- [Source repository](https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui_window)
+- [Issue tracker](https://github.com/oito2/oito2_ui_flutter/issues)
 
 ## License
 

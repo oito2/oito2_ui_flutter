@@ -2,11 +2,11 @@
 
 Optional oito2_ui components with heavier or niche needs: QR codes, a signature pad, an image cropper and a website-style navigation menu.
 
-[![CI](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![Oito2QrCode drawing a QR code in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui/main/packages/oito2_ui_extras/doc/screenshot.png)
+![Oito2QrCode drawing a QR code in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui_extras/doc/screenshot.png)
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ Optional oito2_ui components with heavier or niche needs: QR codes, a signature 
 
 ## Overview
 
-oito2_ui_extras is part of the [oito2_ui](https://github.com/oito2/oito2_ui) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_extras is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2QrCode` draws a QR code for any text.
 - `Oito2SignaturePad` with `Oito2SignatureController` captures a signature and exports it as SVG or as an image.
@@ -64,7 +64,7 @@ class _SignState extends State<Sign> {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      const Oito2QrCode(data: 'https://oito2.github.io/oito2_ui/'),
+      const Oito2QrCode(data: 'https://oito2.github.io/oito2_ui_flutter/'),
       Oito2SignaturePad(controller: _signature),
       TextButton(
         onPressed: () => debugPrint(_signature.toSvg()),
@@ -77,10 +77,10 @@ class _SignState extends State<Sign> {
 
 ## Documentation
 
-- [Showcase and documentation site](https://oito2.github.io/oito2_ui/): every component, live, with its API reference and guides.
+- [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [CHANGELOG](CHANGELOG.md)
-- [Source repository](https://github.com/oito2/oito2_ui/tree/main/packages/oito2_ui_extras)
-- [Issue tracker](https://github.com/oito2/oito2_ui/issues)
+- [Source repository](https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui_extras)
+- [Issue tracker](https://github.com/oito2/oito2_ui_flutter/issues)
 
 ## License
 
