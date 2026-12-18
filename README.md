@@ -77,7 +77,8 @@ flutter test
 |---|---|
 | `packages/` | The published packages. |
 | `example/` | The showcase app, published at <https://oito2.github.io/oito2_ui_flutter/>. |
-| `tools/parity/` | The design data exported as JSON fixtures for the sibling implementations; see its [README](tools/parity/README.md). |
+| `tools/conformance/` | Runs the conformance vectors of the OITO2 UI specification against the packages; see its [README](tools/conformance/README.md). |
+| `tool/sync_conformance.dart` | Copies the conformance vectors of an OITO2 UI release into `tools/conformance`. |
 | `tool/generate_docs.dart` | Regenerates the API reference and changelogs shown by the showcase; `--check` fails when they are stale. |
 | `tool/check_web_build.dart` | Checks a web build of the showcase. |
 

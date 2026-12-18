@@ -199,10 +199,7 @@ void main() {
             line.trim().substring(2),
         });
       }
-      final expected = {
-        for (final member in _workspaceMembers())
-          if (member != 'tools/parity') member,
-      };
+      final expected = _workspaceMembers().toSet();
       expect(matrices, hasLength(2));
       for (final matrix in matrices) {
         expect(matrix, expected);

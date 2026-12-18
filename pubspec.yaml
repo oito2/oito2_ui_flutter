@@ -16,7 +16,7 @@ workspace:
   - packages/oito2_ui_files
   - packages/oito2_ui_test_utils
   - example
-  - tools/parity
+  - tools/conformance
 
 dev_dependencies:
   analyzer: ^14.5.0
