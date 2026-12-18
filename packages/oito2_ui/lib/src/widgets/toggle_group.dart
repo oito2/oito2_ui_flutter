@@ -23,6 +23,7 @@ import '../tokens/geometry.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// A button of an [Oito2ToggleGroup].
 @immutable
@@ -326,7 +327,7 @@ class _ToggleItemSurfaceState extends State<_ToggleItemSurface> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.enabled ? widget.onTap : null,
         child: AnimatedContainer(
-          duration: motionDuration(context, const Duration(milliseconds: 100)),
+          duration: motionDuration(context, Oito2Motion.fast),
           decoration: BoxDecoration(
             color: color,
             borderRadius: Oito2ShapeTheme.of(context).fullAll,

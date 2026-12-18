@@ -21,6 +21,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'touch_target.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// A clickable surface that shows hover, keyboard focus and selection.
 ///
@@ -93,7 +94,7 @@ class _InteractiveSurfaceState extends State<_InteractiveSurface> {
         onEnter: (_) => hover(true),
         onExit: (_) => hover(false),
         child: AnimatedContainer(
-          duration: motionDuration(context, const Duration(milliseconds: 120)),
+          duration: motionDuration(context, Oito2Motion.fast),
           decoration: BoxDecoration(
             borderRadius: widget.borderRadius,
             border: _focused

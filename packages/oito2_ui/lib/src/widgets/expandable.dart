@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// Where [Oito2Expandable] places its expand button.
 enum Oito2ExpandButtonPosition {
@@ -126,7 +127,7 @@ class _Oito2ExpandableState extends State<Oito2Expandable> {
     final padding = widget.padding.resolve(Directionality.of(context));
     final icon = AnimatedRotation(
       turns: _expanded ? 0.5 : 0,
-      duration: motionDuration(context, const Duration(milliseconds: 200)),
+      duration: motionDuration(context, Oito2Motion.normal),
       child: Icon(
         LucideIcons.chevron_down,
         size: Oito2Sizes.iconSize,
@@ -201,8 +202,8 @@ class _Oito2ExpandableState extends State<Oito2Expandable> {
           child: reduced
               ? body
               : AnimatedSize(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
+                  duration: Oito2Motion.normal,
+                  curve: Oito2Motion.standard,
                   alignment: AlignmentDirectional.topStart,
                   child: body,
                 ),

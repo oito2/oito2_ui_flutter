@@ -156,7 +156,7 @@ class _Oito2FileDropZoneState extends State<Oito2FileDropZone> {
           onTap: enabled ? _choose : null,
           borderRadius: Oito2ShapeTheme.of(context).mAll,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
+            duration: Oito2Motion.fast,
             constraints: BoxConstraints(minHeight: widget.minHeight),
             alignment: Alignment.center,
             decoration: BoxDecoration(

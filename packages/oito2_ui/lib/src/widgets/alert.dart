@@ -25,6 +25,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'info.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// An inline message about the state of a page or a task, tinted by its
 /// [type], with an icon, a [title], a [message], [actions] and an
@@ -439,7 +440,7 @@ class _StackChild extends StatefulWidget {
 
 class _StackChildState extends State<_StackChild>
     with SingleTickerProviderStateMixin {
-  static const _duration = Duration(milliseconds: 200);
+  static const _duration = Oito2Motion.normal;
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -448,7 +449,7 @@ class _StackChildState extends State<_StackChild>
   );
   late final CurvedAnimation _curved = CurvedAnimation(
     parent: _controller,
-    curve: Curves.easeOutCubic,
+    curve: Oito2Motion.standard,
   );
 
   @override

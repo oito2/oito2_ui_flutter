@@ -27,6 +27,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// How an [Oito2ChoiceChipBar] lays out chips that don't fit.
 enum Oito2ChoiceChipBarStyle {
@@ -153,13 +154,13 @@ class _Oito2ChoiceChipBarState extends State<Oito2ChoiceChipBar> {
       position.minScrollExtent,
       position.maxScrollExtent,
     );
-    final duration = motionDuration(context, const Duration(milliseconds: 200));
+    final duration = motionDuration(context, Oito2Motion.slow);
     duration == Duration.zero
         ? _controller.jumpTo(target)
         : _controller.animateTo(
             target,
             duration: duration,
-            curve: Curves.easeOut,
+            curve: Oito2Motion.standard,
           );
   }
 
@@ -775,11 +776,8 @@ class Oito2PageIndicator extends StatelessWidget {
                       height: math.max(minTargetSize, dotSize),
                       alignment: Alignment.center,
                       child: AnimatedContainer(
-                        duration: motionDuration(
-                          context,
-                          const Duration(milliseconds: 200),
-                        ),
-                        curve: Curves.easeOut,
+                        duration: motionDuration(context, Oito2Motion.normal),
+                        curve: Oito2Motion.standard,
                         width: i == page ? selectedWidth : dotSize,
                         height: dotSize,
                         decoration: BoxDecoration(

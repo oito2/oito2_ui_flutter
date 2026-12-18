@@ -26,6 +26,7 @@ import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// The window edge an [Oito2Sheet] slides in from.
 enum Oito2SheetSide {
@@ -81,7 +82,7 @@ Future<T?> showOito2Sheet<T>(
     'initialSnap must index snapPoints.',
   );
   final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-  final duration = reduced ? Duration.zero : const Duration(milliseconds: 250);
+  final duration = reduced ? Duration.zero : Oito2Motion.slow;
   final config = _SheetConfig(
     side: side,
     dismissible: dismissible,
@@ -396,7 +397,7 @@ class _SheetFrameState extends State<_SheetFrame>
   List<double>? get _snaps => _config.snapPoints;
 
   static CurvedAnimation _curve(Animation<double> parent) =>
-      CurvedAnimation(parent: parent, curve: Curves.easeOutCubic);
+      CurvedAnimation(parent: parent, curve: Oito2Motion.standard);
 
   @override
   void didUpdateWidget(_SheetFrame oldWidget) {
@@ -424,11 +425,7 @@ class _SheetFrameState extends State<_SheetFrame>
     }
     _settle
       ..value = _drag
-      ..animateTo(
-        to,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-      );
+      ..animateTo(to, duration: Oito2Motion.slow, curve: Oito2Motion.standard);
   }
 
   /// Moves a bottom sheet to the snap point at [index], clamped to the

@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// A section listed by an [Oito2TableOfContents].
 @immutable
@@ -213,8 +214,8 @@ class _Oito2TableOfContentsState extends State<Oito2TableOfContents> {
     final reduced = MediaQuery.maybeDisableAnimationsOf(this.context) ?? false;
     Scrollable.ensureVisible(
       context,
-      duration: reduced ? Duration.zero : const Duration(milliseconds: 300),
-      curve: Curves.easeOutCubic,
+      duration: reduced ? Duration.zero : Oito2Motion.slow,
+      curve: Oito2Motion.standard,
     );
   }
 

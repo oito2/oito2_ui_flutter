@@ -13,6 +13,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
+    show Oito2SizeTokens, Oito2SpacingTokens;
+
 /// How round the corners of components are, in the three levels of the
 /// COSMIC desktop.
 enum Oito2Roundness {
@@ -50,31 +53,31 @@ enum Oito2Density {
 /// spacing should follow the density too.
 abstract final class Oito2Spacing {
   /// Extra-extra-small spacing: 2.
-  static const double xxs = 2;
+  static const double xxs = Oito2SpacingTokens.xxs;
 
   /// Extra-small spacing: 4.
-  static const double xs = 4;
+  static const double xs = Oito2SpacingTokens.xs;
 
   /// Small spacing: 8.
-  static const double sm = 8;
+  static const double sm = Oito2SpacingTokens.sm;
 
   /// Medium spacing: 12.
-  static const double md = 12;
+  static const double md = Oito2SpacingTokens.md;
 
   /// Large spacing: 16.
-  static const double lg = 16;
+  static const double lg = Oito2SpacingTokens.lg;
 
   /// 20, the default padding around page content.
-  static const double page = 20;
+  static const double page = Oito2SpacingTokens.page;
 
   /// Extra-large spacing: 24.
-  static const double xl = 24;
+  static const double xl = Oito2SpacingTokens.xl;
 
   /// Extra-extra-large spacing: 32.
-  static const double xxl = 32;
+  static const double xxl = Oito2SpacingTokens.xxl;
 
   /// The largest spacing: 48.
-  static const double xxxl = 48;
+  static const double xxxl = Oito2SpacingTokens.xxxl;
 }
 
 /// Size tokens for controls and chrome.
@@ -82,46 +85,47 @@ abstract final class Oito2Sizes {
   /// Height of buttons and single-line input fields on pointer platforms:
   /// 40, the same as on touch platforms. The items inside a title bar keep
   /// the compact [titleBarItemHeight].
-  static const double buttonHeight = 40;
+  static const double buttonHeight = Oito2SizeTokens.buttonHeight;
 
   /// Height of buttons and single-line input fields on touch platforms:
   /// 40, with the tap target padded to [minTouchTarget].
-  static const double touchButtonHeight = 40;
+  static const double touchButtonHeight = Oito2SizeTokens.touchButtonHeight;
 
   /// Height of the window title bar: 40.
-  static const double titleBarHeight = 40;
+  static const double titleBarHeight = Oito2SizeTokens.titleBarHeight;
 
   /// Height of the buttons, fields and other items placed inside the
   /// title bar on pointer platforms: 32.
-  static const double titleBarItemHeight = 32;
+  static const double titleBarItemHeight = Oito2SizeTokens.titleBarItemHeight;
 
   /// Height of the status bar at the bottom of a window: 26.
-  static const double statusBarHeight = 26;
+  static const double statusBarHeight = Oito2SizeTokens.statusBarHeight;
 
   /// Default icon size, for icons inside controls on pointer platforms:
   /// 16.
-  static const double iconSize = 16;
+  static const double iconSize = Oito2SizeTokens.iconSize;
 
   /// Large icon size, for icons inside controls on touch platforms and for
   /// navigation on pointer platforms: 20.
-  static const double iconSizeLarge = 20;
+  static const double iconSizeLarge = Oito2SizeTokens.iconSizeLarge;
 
   /// Thickness of linear progress bars, Material and oito2 alike: 6.
-  static const double progressHeight = 6;
+  static const double progressHeight = Oito2SizeTokens.progressHeight;
 
   /// Width of the focus border around a focused control: 2.
-  static const double focusBorderWidth = 2;
+  static const double focusBorderWidth = Oito2SizeTokens.focusBorderWidth;
 
   /// Size of a round window control button: 24.
-  static const double windowControlSize = 24;
+  static const double windowControlSize = Oito2SizeTokens.windowControlSize;
 
   /// Width of a Windows-style rectangular window control button: 46.
-  static const double windowsWindowControlWidth = 46;
+  static const double windowsWindowControlWidth =
+      Oito2SizeTokens.windowsWindowControlWidth;
 
   /// Minimum target size for pointer input, from WCAG 2.2 criterion 2.5.8:
   /// 24.
-  static const double minPointerTarget = 24;
+  static const double minPointerTarget = Oito2SizeTokens.minPointerTarget;
 
   /// Minimum target size for touch input, from the Material guidelines: 48.
-  static const double minTouchTarget = 48;
+  static const double minTouchTarget = Oito2SizeTokens.minTouchTarget;
 }

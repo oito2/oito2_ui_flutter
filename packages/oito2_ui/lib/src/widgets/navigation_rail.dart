@@ -21,6 +21,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// A destination of an [Oito2NavigationRail] or an `Oito2NavigationPage`.
 @immutable
@@ -306,8 +307,8 @@ class _Oito2NavigationRailState extends State<Oito2NavigationRail> {
       container: true,
       explicitChildNodes: true,
       child: AnimatedContainer(
-        duration: reduced ? Duration.zero : const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
+        duration: reduced ? Duration.zero : Oito2Motion.slow,
+        curve: Oito2Motion.standard,
         width: style.width,
         color: widget.backgroundColor ?? chromeColorsOf(context).sidebar,
         clipBehavior: Clip.hardEdge,

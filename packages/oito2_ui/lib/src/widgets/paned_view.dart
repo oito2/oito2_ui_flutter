@@ -22,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/oito2_localizations.dart';
 import 'resize_handle.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// The side of an [Oito2PanedView] its pane is placed on.
 enum Oito2PaneSide {
@@ -148,14 +149,11 @@ class _Oito2PanedViewState extends State<Oito2PanedView>
     super.didUpdateWidget(oldWidget);
     _requested = null;
     if (widget.collapsed != oldWidget.collapsed) {
-      _shown.duration = motionDuration(
-        context,
-        const Duration(milliseconds: 200),
-      );
+      _shown.duration = motionDuration(context, Oito2Motion.slow);
       unawaited(
         widget.collapsed
-            ? _shown.animateTo(0, curve: Curves.easeOutCubic)
-            : _shown.animateTo(1, curve: Curves.easeOutCubic),
+            ? _shown.animateTo(0, curve: Oito2Motion.standard)
+            : _shown.animateTo(1, curve: Oito2Motion.standard),
       );
     }
   }

@@ -6,6 +6,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `Oito2Motion`: the four animation durations of OITO2 UI (`fast` 100 ms, `normal` 160 ms, `slow` 240 ms, `emphasis` 360 ms) and the `standard` easing curve.
+
+### Changed
+
+- The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
+- Every animation uses `Oito2Motion`: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. They all use the standard easing.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed

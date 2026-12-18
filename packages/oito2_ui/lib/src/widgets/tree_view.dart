@@ -43,6 +43,7 @@ import 'toggles.dart';
 import 'touch_target.dart';
 import 'type_ahead.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// The expanded, selected and checked nodes of an [Oito2TreeView], by
 /// node value.
@@ -1538,7 +1539,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
                   duration:
                       MediaQuery.maybeDisableAnimationsOf(context) ?? false
                       ? Duration.zero
-                      : const Duration(milliseconds: 150),
+                      : Oito2Motion.normal,
                   child: Icon(
                     rtl ? LucideIcons.chevron_left : LucideIcons.chevron_right,
                     size: 16,

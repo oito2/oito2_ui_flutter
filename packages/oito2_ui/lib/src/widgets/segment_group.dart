@@ -23,6 +23,7 @@ import '../tokens/geometry.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// A choice of an [Oito2SegmentGroup].
 @immutable
@@ -305,11 +306,8 @@ class _Oito2SegmentGroupState<T> extends State<Oito2SegmentGroup<T>> {
           if (marker != null)
             AnimatedPositioned.fromRect(
               rect: marker,
-              duration: motionDuration(
-                context,
-                const Duration(milliseconds: 150),
-              ),
-              curve: Curves.easeOut,
+              duration: motionDuration(context, Oito2Motion.normal),
+              curve: Oito2Motion.standard,
               child: DecoratedBox(decoration: _markerDecoration()),
             ),
           _intrinsicWidthIfVertical(

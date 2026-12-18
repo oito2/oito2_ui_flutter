@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/spacing_theme.dart';
 import 'anchored_panel.dart';
+import '../tokens/motion.dart';
 
 /// One step of an [Oito2Tour].
 @immutable
@@ -176,7 +177,7 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
   int _watchRun = 0;
   late final AnimationController _move = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 250),
+    duration: Oito2Motion.slow,
   );
   final _layerKey = GlobalKey();
   Rect? _target;
@@ -235,9 +236,7 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
     _shownIndex = index;
     _from = _displayed;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _move.duration = reduced
-        ? Duration.zero
-        : const Duration(milliseconds: 250);
+    _move.duration = reduced ? Duration.zero : Oito2Motion.slow;
     _move.forward(from: 0);
     final targetContext = _controller.steps[index].target?.currentContext;
     if (targetContext != null) {
@@ -290,7 +289,7 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
     final target = _target;
     final from = _from;
     if (target == null || from == null || _move.isCompleted) return target;
-    return Rect.lerp(from, target, Curves.easeOutCubic.transform(_move.value));
+    return Rect.lerp(from, target, Oito2Motion.standard.transform(_move.value));
   }
 
   /// Moves a [Oito2TourStep.waitForTap] step on when [event] lands inside

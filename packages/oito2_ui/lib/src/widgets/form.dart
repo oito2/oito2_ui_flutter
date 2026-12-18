@@ -24,6 +24,7 @@ import 'alert.dart';
 import 'info.dart';
 import 'row_drag.dart' show announceTo;
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// Tracks the fields of an [Oito2Form]: validates them, leads the user to
 /// the first invalid one and tells whether any value changed.
@@ -154,8 +155,8 @@ class Oito2FormController extends ChangeNotifier {
       Scrollable.ensureVisible(
         context,
         alignment: 0.5,
-        duration: motionDuration(context, const Duration(milliseconds: 200)),
-        curve: Curves.easeOutCubic,
+        duration: motionDuration(context, Oito2Motion.slow),
+        curve: Oito2Motion.standard,
       ),
     );
     field.formFieldFocusNode?.requestFocus();

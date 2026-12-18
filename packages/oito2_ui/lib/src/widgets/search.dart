@@ -23,6 +23,7 @@ import 'form.dart';
 import 'text_form_field_state.dart';
 import 'touch_target.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// A search text field with a search icon and a clear button that appears
 /// while it has text.
@@ -318,10 +319,7 @@ class _Oito2SearchTitleFieldState extends State<Oito2SearchTitleField> {
         alignment: AlignmentDirectional.centerStart,
         children: [
           AnimatedSwitcher(
-            duration: motionDuration(
-              context,
-              const Duration(milliseconds: 150),
-            ),
+            duration: motionDuration(context, Oito2Motion.normal),
             layoutBuilder: (current, previous) => Stack(
               alignment: AlignmentDirectional.centerStart,
               children: [...previous, ?current],

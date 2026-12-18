@@ -24,6 +24,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// The space that a Material tab bar adds below each tab for its indicator.
 const double _indicatorWeight = 2;
@@ -285,7 +286,7 @@ class _Oito2VerticalTabBarState extends State<Oito2VerticalTabBar> {
   void _select(int index) {
     _controller!.animateTo(
       index,
-      duration: motionDuration(context, kTabScrollDuration),
+      duration: motionDuration(context, Oito2Motion.normal),
     );
     widget.onTap?.call(index);
   }

@@ -28,6 +28,7 @@ import '../tokens/colors.dart';
 import 'info.dart';
 import 'progress.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// Where an [Oito2Toaster] stacks its toasts.
 enum Oito2ToasterPlacement {
@@ -451,20 +452,18 @@ class _ToastViewState extends State<_ToastView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 220),
+    duration: Oito2Motion.slow,
   );
   late final CurvedAnimation _curved = CurvedAnimation(
     parent: _controller,
-    curve: Curves.easeOutCubic,
+    curve: Oito2Motion.standard,
   );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _controller.duration = reduced
-        ? Duration.zero
-        : const Duration(milliseconds: 220);
+    _controller.duration = reduced ? Duration.zero : Oito2Motion.slow;
     if (_controller.isDismissed && !widget.closing) _controller.forward();
   }
 

@@ -17,6 +17,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens/motion.dart';
+
 /// How an [Oito2Swap] changes between its two widgets.
 enum Oito2SwapEffect {
   /// A cross-fade.
@@ -45,7 +47,7 @@ class Oito2Swap extends StatelessWidget {
     required this.off,
     required this.on,
     this.effect = Oito2SwapEffect.fade,
-    this.duration = const Duration(milliseconds: 200),
+    this.duration = Oito2Motion.normal,
   });
 
   /// Whether [on] is shown.
@@ -68,8 +70,8 @@ class Oito2Swap extends StatelessWidget {
     final instant = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return AnimatedSwitcher(
       duration: instant ? Duration.zero : duration,
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
+      switchInCurve: Oito2Motion.standard,
+      switchOutCurve: Oito2Motion.standard,
       transitionBuilder: (child, animation) => switch (effect) {
         Oito2SwapEffect.fade => FadeTransition(
           opacity: animation,

@@ -56,6 +56,7 @@ export 'src/theme/page_transitions.dart';
 export 'src/theme/theme_data.dart';
 export 'src/tokens/colors.dart';
 export 'src/tokens/geometry.dart';
+export 'src/tokens/motion.dart';
 export 'src/tokens/typography.dart';
 export 'src/widgets/account_switcher.dart';
 export 'src/widgets/alert.dart';

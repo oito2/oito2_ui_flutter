@@ -25,6 +25,7 @@ import 'password_strength.dart';
 import 'text_form_field_state.dart';
 import 'touch_target.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// A password text field with a button that shows or hides the text and
 /// a warning while Caps Lock is on.
@@ -387,10 +388,7 @@ class _StrengthMeter extends StatelessWidget {
             for (var i = 0; i < 4; i++)
               Expanded(
                 child: AnimatedContainer(
-                  duration: motionDuration(
-                    context,
-                    const Duration(milliseconds: 150),
-                  ),
+                  duration: motionDuration(context, Oito2Motion.fast),
                   height: 4,
                   decoration: BoxDecoration(
                     color: i < filled

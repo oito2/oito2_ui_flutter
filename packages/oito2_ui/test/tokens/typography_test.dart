@@ -16,6 +16,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
+import 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
+    show Oito2TextStyleToken, Oito2TypographyTokens;
 
 /// The fifteen Material 3 text styles of [t], from displayLarge to
 /// labelSmall.
@@ -35,6 +37,25 @@ List<TextStyle> _styles(TextTheme t) => [
   t.labelLarge!,
   t.labelMedium!,
   t.labelSmall!,
+];
+
+/// The fifteen styles of the OITO2 UI type scale, in the order of [_styles].
+const _scale = <Oito2TextStyleToken>[
+  Oito2TypographyTokens.scaleDisplayLarge,
+  Oito2TypographyTokens.scaleDisplayMedium,
+  Oito2TypographyTokens.scaleDisplaySmall,
+  Oito2TypographyTokens.scaleHeadlineLarge,
+  Oito2TypographyTokens.scaleHeadlineMedium,
+  Oito2TypographyTokens.scaleHeadlineSmall,
+  Oito2TypographyTokens.scaleTitleLarge,
+  Oito2TypographyTokens.scaleTitleMedium,
+  Oito2TypographyTokens.scaleTitleSmall,
+  Oito2TypographyTokens.scaleBodyLarge,
+  Oito2TypographyTokens.scaleBodyMedium,
+  Oito2TypographyTokens.scaleBodySmall,
+  Oito2TypographyTokens.scaleLabelLarge,
+  Oito2TypographyTokens.scaleLabelMedium,
+  Oito2TypographyTokens.scaleLabelSmall,
 ];
 
 void main() {
@@ -80,6 +101,29 @@ void main() {
           theme.labelLarge!,
         ]) {
           expect(style.fontWeight, FontWeight.w600);
+          expect(
+            style.fontWeight!.value,
+            Oito2TypographyTokens.fontWeightEmphasis,
+          );
+        }
+      });
+
+      test('matches the type scale of the design tokens', () {
+        // The theme localizes the text theme over the English geometry.
+        final styles = _styles(
+          Typography.material2021().englishLike.merge(theme),
+        );
+        for (var i = 0; i < styles.length; i++) {
+          final style = styles[i];
+          final token = _scale[i];
+          expect(style.fontSize, token.fontSize, reason: '$token');
+          expect(style.fontWeight!.value, token.fontWeight, reason: '$token');
+          expect(style.letterSpacing, token.letterSpacing, reason: '$token');
+          expect(
+            style.height,
+            closeTo(token.lineHeight, 0.005),
+            reason: '$token',
+          );
         }
       });
 

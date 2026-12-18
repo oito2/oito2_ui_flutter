@@ -236,7 +236,7 @@ class _Oito2NavigationMenuState extends State<Oito2NavigationMenu> {
               turns: open ? 0.5 : 0,
               duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false
                   ? Duration.zero
-                  : const Duration(milliseconds: 150),
+                  : Oito2Motion.normal,
               child: const Icon(LucideIcons.chevron_down, size: 16),
             ),
         ],
@@ -303,10 +303,8 @@ class _Oito2NavigationMenuState extends State<Oito2NavigationMenu> {
           ),
           if (indicator != null)
             AnimatedPositioned(
-              duration: reduced
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              duration: reduced ? Duration.zero : Oito2Motion.normal,
+              curve: Oito2Motion.standard,
               left: indicator.left + Oito2SpacingTheme.of(context).sm,
               width: indicator.width - Oito2SpacingTheme.of(context).sm * 2,
               top: indicator.bottom - 2,

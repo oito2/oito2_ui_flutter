@@ -14,6 +14,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oito2_ui_tokens/oito2_ui_tokens.dart' show Oito2ColorTokens;
 
 import '../foundation/contrast.dart';
 import '../syntax/syntax_palette.dart';
@@ -383,30 +384,30 @@ class Oito2ColorTheme {
 
 /// Syntax colors of the light base scheme, from the GNOME color palette.
 const _baseLightSyntax = Oito2SyntaxPalette(
-  foreground: Color(0xFF202020),
-  comment: Color(0xFF77767B),
-  keyword: Color(0xFF9141AC),
-  string: Color(0xFF26A269),
-  number: Color(0xFFC64600),
-  function: Color(0xFF1C71D8),
-  type: Color(0xFF2190A4),
-  tag: Color(0xFFC01C28),
-  attribute: Color(0xFF986A44),
-  constant: Color(0xFFD56199),
-  invalid: Color(0xFFE01B24),
+  foreground: Color(Oito2ColorTokens.syntaxLightForeground),
+  comment: Color(Oito2ColorTokens.syntaxLightComment),
+  keyword: Color(Oito2ColorTokens.syntaxLightKeyword),
+  string: Color(Oito2ColorTokens.syntaxLightString),
+  number: Color(Oito2ColorTokens.syntaxLightNumber),
+  function: Color(Oito2ColorTokens.syntaxLightFunction),
+  type: Color(Oito2ColorTokens.syntaxLightType),
+  tag: Color(Oito2ColorTokens.syntaxLightTag),
+  attribute: Color(Oito2ColorTokens.syntaxLightAttribute),
+  constant: Color(Oito2ColorTokens.syntaxLightConstant),
+  invalid: Color(Oito2ColorTokens.syntaxLightInvalid),
 );
 
 /// Syntax colors of the dark base scheme, from the GNOME color palette.
 const _baseDarkSyntax = Oito2SyntaxPalette(
-  foreground: Color(0xFFF7F7F7),
-  comment: Color(0xFF9A9996),
-  keyword: Color(0xFFDC8ADD),
-  string: Color(0xFF8FF0A4),
-  number: Color(0xFFFFA348),
-  function: Color(0xFF99C1F1),
-  type: Color(0xFF93DDC2),
-  tag: Color(0xFFF66151),
-  attribute: Color(0xFFF9F06B),
-  constant: Color(0xFFF49AC1),
-  invalid: Color(0xFFFF7B63),
+  foreground: Color(Oito2ColorTokens.syntaxDarkForeground),
+  comment: Color(Oito2ColorTokens.syntaxDarkComment),
+  keyword: Color(Oito2ColorTokens.syntaxDarkKeyword),
+  string: Color(Oito2ColorTokens.syntaxDarkString),
+  number: Color(Oito2ColorTokens.syntaxDarkNumber),
+  function: Color(Oito2ColorTokens.syntaxDarkFunction),
+  type: Color(Oito2ColorTokens.syntaxDarkType),
+  tag: Color(Oito2ColorTokens.syntaxDarkTag),
+  attribute: Color(Oito2ColorTokens.syntaxDarkAttribute),
+  constant: Color(Oito2ColorTokens.syntaxDarkConstant),
+  invalid: Color(Oito2ColorTokens.syntaxDarkInvalid),
 );

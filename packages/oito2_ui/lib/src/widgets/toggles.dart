@@ -24,9 +24,10 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// The duration of the toggle state animations.
-const _toggleDuration = Duration(milliseconds: 150);
+const _toggleDuration = Oito2Motion.fast;
 
 /// Whether [theme] targets touch input, which the oito2 theme marks with
 /// padded tap targets.
@@ -206,7 +207,7 @@ class _ToggleWidgetState extends State<_Toggle>
   );
   late final CurvedAnimation _curve = CurvedAnimation(
     parent: _position,
-    curve: Curves.easeInOut,
+    curve: Oito2Motion.standard,
   );
   bool _hovered = false;
   bool _pressed = false;

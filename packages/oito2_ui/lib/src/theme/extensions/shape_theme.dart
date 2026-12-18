@@ -17,6 +17,8 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:oito2_ui_tokens/oito2_ui_tokens.dart' show Oito2RadiusTokens;
+
 import '../../tokens/geometry.dart';
 
 /// The corner radii of components for one [Oito2Roundness].
@@ -48,36 +50,36 @@ class Oito2ShapeTheme extends ThemeExtension<Oito2ShapeTheme> {
   /// The [Oito2Roundness.round] scale: 4, 8, 16, 32 and a pill.
   static const round = Oito2ShapeTheme(
     roundness: Oito2Roundness.round,
-    xs: 4,
-    s: 8,
-    m: 16,
-    l: 32,
-    full: pill,
+    xs: Oito2RadiusTokens.roundXs,
+    s: Oito2RadiusTokens.roundS,
+    m: Oito2RadiusTokens.roundM,
+    l: Oito2RadiusTokens.roundL,
+    full: Oito2RadiusTokens.roundFull,
   );
 
   /// The [Oito2Roundness.slightlyRound] scale: 2, then 8 for every other
   /// step.
   static const slightlyRound = Oito2ShapeTheme(
     roundness: Oito2Roundness.slightlyRound,
-    xs: 2,
-    s: 8,
-    m: 8,
-    l: 8,
-    full: 8,
+    xs: Oito2RadiusTokens.slightlyRoundXs,
+    s: Oito2RadiusTokens.slightlyRoundS,
+    m: Oito2RadiusTokens.slightlyRoundM,
+    l: Oito2RadiusTokens.slightlyRoundL,
+    full: Oito2RadiusTokens.slightlyRoundFull,
   );
 
   /// The [Oito2Roundness.square] scale: 2 for every step.
   static const square = Oito2ShapeTheme(
     roundness: Oito2Roundness.square,
-    xs: 2,
-    s: 2,
-    m: 2,
-    l: 2,
-    full: 2,
+    xs: Oito2RadiusTokens.squareXs,
+    s: Oito2RadiusTokens.squareS,
+    m: Oito2RadiusTokens.squareM,
+    l: Oito2RadiusTokens.squareL,
+    full: Oito2RadiusTokens.squareFull,
   );
 
   /// A radius large enough to round any control into a pill: 9999.
-  static const double pill = 9999;
+  static const double pill = Oito2RadiusTokens.roundFull;
 
   /// Returns the scale of [roundness].
   static Oito2ShapeTheme forRoundness(Oito2Roundness roundness) =>

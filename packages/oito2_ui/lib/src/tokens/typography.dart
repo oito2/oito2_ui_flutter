@@ -14,6 +14,8 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
+    show Oito2TypographyTokens;
 
 /// Typography tokens: the bundled Inter font and the oito2 [TextTheme].
 abstract final class Oito2Typography {
@@ -24,35 +26,30 @@ abstract final class Oito2Typography {
   static const String fontFamily = 'packages/oito2_ui/Inter';
 
   /// System font families used for glyphs Inter lacks, in order.
-  static const List<String> fontFamilyFallback = [
-    'Ubuntu',
-    'Cantarell',
-    'Roboto',
-    'Segoe UI',
-    'SF Pro Text',
-    'Noto Sans',
-  ];
+  static const List<String> fontFamilyFallback =
+      Oito2TypographyTokens.fontFamilyFallback;
 
   /// Font size of [TextTheme.titleLarge], the page title: 22.
-  static const double pageTitleSize = 22;
+  static const double pageTitleSize = Oito2TypographyTokens.fontSizePageTitle;
 
   /// Font size of [TextTheme.titleMedium], the section title: 15.
-  static const double sectionTitleSize = 15;
+  static const double sectionTitleSize =
+      Oito2TypographyTokens.fontSizeSectionTitle;
 
   /// Font size of [TextTheme.bodyLarge]: 16.
-  static const double bodyLargeSize = 16;
+  static const double bodyLargeSize = Oito2TypographyTokens.fontSizeBodyLarge;
 
   /// Font size of [TextTheme.bodyMedium], the body text: 14.
-  static const double bodyMediumSize = 14;
+  static const double bodyMediumSize = Oito2TypographyTokens.fontSizeBodyMedium;
 
   /// Font size of [TextTheme.bodySmall], the small body text: 13.
-  static const double bodySmallSize = 13;
+  static const double bodySmallSize = Oito2TypographyTokens.fontSizeBodySmall;
 
   /// Font size of [TextTheme.labelSmall], the caption: 12.
-  static const double captionSize = 12;
+  static const double captionSize = Oito2TypographyTokens.fontSizeCaption;
 
   /// Font size of monospace text, such as code: 12.
-  static const double monoSize = 12;
+  static const double monoSize = Oito2TypographyTokens.fontSizeMono;
 
   /// Weight applied to headlines, titles and [TextTheme.labelLarge].
   static const FontWeight emphasisWeight = FontWeight.w600;

@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The navigation menu's indicator and chevron use `Oito2Motion.normal` and the standard easing.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed

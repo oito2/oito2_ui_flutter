@@ -33,6 +33,7 @@ import 'avatar.dart';
 import 'info.dart';
 import 'touch_target.dart';
 import 'unsaved_changes.dart';
+import '../tokens/motion.dart';
 
 /// Returns the semantic colors of the closest theme, or colors derived
 /// from its `ColorScheme` and the status palette when the theme wasn't
@@ -428,7 +429,7 @@ bool revealCentered(BuildContext item, {Duration? duration}) {
       .clamp(position.minScrollExtent, position.maxScrollExtent);
   final reduced = MediaQuery.maybeDisableAnimationsOf(item) ?? false;
   if (duration != null && !reduced) {
-    position.animateTo(target, duration: duration, curve: Curves.easeInOut);
+    position.animateTo(target, duration: duration, curve: Oito2Motion.standard);
   } else {
     position.jumpTo(target);
   }

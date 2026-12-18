@@ -15,6 +15,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens/motion.dart';
+
 /// A desktop page transition: the incoming page fades in while sliding a
 /// short distance from the end side, and the outgoing page fades out.
 class Oito2DesktopPageTransitionsBuilder extends PageTransitionsBuilder {
@@ -25,6 +27,10 @@ class Oito2DesktopPageTransitionsBuilder extends PageTransitionsBuilder {
   /// toward the start side, so it comes from the right in left-to-right
   /// text and from the left in right-to-left text.
   static const double slideFraction = 0.04;
+
+  /// Returns [Oito2Motion.slow], for both the push and the pop.
+  @override
+  Duration get transitionDuration => Oito2Motion.slow;
 
   @override
   Widget buildTransitions<T>(
@@ -89,12 +95,12 @@ class _DesktopPageTransitionState extends State<_DesktopPageTransition> {
   void _curve() {
     _incoming = CurvedAnimation(
       parent: widget.animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: Oito2Motion.standard,
+      reverseCurve: Oito2Motion.standard.flipped,
     );
     _outgoing = CurvedAnimation(
       parent: widget.secondaryAnimation,
-      curve: Curves.easeIn,
+      curve: Oito2Motion.standard,
     );
   }
 

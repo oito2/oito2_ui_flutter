@@ -17,6 +17,8 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:oito2_ui_tokens/oito2_ui_tokens.dart' show Oito2DensityTokens;
+
 import '../../tokens/geometry.dart';
 
 /// The inner spacing of components for one [Oito2Density].
@@ -45,38 +47,38 @@ class Oito2SpacingTheme extends ThemeExtension<Oito2SpacingTheme> {
   /// The [Oito2Density.compact] scale: 4, 4, 8, 8, 16, 24 and 32.
   static const compact = Oito2SpacingTheme(
     density: Oito2Density.compact,
-    xs: 4,
-    sm: 4,
-    md: 8,
-    lg: 8,
-    xl: 16,
-    xxl: 24,
-    xxxl: 32,
+    xs: Oito2DensityTokens.compactXs,
+    sm: Oito2DensityTokens.compactSm,
+    md: Oito2DensityTokens.compactMd,
+    lg: Oito2DensityTokens.compactLg,
+    xl: Oito2DensityTokens.compactXl,
+    xxl: Oito2DensityTokens.compactXxl,
+    xxxl: Oito2DensityTokens.compactXxxl,
   );
 
   /// The [Oito2Density.standard] scale, the values of [Oito2Spacing]: 4,
   /// 8, 12, 16, 24, 32 and 48.
   static const standard = Oito2SpacingTheme(
     density: Oito2Density.standard,
-    xs: Oito2Spacing.xs,
-    sm: Oito2Spacing.sm,
-    md: Oito2Spacing.md,
-    lg: Oito2Spacing.lg,
-    xl: Oito2Spacing.xl,
-    xxl: Oito2Spacing.xxl,
-    xxxl: Oito2Spacing.xxxl,
+    xs: Oito2DensityTokens.standardXs,
+    sm: Oito2DensityTokens.standardSm,
+    md: Oito2DensityTokens.standardMd,
+    lg: Oito2DensityTokens.standardLg,
+    xl: Oito2DensityTokens.standardXl,
+    xxl: Oito2DensityTokens.standardXxl,
+    xxxl: Oito2DensityTokens.standardXxxl,
   );
 
   /// The [Oito2Density.spacious] scale: 8, 12, 16, 24, 32, 48 and 64.
   static const spacious = Oito2SpacingTheme(
     density: Oito2Density.spacious,
-    xs: 8,
-    sm: 12,
-    md: 16,
-    lg: 24,
-    xl: 32,
-    xxl: 48,
-    xxxl: 64,
+    xs: Oito2DensityTokens.spaciousXs,
+    sm: Oito2DensityTokens.spaciousSm,
+    md: Oito2DensityTokens.spaciousMd,
+    lg: Oito2DensityTokens.spaciousLg,
+    xl: Oito2DensityTokens.spaciousXl,
+    xxl: Oito2DensityTokens.spaciousXxl,
+    xxxl: Oito2DensityTokens.spaciousXxxl,
   );
 
   /// Returns the scale of [density].

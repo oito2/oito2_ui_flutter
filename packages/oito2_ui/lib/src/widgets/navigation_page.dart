@@ -20,6 +20,7 @@ import 'navigation_rail.dart';
 import 'page_controller.dart';
 import 'unsaved_changes.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// Top-level navigation between pages that adapts to the available width
 /// and the input.
@@ -177,7 +178,7 @@ class _Oito2NavigationPageState extends State<Oito2NavigationPage>
     final page = KeyedSubtree(
       key: _pageKey,
       child: AnimatedSwitcher(
-        duration: motionDuration(context, const Duration(milliseconds: 150)),
+        duration: motionDuration(context, Oito2Motion.normal),
         child: KeyedSubtree(
           key: ValueKey(index),
           child: widget.pageBuilder(context, index),

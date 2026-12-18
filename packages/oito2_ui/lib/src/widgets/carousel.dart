@@ -27,6 +27,7 @@ import 'chips_and_pages.dart';
 import 'icon_buttons.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// Controls an [Oito2Carousel]: the current page, page changes and
 /// automatic scrolling.
@@ -42,8 +43,8 @@ class Oito2CarouselController extends PageController {
     super.viewportFraction,
     this.autoScroll = false,
     this.autoScrollInterval = const Duration(seconds: 4),
-    this.animationDuration = const Duration(milliseconds: 400),
-    this.animationCurve = Curves.easeInOutCubic,
+    this.animationDuration = Oito2Motion.emphasis,
+    this.animationCurve = Oito2Motion.standard,
   });
 
   /// Whether the carousel advances by itself.

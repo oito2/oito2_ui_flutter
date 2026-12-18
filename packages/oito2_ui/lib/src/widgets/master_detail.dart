@@ -25,6 +25,7 @@ import 'paned_view.dart';
 import 'unsaved_changes.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// Builds the master list tile at [index]; [selected] tells whether its
 /// page is shown and [availableWidth] is the width of the master pane.
@@ -410,10 +411,7 @@ class _Oito2MasterListViewState extends State<Oito2MasterListView> {
       );
       return;
     }
-    revealCentered(
-      tile,
-      duration: animate ? const Duration(milliseconds: 200) : null,
-    );
+    revealCentered(tile, duration: animate ? Oito2Motion.slow : null);
   }
 
   @override

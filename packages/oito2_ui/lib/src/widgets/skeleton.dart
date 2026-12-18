@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// The shapes of an [Oito2Skeleton].
 enum _SkeletonShape { text, circle, rect }
@@ -227,7 +228,7 @@ class Oito2SkeletonSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: motionDuration(context, const Duration(milliseconds: 200)),
+      duration: motionDuration(context, Oito2Motion.normal),
       layoutBuilder: (current, previous) => Stack(
         alignment: AlignmentDirectional.topStart,
         children: [...previous, ?current],

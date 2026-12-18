@@ -14,6 +14,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oito2_ui_tokens/oito2_ui_tokens.dart' show Oito2ColorTokens;
 
 /// The neutral surface, text and border colors of the oito2 base scheme,
 /// for one brightness: slate-tinted grays on white in light mode and on
@@ -43,33 +44,47 @@ class Oito2NeutralPalette {
   /// The light neutral palette.
   static const light = Oito2NeutralPalette(
     brightness: Brightness.light,
-    surface: Color(0xFFFFFFFF),
-    surfaceContainerLowest: Color(0xFFFFFFFF),
-    surfaceContainerLow: Color(0xFFFAFBFB),
-    surfaceContainer: Color(0xFFF5F7F8),
-    surfaceContainerHigh: Color(0xFFF1F3F4),
-    surfaceContainerHighest: Color(0xFFEBEEF0),
-    titleBar: Color(0xFFF5F7F8),
-    onSurface: Color(0xFF0B1520),
-    onSurfaceVariant: Color(0xFF3B5466),
-    outline: Color(0xFF7A8B9A),
-    outlineVariant: Color(0xFFE4E7EA),
+    surface: Color(Oito2ColorTokens.neutralLightSurface),
+    surfaceContainerLowest: Color(
+      Oito2ColorTokens.neutralLightSurfaceContainerLowest,
+    ),
+    surfaceContainerLow: Color(
+      Oito2ColorTokens.neutralLightSurfaceContainerLow,
+    ),
+    surfaceContainer: Color(Oito2ColorTokens.neutralLightSurfaceContainer),
+    surfaceContainerHigh: Color(
+      Oito2ColorTokens.neutralLightSurfaceContainerHigh,
+    ),
+    surfaceContainerHighest: Color(
+      Oito2ColorTokens.neutralLightSurfaceContainerHighest,
+    ),
+    titleBar: Color(Oito2ColorTokens.neutralLightTitleBar),
+    onSurface: Color(Oito2ColorTokens.neutralLightOnSurface),
+    onSurfaceVariant: Color(Oito2ColorTokens.neutralLightOnSurfaceVariant),
+    outline: Color(Oito2ColorTokens.neutralLightOutline),
+    outlineVariant: Color(Oito2ColorTokens.neutralLightOutlineVariant),
   );
 
   /// The dark neutral palette.
   static const dark = Oito2NeutralPalette(
     brightness: Brightness.dark,
-    surface: Color(0xFF202428),
-    surfaceContainerLowest: Color(0xFF171D24),
-    surfaceContainerLow: Color(0xFF22282D),
-    surfaceContainer: Color(0xFF242C32),
-    surfaceContainerHigh: Color(0xFF263037),
-    surfaceContainerHighest: Color(0xFF29343D),
-    titleBar: Color(0xFF22282D),
-    onSurface: Color(0xFFF5F7F8),
-    onSurfaceVariant: Color(0xFFB9C4CE),
-    outline: Color(0xFF8796A4),
-    outlineVariant: Color(0xFF2B3842),
+    surface: Color(Oito2ColorTokens.neutralDarkSurface),
+    surfaceContainerLowest: Color(
+      Oito2ColorTokens.neutralDarkSurfaceContainerLowest,
+    ),
+    surfaceContainerLow: Color(Oito2ColorTokens.neutralDarkSurfaceContainerLow),
+    surfaceContainer: Color(Oito2ColorTokens.neutralDarkSurfaceContainer),
+    surfaceContainerHigh: Color(
+      Oito2ColorTokens.neutralDarkSurfaceContainerHigh,
+    ),
+    surfaceContainerHighest: Color(
+      Oito2ColorTokens.neutralDarkSurfaceContainerHighest,
+    ),
+    titleBar: Color(Oito2ColorTokens.neutralDarkTitleBar),
+    onSurface: Color(Oito2ColorTokens.neutralDarkOnSurface),
+    onSurfaceVariant: Color(Oito2ColorTokens.neutralDarkOnSurfaceVariant),
+    outline: Color(Oito2ColorTokens.neutralDarkOutline),
+    outlineVariant: Color(Oito2ColorTokens.neutralDarkOutlineVariant),
   );
 
   /// Returns [light] or [dark] for [brightness].
@@ -132,22 +147,22 @@ class Oito2NeutralPalette {
 /// [green], [orange], [purple] and [pink] the colors of the brand areas.
 enum Oito2AccentColor {
   /// Blue, the brand action color and the default accent: #008CFF.
-  blue(Color(0xFF008CFF)),
+  blue(Color(Oito2ColorTokens.accentBlue)),
 
   /// Cyan: #12C6EE.
-  cyan(Color(0xFF12C6EE)),
+  cyan(Color(Oito2ColorTokens.accentCyan)),
 
   /// Green: #0FA358.
-  green(Color(0xFF0FA358)),
+  green(Color(Oito2ColorTokens.accentGreen)),
 
   /// Orange: #F2780F.
-  orange(Color(0xFFF2780F)),
+  orange(Color(Oito2ColorTokens.accentOrange)),
 
   /// Purple: #6A3DF0.
-  purple(Color(0xFF6A3DF0)),
+  purple(Color(Oito2ColorTokens.accentPurple)),
 
   /// Pink: #EC2777.
-  pink(Color(0xFFEC2777));
+  pink(Color(Oito2ColorTokens.accentPink));
 
   const Oito2AccentColor(this.color);
 
@@ -180,21 +195,21 @@ class Oito2StatusPalette {
   /// Status colors for light surfaces.
   static const light = Oito2StatusPalette(
     brightness: Brightness.light,
-    success: Color(0xFF127A4E),
-    warning: Color(0xFF90630C),
-    error: Color(0xFFD21E24),
-    info: Color(0xFF006CC4),
-    link: Color(0xFF006CC4),
+    success: Color(Oito2ColorTokens.statusLightSuccess),
+    warning: Color(Oito2ColorTokens.statusLightWarning),
+    error: Color(Oito2ColorTokens.statusLightError),
+    info: Color(Oito2ColorTokens.statusLightInfo),
+    link: Color(Oito2ColorTokens.statusLightLink),
   );
 
   /// Status colors for dark surfaces.
   static const dark = Oito2StatusPalette(
     brightness: Brightness.dark,
-    success: Color(0xFF1AB271),
-    warning: Color(0xFFE09A12),
-    error: Color(0xFFEC777B),
-    info: Color(0xFF2BA0FF),
-    link: Color(0xFF2BA0FF),
+    success: Color(Oito2ColorTokens.statusDarkSuccess),
+    warning: Color(Oito2ColorTokens.statusDarkWarning),
+    error: Color(Oito2ColorTokens.statusDarkError),
+    info: Color(Oito2ColorTokens.statusDarkInfo),
+    link: Color(Oito2ColorTokens.statusDarkLink),
   );
 
   /// Returns [light] or [dark] for [brightness].

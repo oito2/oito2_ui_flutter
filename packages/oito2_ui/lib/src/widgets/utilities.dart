@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/oito2_localizations.dart';
 import '../tokens/geometry.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// Draws a 2-pixel ring in the text-safe primary tone around [child]
 /// while a widget inside it has keyboard focus.
@@ -277,7 +278,7 @@ class _Oito2ScrollViewUndershootState extends State<Oito2ScrollViewUndershoot> {
     final shadow = IgnorePointer(
       child: AnimatedOpacity(
         opacity: visible ? 1 : 0,
-        duration: motionDuration(context, const Duration(milliseconds: 150)),
+        duration: motionDuration(context, Oito2Motion.normal),
         child: Container(
           width: vertical ? null : widget.extent,
           height: vertical ? widget.extent : null,

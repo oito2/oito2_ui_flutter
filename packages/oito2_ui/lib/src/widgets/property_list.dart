@@ -22,6 +22,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'copy.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// The least height of a property row, which fits its copy button.
 const double _rowHeight = 28;
@@ -270,10 +271,7 @@ class _PropertyRowState extends State<_PropertyRow> {
               onFocusChange: (focused) => setState(() => _focused = focused),
               child: AnimatedOpacity(
                 opacity: shown ? 1 : 0,
-                duration: motionDuration(
-                  context,
-                  const Duration(milliseconds: 120),
-                ),
+                duration: motionDuration(context, Oito2Motion.fast),
                 child: SelectionContainer.disabled(
                   child: IconButtonTheme(
                     data: IconButtonThemeData(

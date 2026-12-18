@@ -26,6 +26,7 @@ import '../tokens/geometry.dart';
 import '../tokens/typography.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
+import '../tokens/motion.dart';
 
 /// An entry of an [Oito2Sidebar].
 @immutable
@@ -197,8 +198,8 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
         Theme.of(context).colorScheme.surfaceContainer;
     final spacing = Oito2SpacingTheme.of(context);
     return AnimatedContainer(
-      duration: motionDuration(context, const Duration(milliseconds: 200)),
-      curve: Curves.easeOutCubic,
+      duration: motionDuration(context, Oito2Motion.slow),
+      curve: Oito2Motion.standard,
       width: widget.collapsed ? widget.collapsedWidth : widget.width,
       color: background,
       child: LayoutBuilder(
