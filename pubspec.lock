@@ -429,6 +429,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.3"
+  oito2_ui_tokens:
+    dependency: transitive
+    description:
+      name: oito2_ui_tokens
+      sha256: fdf0fadcae8498a8e9390760c6c2120b459191bf52486101739d32afbc8d9a0b
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.0"
   package_config:
     dependency: transitive
     description:
