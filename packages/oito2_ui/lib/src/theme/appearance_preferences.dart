@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import '../window/window_decoration.dart';
+import 'color_theme.dart';
 
 /// The appearance a user picks for an app: the light or dark style, high
 /// contrast, the accent color, the corner roundness, the spacing density
@@ -34,7 +35,7 @@ class Oito2AppearancePreferences {
   const Oito2AppearancePreferences({
     this.themeMode = ThemeMode.system,
     this.highContrast = false,
-    this.accent = Oito2AccentColor.fallback,
+    this.accent = Oito2ColorTheme.defaultAccent,
     this.followSystemAccent = false,
     this.roundness,
     this.density,

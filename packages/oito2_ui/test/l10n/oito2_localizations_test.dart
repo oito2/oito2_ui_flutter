@@ -91,6 +91,35 @@ void main() {
       );
     });
 
+    test('returns the texts of the OITO2 UI catalog', () {
+      for (final (l10n, strings, locale) in [
+        (const Oito2LocalizationsEn(), const Oito2StringsEn(), 'en'),
+        (const Oito2LocalizationsPtBr(), const Oito2StringsPtBr(), 'pt_BR'),
+      ]) {
+        expect(l10n.localeName, locale);
+        expect(l10n, isA<Oito2Strings>());
+        expect(l10n.closeWindow, strings.closeWindow);
+        expect(l10n.pageOf(2, 5), strings.pageOf(2, 5));
+        expect(
+          l10n.timeAgo(3, Oito2TimeUnit.day),
+          strings.timeAgo(3, Oito2TimeUnit.day),
+        );
+        expect(l10n.saveChanges, strings.saveChanges);
+        expect(l10n.shortcutListSeparator, strings.shortcutListSeparator);
+        expect(
+          l10n.shortcutEntry('Save', ['Ctrl+S', 'F2']),
+          'Save, ${strings.shortcutEntry('', ['Ctrl+S', 'F2']).substring(2)}',
+        );
+      }
+      expect(
+        const Oito2LocalizationsPtBr().shortcutEntry('Salvar', [
+          'Ctrl+S',
+          'F2',
+        ]),
+        'Salvar, atalhos Ctrl+S ou F2',
+      );
+    });
+
     test('the delegate supports en and pt and lists both locales', () {
       const delegate = Oito2Localizations.delegate;
       expect(delegate.isSupported(const Locale('en')), isTrue);

@@ -54,7 +54,7 @@ class Oito2ColorTheme {
   /// The light oito2 base scheme: the brand neutrals of
   /// [Oito2NeutralPalette] with [accent] as the primary hue.
   ///
-  /// [accent] defaults to [Oito2AccentColor.fallback]. The primary fill
+  /// [accent] defaults to [defaultAccent]. The primary fill
   /// keeps white text: its lightness is lowered only as far as needed for
   /// white to reach 4.5:1 (7:1 with [highContrast]). Text in the accent
   /// color, such as links, starts from [accent] itself and moves its
@@ -76,6 +76,9 @@ class Oito2ColorTheme {
   /// The 32 most recently used schemes, by their inputs, in least to most
   /// recently used order, so asking again for the same scheme returns it
   /// without recomputing the contrast adjustments.
+  /// The default accent: [Oito2AccentColor.blue], the brand action color.
+  static const Oito2AccentColor defaultAccent = Oito2AccentColor.blue;
+
   static final Map<Object, Oito2ColorTheme> _cache = {};
 
   /// Returns the cached scheme for [key], or the result of [build], which
@@ -207,7 +210,7 @@ class Oito2ColorTheme {
         ? Oito2Contrast.textAAA
         : Oito2Contrast.textAA;
     final isDark = brightness == Brightness.dark;
-    final hue = accent ?? Oito2AccentColor.fallback.color;
+    final hue = accent ?? defaultAccent.color;
     return _assemble(
       brightness: brightness,
       highContrast: highContrast,

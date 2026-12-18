@@ -386,7 +386,7 @@ void main() {
       expect(
         theme.colorScheme,
         Oito2ColorScheme.dark(
-          accent: Oito2AccentColor.fallback.color,
+          accent: Oito2ColorTheme.defaultAccent.color,
           highContrast: true,
         ),
       );

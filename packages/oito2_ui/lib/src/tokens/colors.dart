@@ -14,7 +14,10 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:material_ui/material_ui.dart';
-import 'package:oito2_ui_tokens/oito2_ui_tokens.dart' show Oito2ColorTokens;
+import 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
+    show Oito2AccentColor, Oito2ColorTokens;
+
+export 'package:oito2_ui_tokens/oito2_ui_tokens.dart' show Oito2AccentColor;
 
 /// The neutral surface, text and border colors of the oito2 base scheme,
 /// for one brightness: slate-tinted grays on white in light mode and on
@@ -140,37 +143,22 @@ class Oito2NeutralPalette {
   ];
 }
 
-/// The named accent colors available to the oito2 base scheme, taken from
-/// the oito2 brand colors.
+/// The color of each named accent of [Oito2AccentColor], the enum of the
+/// OITO2 UI design tokens.
 ///
-/// [blue] is the brand action color, [cyan] the brand's secondary blue, and
-/// [green], [orange], [purple] and [pink] the colors of the brand areas.
-enum Oito2AccentColor {
-  /// Blue, the brand action color and the default accent: #008CFF.
-  blue(Color(Oito2ColorTokens.accentBlue)),
-
-  /// Cyan: #12C6EE.
-  cyan(Color(Oito2ColorTokens.accentCyan)),
-
-  /// Green: #0FA358.
-  green(Color(Oito2ColorTokens.accentGreen)),
-
-  /// Orange: #F2780F.
-  orange(Color(Oito2ColorTokens.accentOrange)),
-
-  /// Purple: #6A3DF0.
-  purple(Color(Oito2ColorTokens.accentPurple)),
-
-  /// Pink: #EC2777.
-  pink(Color(Oito2ColorTokens.accentPink));
-
-  const Oito2AccentColor(this.color);
-
-  /// The default accent color.
-  static const Oito2AccentColor fallback = blue;
-
-  /// The color value of this accent.
-  final Color color;
+/// [Oito2AccentColor.blue] is the brand action color and the default
+/// accent, [Oito2AccentColor.cyan] the brand's secondary blue, and green,
+/// orange, purple and pink the colors of the brand areas.
+extension Oito2AccentColorValue on Oito2AccentColor {
+  /// The color value of this accent, from [Oito2ColorTokens].
+  Color get color => switch (this) {
+    Oito2AccentColor.blue => const Color(Oito2ColorTokens.accentBlue),
+    Oito2AccentColor.cyan => const Color(Oito2ColorTokens.accentCyan),
+    Oito2AccentColor.green => const Color(Oito2ColorTokens.accentGreen),
+    Oito2AccentColor.orange => const Color(Oito2ColorTokens.accentOrange),
+    Oito2AccentColor.purple => const Color(Oito2ColorTokens.accentPurple),
+    Oito2AccentColor.pink => const Color(Oito2ColorTokens.accentPink),
+  };
 }
 
 /// Status colors for messages, badges and links, for one brightness.

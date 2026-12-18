@@ -8,12 +8,20 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `Oito2ColorTheme.defaultAccent`: the default accent, `Oito2AccentColor.blue`.
 - `Oito2Motion`: the four animation durations of OITO2 UI (`fast` 100 ms, `normal` 160 ms, `slow` 240 ms, `emphasis` 360 ms) and the `standard` easing curve.
 
 ### Changed
 
 - The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
 - Every animation uses `Oito2Motion`: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. They all use the standard easing.
+- The widget texts come from the OITO2 UI text catalog: `Oito2Localizations` implements `Oito2Strings` of `oito2_ui_tokens`, and `Oito2LocalizationsEn` and `Oito2LocalizationsPtBr` return its English and Brazilian Portuguese texts. The texts, `localeName` (`en`, `pt_BR`) and the delegate are unchanged.
+- `Oito2AccentColor` and `Oito2TimeUnit` are the enums of `oito2_ui_tokens`, exported by `oito2_ui`; the color of an accent is the `color` getter of the `Oito2AccentColorValue` extension.
+- The password strength meter reads its lists of common passwords and words from `oito2_ui_tokens`; the lists are unchanged.
+
+### Removed
+
+- `Oito2AccentColor.fallback`: use `Oito2ColorTheme.defaultAccent`.
 
 ## [0.3.1] - 2026-12-16
 

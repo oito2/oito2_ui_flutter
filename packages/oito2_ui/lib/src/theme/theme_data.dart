@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../foundation/platform_info.dart';
 import '../foundation/system_settings.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import '../tokens/typography.dart';
 import '../window/title_bar_theme.dart';
@@ -86,7 +87,7 @@ abstract final class Oito2Theme {
   ///
   /// Builds the base theme with the system high-contrast preference and
   /// the platform of [settings]. The accent is [accent], or the brand
-  /// accent [Oito2AccentColor.fallback] when it is null. With
+  /// accent [Oito2ColorTheme.defaultAccent] when it is null. With
   /// [followSystemAccent], the system accent color of [settings] comes
   /// first, and the theme falls back to [accent] or the brand accent when
   /// the system reports none.

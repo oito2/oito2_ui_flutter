@@ -137,7 +137,7 @@ class ThemeTokensView extends StatelessWidget {
                   Container(
                     width: value,
                     height: value,
-                    color: Oito2AccentColor.fallback.color,
+                    color: Oito2ColorTheme.defaultAccent.color,
                   ),
                   const SizedBox(height: Oito2Spacing.xs),
                   Text(

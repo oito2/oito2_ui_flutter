@@ -85,7 +85,7 @@ void main() {
     final colors = Oito2AccentColor.values.map((a) => a.color).toList();
     expect(colors.every((c) => c.a == 1), isTrue);
     expect(colors.toSet(), hasLength(colors.length));
-    expect(Oito2AccentColor.fallback, Oito2AccentColor.blue);
+    expect(Oito2ColorTheme.defaultAccent, Oito2AccentColor.blue);
   });
 
   test('accent colors are the oito2 brand colors', () {
