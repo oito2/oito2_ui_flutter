@@ -13,7 +13,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-/// Material 3 design system for oito2 apps.
+/// OITO2 UI for Flutter: the Material 3 theme, tokens and components of
+/// the OITO2 UI design system.
 ///
 /// Provides design tokens, color schemes, themes and widgets that render
 /// with one visual identity on Linux, Windows, macOS, iOS, Android and Web.

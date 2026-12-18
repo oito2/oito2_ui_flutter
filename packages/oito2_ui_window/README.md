@@ -2,6 +2,8 @@
 
 Window chrome integration for oito2_ui: client-side decorations and window controls on Linux, Windows and macOS.
 
+Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system; it implements the [OITO2 UI specification](https://github.com/oito2/oito2_ui/tree/main/spec).
+
 [![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.50-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)

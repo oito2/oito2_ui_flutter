@@ -1,6 +1,8 @@
 # oito2_ui
 
-Material 3 design system for oito2 apps on Linux, Windows, macOS, iOS, Android and Web, with desktop-grade density and the oito2 brand colors.
+OITO2 UI for Flutter, the Material 3 theme, tokens and components of the OITO2 UI design system for Linux, Windows, macOS, iOS, Android and web.
+
+Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system; it implements the [OITO2 UI specification](https://github.com/oito2/oito2_ui/tree/main/spec).
 
 [![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)

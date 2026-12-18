@@ -13,6 +13,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.5.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
+- Depends on `oito2_ui_tokens` 0.5, and passes every conformance vector of the OITO2 UI specification 0.5.
 - The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
 - Every animation uses `Oito2Motion`: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. They all use the standard easing.
 - The widget texts come from the OITO2 UI text catalog: `Oito2Localizations` implements `Oito2Strings` of `oito2_ui_tokens`, and `Oito2LocalizationsEn` and `Oito2LocalizationsPtBr` return its English and Brazilian Portuguese texts. The texts, `localeName` (`en`, `pt_BR`) and the delegate are unchanged.

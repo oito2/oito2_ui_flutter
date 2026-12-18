@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.5.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed

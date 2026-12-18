@@ -2,6 +2,8 @@
 
 System integration for oito2_ui: desktop environment detection, window button layout, accent color, high contrast, and the corner roundness and density of COSMIC.
 
+Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system; it implements the [OITO2 UI specification](https://github.com/oito2/oito2_ui/tree/main/spec).
+
 [![CI](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_flutter/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
