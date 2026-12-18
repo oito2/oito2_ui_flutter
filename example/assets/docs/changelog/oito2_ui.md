@@ -19,6 +19,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2AccentColor` and `Oito2TimeUnit` are the enums of `oito2_ui_tokens`, exported by `oito2_ui`; the color of an accent is the `color` getter of the `Oito2AccentColorValue` extension.
 - The password strength meter reads its lists of common passwords and words from `oito2_ui_tokens`; the lists are unchanged.
 
+### Fixed
+
+- Password strength: matches of the same length keep the order they were found in, so a long repeat such as `aaaaaaaaaaaaaaaa` rates level 0 instead of 2.
+- Password strength: the user inputs are read without accents, so the name `José` matches `jose` in a password.
+- The title bar dims its content at once when the window turns inactive and animations are disabled.
+
 ### Removed
 
 - `Oito2AccentColor.fallback`: use `Oito2ColorTheme.defaultAccent`.

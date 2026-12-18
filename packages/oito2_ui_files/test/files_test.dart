@@ -397,6 +397,23 @@ void main() {
       source.drop!([_file('a.png', 1)]);
       expect(received.single.single.name, 'a.png');
     });
+
+    testWidgets('highlights at once when animations are disabled', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpOito2(tester, Oito2FileDropZone(onFiles: (_) {}));
+      expect(
+        tester
+            .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+            .duration,
+        Duration.zero,
+      );
+    });
   });
 
   group('desktop drops', () {

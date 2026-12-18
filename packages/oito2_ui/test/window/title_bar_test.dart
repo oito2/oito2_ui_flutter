@@ -404,6 +404,23 @@ void main() {
       expect(opacity(), 0.7);
     });
 
+    testWidgets('dims at once when animations are disabled', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pump(
+        tester,
+        settings: Oito2SystemSettings.fallback(_linux),
+        appBar: const Oito2TitleBar(title: Text('Files')),
+      );
+      expect(
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).duration,
+        Duration.zero,
+      );
+    });
+
     testWidgets('uses the theme title bar colors', (tester) async {
       await _pump(
         tester,

@@ -10,6 +10,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The drop zone's highlight uses `Oito2Motion.fast`.
 
+### Fixed
+
+- The drop zone's highlight changes at once when animations are disabled.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed

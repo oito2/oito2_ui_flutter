@@ -848,6 +848,33 @@ void main() {
       expect(events.last.accentColor, const Color(0xFF222222));
     });
 
+    test('follows the COSMIC corner radii of both versions', () async {
+      for (final path in [
+        'cosmic/com.system76.CosmicTheme.Dark/v2/corner_radii',
+        'cosmic/com.system76.CosmicTheme.Dark/v1/corner_radii',
+        'cosmic/com.system76.CosmicTheme.Light/v1/corner_radii',
+      ]) {
+        final files = FakeConfigFiles({
+          if (path.contains('Light')) _cosmicDark: 'false',
+        });
+        final events = <Oito2SystemSettings>[];
+        final subscription = _reader(
+          desktop: 'COSMIC',
+          files: files,
+        ).watch().listen(events.add);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(events.last.roundness, isNull, reason: path);
+        files.write(path, '(radius_m: (8.0, 8.0, 8.0, 8.0))');
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(
+          events.last.roundness,
+          Oito2Roundness.slightlyRound,
+          reason: path,
+        );
+        await subscription.cancel();
+      }
+    });
+
     test('emits again only when a change alters the settings', () async {
       final gsettings = FakeGSettings({'$_gnomeWm/button-layout': 'close:'});
       final reader = _reader(gsettings: gsettings);

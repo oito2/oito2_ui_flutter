@@ -126,6 +126,15 @@ void main() {
       expect(_rate('xyqxyqxyqxyq').hints.first, Oito2PasswordHint.avoidRepeats);
     });
 
+    test('matches of the same length keep the order they were found in', () {
+      final strength = _rate('aaaaaaaaaaaaaaaa');
+      expect(strength.level, 0);
+      expect(strength.hints, [
+        Oito2PasswordHint.avoidRepeats,
+        Oito2PasswordHint.mixCharacters,
+      ]);
+    });
+
     test('suggests avoiding sequences and keyboard runs', () {
       expect(_rate('abcdefgh').hints.first, Oito2PasswordHint.avoidSequences);
       expect(_rate('98765432').hints.first, Oito2PasswordHint.avoidSequences);
@@ -201,6 +210,12 @@ void main() {
         _rate('velasco_rocks').hints,
         isNot(contains(Oito2PasswordHint.avoidPersonalInfo)),
       );
+    });
+
+    test('reads the user inputs without accents', () {
+      final strength = _rate('josesilva#42', userInputs: ['José Silva']);
+      expect(strength.level, 0);
+      expect(strength.hints, [Oito2PasswordHint.avoidPersonalInfo]);
     });
 
     test('suggests length and mixing kinds of characters', () {

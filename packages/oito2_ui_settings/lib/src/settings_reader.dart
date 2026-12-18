@@ -27,7 +27,7 @@ import 'sources.dart';
 /// On native Linux it detects the desktop environment from [environment]
 /// and reads the window button layout per desktop:
 ///
-/// - GNOME, Budgie, Pantheon, Unity and unknown desktops:
+/// - GNOME, Budgie, Pantheon, Unity, LXQt and unknown desktops:
 ///   `org.gnome.desktop.wm.preferences button-layout`.
 /// - Cinnamon: `org.cinnamon.desktop.wm.preferences button-layout`.
 /// - MATE: `org.mate.Marco.general button-layout`.
@@ -415,6 +415,8 @@ class Oito2SystemSettingsReader {
         yield configFiles.changes(_cosmicCursorSize);
         yield configFiles.changes(_cosmicDarkRadii);
         yield configFiles.changes(_cosmicLightRadii);
+        yield configFiles.changes(_cosmicDarkRadiiV1);
+        yield configFiles.changes(_cosmicLightRadiiV1);
         yield configFiles.changes(_cosmicDensity);
       case Oito2DesktopEnvironment.cinnamon:
         yield gsettings.changes(_cinnamonWm);

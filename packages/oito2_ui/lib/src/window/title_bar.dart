@@ -356,7 +356,7 @@ class Oito2TitleBar extends StatelessWidget implements PreferredSizeWidget {
         data: IconThemeData(color: foreground, size: Oito2Sizes.iconSize),
         child: AnimatedOpacity(
           opacity: state.isActive ? 1 : (barTheme.inactiveOpacity ?? 0.7),
-          duration: Oito2Motion.fast,
+          duration: motionDuration(context, Oito2Motion.fast),
           child: toolbar,
         ),
       ),

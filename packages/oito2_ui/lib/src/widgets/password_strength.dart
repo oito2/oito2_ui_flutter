@@ -150,11 +150,19 @@ class Oito2PasswordStrength {
       ..._repeats(lower, perChar),
     ];
 
-    // Takes the longest matches first, without overlaps.
-    matches.sort((a, b) => (b.end - b.start).compareTo(a.end - a.start));
+    // Takes the longest matches first, without overlaps; matches of the
+    // same length keep the order in which they were found.
+    final order = List<int>.generate(matches.length, (i) => i)
+      ..sort((i, j) {
+        final a = matches[i];
+        final b = matches[j];
+        final byLength = (b.end - b.start).compareTo(a.end - a.start);
+        return byLength != 0 ? byLength : i.compareTo(j);
+      });
+    final ranked = [for (final i in order) matches[i]];
     final covered = List<bool>.filled(chars.length, false);
     var bits = 0.0;
-    for (final match in matches) {
+    for (final match in ranked) {
       if (Iterable<int>.generate(
         match.end - match.start,
         (i) => match.start + i,
@@ -364,10 +372,18 @@ int _alphabetSize(List<String> chars) {
   return kinds.fold(0, (sum, kind) => sum + sizes[kind]);
 }
 
+/// Returns [word] with each character mapped through [_accents], so
+/// `josé` becomes `jose`.
+String _fold(String word) => word.runes.map((r) {
+  final c = String.fromCharCode(r);
+  return _accents[c] ?? c;
+}).join();
+
 /// Finds the parts of [readings] that are words an attacker tries
 /// early: the words of [userInputs], split at spaces, dots, at signs and
-/// other separators and three characters or longer, the common passwords
-/// and the common words, both four characters or longer.
+/// other separators, without accents and three characters or longer,
+/// the common passwords and the common words, both four characters or
+/// longer.
 ///
 /// A match costs a few bits more when its [chars] use uppercase letters
 /// or when it was found only with look-alike characters read as letters.
@@ -381,7 +397,7 @@ List<_Match> _words(
       for (final word in input.toLowerCase().split(
         RegExp(r'[^\p{L}\p{N}]+', unicode: true),
       ))
-        if (word.length >= 3) word,
+        if (_fold(word) case final folded when folded.length >= 3) folded,
   };
   final matches = <_Match>[];
   for (var r = 0; r < readings.length; r++) {

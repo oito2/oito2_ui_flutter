@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- On COSMIC, the watched settings follow changes to the `v1` corner radii files too, not only the `v2` ones.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed
