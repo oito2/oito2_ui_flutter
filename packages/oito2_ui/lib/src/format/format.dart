@@ -38,26 +38,31 @@ enum Oito2ByteUnits {
 /// `intl` directly.
 @immutable
 class Oito2Format {
-  /// Creates a formatter for [locale], such as `en` or `pt_BR`, with the
-  /// relative-time [strings]; locales `intl` doesn't know fall back to
-  /// English number formats.
-  Oito2Format({
-    String locale = 'en',
-    this.strings = const Oito2LocalizationsEn(),
-  }) : locale =
-           Intl.verifiedLocale(
-             locale,
-             NumberFormat.localeExists,
-             onFailure: (_) => 'en',
-           ) ??
-           'en';
+  /// Creates a formatter for [locale], such as `en`, `pt-BR` or `pt_BR`,
+  /// with the relative-time [strings], by default those of [locale]'s own
+  /// language (Portuguese for any `pt` locale, English otherwise); locales
+  /// `intl` doesn't know fall back to English number formats.
+  Oito2Format({String locale = 'en', Oito2Localizations? strings})
+    : strings = strings ?? Oito2Localizations.forLocale(_localeOf(locale)),
+      locale =
+          Intl.verifiedLocale(
+            locale.replaceAll('-', '_'),
+            NumberFormat.localeExists,
+            onFailure: (_) => 'en',
+          ) ??
+          'en';
 
   /// Creates a formatter for the locale and the [Oito2Localizations] of
   /// [context], with English when [context] has no locale.
   factory Oito2Format.of(BuildContext context) => Oito2Format(
     locale: Localizations.maybeLocaleOf(context)?.toString() ?? 'en',
-    strings: Oito2Localizations.of(context),
+    strings: Oito2Localizations.maybeOf(context),
   );
+
+  /// Returns the [Locale] of the tag [locale], read without regard to case
+  /// and with `_` as `-`.
+  static Locale _localeOf(String locale) =>
+      Locale(locale.replaceAll('_', '-').split('-').first.toLowerCase());
 
   /// The `intl` locale of the number formats.
   final String locale;
@@ -82,7 +87,8 @@ class Oito2Format {
     final base = units == Oito2ByteUnits.si ? 1000 : 1024;
     final names = units == Oito2ByteUnits.si ? _siUnits : _iecUnits;
     final sign = bytes < 0 ? '-' : '';
-    var value = bytes.abs().toDouble();
+    // Converted first, so the smallest 64-bit integer doesn't overflow.
+    var value = bytes.toDouble().abs();
     var unit = 0;
     while (value >= base && unit < names.length - 1) {
       value /= base;
@@ -104,8 +110,14 @@ class Oito2Format {
 
   /// Formats [value] in compact form with three significant digits, such
   /// as `1234` as "1.23K" (or "1,23 mil" in Portuguese).
-  String compactNumber(num value) =>
-      NumberFormat.compact(locale: locale).format(value);
+  ///
+  /// Negative zero reads "0"; NaN, positive and negative infinity read
+  /// "NaN", "∞" and "-∞" in every locale.
+  String compactNumber(num value) {
+    if (value.isNaN) return 'NaN';
+    if (value.isInfinite) return value > 0 ? '∞' : '-∞';
+    return NumberFormat.compact(locale: locale).format(value == 0 ? 0 : value);
+  }
 
   /// Describes [time] relative to [now] (the current time by default),
   /// such as "3 minutes ago" or "in 2 days", with [strings].

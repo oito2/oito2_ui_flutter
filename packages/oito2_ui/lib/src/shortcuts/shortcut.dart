@@ -41,8 +41,10 @@ class Oito2KeyChord {
   /// Creates the chord of [event]'s key with the modifiers that
   /// [HardwareKeyboard] reports as held, with numpad Enter read as Enter.
   ///
-  /// With Shift held, a symbol that Shift types on a punctuation key, such
-  /// as `?` on the `/` key, is read as that key, as Windows and macOS
+  /// With Shift held, any character typed on a digit key, such as `!` on
+  /// the `1` key, is read as that digit on every layout, so `Shift+1`
+  /// matches everywhere. A symbol that Shift types on a punctuation key,
+  /// such as `?` on the `/` key, is read as that key, as Windows and macOS
   /// report it; Linux reports the typed symbol. This applies only where the
   /// symbol sits on its US English key, or on the Brazilian ABNT2 `/?`
   /// key, so `Shift+/` matches on those layouts but not where `?` sits on
@@ -77,7 +79,8 @@ class Oito2KeyChord {
   /// Whether Alt (Option on Apple keyboards) is held.
   final bool alt;
 
-  /// Whether Meta (Command on Apple keyboards, Super elsewhere) is held.
+  /// Whether Meta (Command on Apple keyboards, the Windows key on Windows,
+  /// Super elsewhere) is held.
   final bool meta;
 
   /// Whether the chord holds a modifier other than Shift, so it can't be
@@ -111,7 +114,12 @@ class Oito2KeyChord {
       if (chord.control) apple ? '⌃' : 'Ctrl',
       if (chord.alt) apple ? '⌥' : 'Alt',
       if (chord.shift) apple ? '⇧' : 'Shift',
-      if (chord.meta) apple ? '⌘' : 'Super',
+      if (chord.meta)
+        apple
+            ? '⌘'
+            : platform == TargetPlatform.windows
+            ? 'Win'
+            : 'Super',
       keyLabel(key, platform),
     ];
   }
@@ -198,12 +206,28 @@ class Oito2KeyChord {
     ),
   };
 
+  /// The digit each physical digit key types without Shift.
+  static final Map<PhysicalKeyboardKey, LogicalKeyboardKey> _digitKeys = {
+    PhysicalKeyboardKey.digit0: LogicalKeyboardKey.digit0,
+    PhysicalKeyboardKey.digit1: LogicalKeyboardKey.digit1,
+    PhysicalKeyboardKey.digit2: LogicalKeyboardKey.digit2,
+    PhysicalKeyboardKey.digit3: LogicalKeyboardKey.digit3,
+    PhysicalKeyboardKey.digit4: LogicalKeyboardKey.digit4,
+    PhysicalKeyboardKey.digit5: LogicalKeyboardKey.digit5,
+    PhysicalKeyboardKey.digit6: LogicalKeyboardKey.digit6,
+    PhysicalKeyboardKey.digit7: LogicalKeyboardKey.digit7,
+    PhysicalKeyboardKey.digit8: LogicalKeyboardKey.digit8,
+    PhysicalKeyboardKey.digit9: LogicalKeyboardKey.digit9,
+  };
+
   /// Returns the key that [key] is read as in a chord; [shiftedPhysical]
   /// is the physical key pressed with Shift held, or null without Shift.
   static LogicalKeyboardKey _normalized(
     LogicalKeyboardKey key,
     PhysicalKeyboardKey? shiftedPhysical,
   ) {
+    final digit = _digitKeys[shiftedPhysical];
+    if (digit != null) return digit;
     final shifted = _shiftedSymbols[key];
     if (shifted != null &&
         shiftedPhysical != null &&

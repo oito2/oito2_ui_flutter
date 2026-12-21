@@ -63,7 +63,10 @@ void main() {
   );
   runSuite(
     'format/compact-number',
-    (i) => formatFor(i['locale']! as String).compactNumber(i['value']! as num),
+    (i) => formatFor(i['locale']! as String).compactNumber(switch (i['value']) {
+      final num value => value,
+      final other => number(other),
+    }),
   );
   runSuite(
     'format/relative-time',

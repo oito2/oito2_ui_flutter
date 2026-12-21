@@ -52,10 +52,14 @@ String keyName(LogicalKeyboardKey key) =>
     _named[key] ?? key.keyLabel.toUpperCase();
 
 /// Returns the logical key the vectors name [name]: a key name of
-/// [_named], or the label a key types, such as `?`.
+/// [_named], or the label a key types, such as `?`; a character Flutter
+/// has no named key for, such as `¨`, becomes the key of its code point.
 LogicalKeyboardKey logicalKey(String name) =>
     _named.entries.where((e) => e.value == name).firstOrNull?.key ??
-    LogicalKeyboardKey.knownLogicalKeys.firstWhere((k) => k.keyLabel == name);
+    LogicalKeyboardKey.knownLogicalKeys
+        .where((k) => k.keyLabel == name)
+        .firstOrNull ??
+    LogicalKeyboardKey(name.runes.single);
 
 /// Returns the physical key of the W3C key [code], such as `IntlRo`.
 PhysicalKeyboardKey physicalKey(String code) => PhysicalKeyboardKey
@@ -258,5 +262,84 @@ void main() {
     } finally {
       if (shift) keyboard.handleKeyEvent(shiftUp);
     }
+  });
+  runWidgetSuite('shortcuts/dispatch', (tester, i) async {
+    final platform = targetPlatform(i['os']! as String);
+    final ran = <String>[];
+    Widget child = i['textField']! as bool
+        ? const TextField(autofocus: true)
+        : Focus(autofocus: true, child: const SizedBox.expand());
+    for (final scope in (i['scopes']! as List).cast<List<Object?>>()) {
+      child = Oito2Commands(
+        commands: [
+          for (final entry in scope.cast<Map<String, Object?>>())
+            Oito2Command(
+              id: entry['command']! as String,
+              label: entry['command']! as String,
+              shortcut: Oito2Shortcut.parse(
+                (entry['shortcuts']! as List).first! as String,
+              ),
+              alternateShortcuts: [
+                for (final text in (entry['shortcuts']! as List).skip(1))
+                  Oito2Shortcut.parse(text! as String),
+              ],
+              onInvoke: () => ran.add(entry['command']! as String),
+            ),
+        ],
+        child: child,
+      );
+    }
+    // Clashing shortcuts are reported in debug builds; some cases declare
+    // them on purpose to check which command wins.
+    final onError = FlutterError.onError;
+    FlutterError.onError = (details) {
+      if (!details.exceptionAsString().contains('clash')) {
+        onError?.call(details);
+      }
+    };
+    try {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: Material(child: child),
+        ),
+      );
+      await tester.pump();
+      final held = <LogicalKeyboardKey>{};
+      LogicalKeyboardKey? down;
+      Future<void> hold(LogicalKeyboardKey key, bool wanted) async {
+        if (wanted && held.add(key)) await tester.sendKeyDownEvent(key);
+        if (!wanted && held.remove(key)) await tester.sendKeyUpEvent(key);
+      }
+
+      for (final press
+          in (i['presses']! as List).cast<Map<String, Object?>>()) {
+        final chord = Oito2Shortcut.parse(press['chord']! as String)
+            .chords
+            .single;
+        final repeat = press['repeat'] == true;
+        if (down != null && !(repeat && down == chord.key)) {
+          await tester.sendKeyUpEvent(down);
+          down = null;
+        }
+        await hold(LogicalKeyboardKey.controlLeft, chord.control);
+        await hold(LogicalKeyboardKey.altLeft, chord.alt);
+        await hold(LogicalKeyboardKey.shiftLeft, chord.shift);
+        await hold(LogicalKeyboardKey.metaLeft, chord.meta);
+        if (repeat && down == chord.key) {
+          await tester.sendKeyRepeatEvent(chord.key);
+        } else {
+          await tester.sendKeyDownEvent(chord.key);
+          down = chord.key;
+        }
+      }
+      if (down != null) await tester.sendKeyUpEvent(down);
+      for (final key in [...held]) {
+        await hold(key, false);
+      }
+    } finally {
+      FlutterError.onError = onError;
+    }
+    return ran;
   });
 }

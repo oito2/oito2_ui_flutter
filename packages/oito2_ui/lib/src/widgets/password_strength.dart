@@ -93,6 +93,10 @@ class Oito2PasswordStrength {
     _ => strings.passwordStrong,
   };
 
+  /// The number of characters [estimate] rates; the ones after them add
+  /// nothing.
+  static const int maxEstimatedLength = 128;
+
   /// Rates [password] on the device with a heuristic.
   ///
   /// The rating adds up the bits an attacker would need for each part of
@@ -108,8 +112,9 @@ class Oito2PasswordStrength {
   /// "i" or "l", "3" as "e", "4" and "@" as "a", "5" and "$" as "s", "7"
   /// as "t", "8" as "b", "!" as "i" and "|" as "l"), whatever their case.
   ///
-  /// A password that is a common password with at most six digits or
-  /// symbols before or after it, such as "Senha@2024", is level 0, and a
+  /// A password that is a common password with at most six non-letter
+  /// characters before and after it in total, such as "Senha@2024", is
+  /// level 0, and a
   /// common word with such affixes, such as "Montanha@77", is at most
   /// level 1. A password with a year or a date anywhere, not next to
   /// another digit, such as "nascido em 1990", is at most level 2. Below
@@ -122,7 +127,10 @@ class Oito2PasswordStrength {
   /// value.
   ///
   /// Each character counts once, also one outside the Basic Multilingual
-  /// Plane, such as an emoji.
+  /// Plane, such as an emoji. Only the first [maxEstimatedLength]
+  /// characters are rated, so a longer password gets the level of its
+  /// first ones; the length and the kinds of characters behind the hints
+  /// are those of the whole password.
   ///
   /// Returns level 0 without hints for an empty password.
   static Oito2PasswordStrength estimate(
@@ -130,7 +138,10 @@ class Oito2PasswordStrength {
     Iterable<String> userInputs = const [],
   }) {
     if (password.isEmpty) return const Oito2PasswordStrength(0);
-    final chars = password.runes.map(String.fromCharCode).toList();
+    final all = password.runes.map(String.fromCharCode).toList();
+    final chars = all.length > maxEstimatedLength
+        ? all.sublist(0, maxEstimatedLength)
+        : all;
     final lower = chars.map((c) => c.toLowerCase()).toList();
     final readings = _readings(lower);
     final hints = <Oito2PasswordHint>{};
@@ -179,19 +190,21 @@ class Oito2PasswordStrength {
 
     if (core == Oito2PasswordHint.avoidCommon) {
       hints.add(Oito2PasswordHint.avoidCommon);
-      if (chars.length < 12) hints.add(Oito2PasswordHint.addLength);
+      if (all.length < 12) hints.add(Oito2PasswordHint.addLength);
       final ordered = Oito2PasswordHint.values.where(hints.contains).toList();
       return Oito2PasswordStrength(0, hints: List.unmodifiable(ordered));
     }
 
-    var level = switch (bits) {
+    // A total no more than 10^-9 below a limit reaches it, since log2 may
+    // differ in its last bit from one platform to another.
+    var level = switch (bits + 1e-9) {
       < 28 => 0,
       < 36 => 1,
       < 50 => 2,
       < 64 => 3,
       _ => 4,
     };
-    if (chars.length < 8) level = math.min(level, 1);
+    if (all.length < 8) level = math.min(level, 1);
     if (hints.contains(Oito2PasswordHint.avoidDates)) {
       level = math.min(level, 2);
     }
@@ -200,8 +213,8 @@ class Oito2PasswordStrength {
       hints.add(Oito2PasswordHint.avoidWords);
     }
     if (level == 4) return const Oito2PasswordStrength(4);
-    if (chars.length < 12) hints.add(Oito2PasswordHint.addLength);
-    if (_kinds(chars) < 3) hints.add(Oito2PasswordHint.mixCharacters);
+    if (all.length < 12) hints.add(Oito2PasswordHint.addLength);
+    if (_kinds(all) < 3) hints.add(Oito2PasswordHint.mixCharacters);
     final ordered = Oito2PasswordHint.values.where(hints.contains).toList();
     return Oito2PasswordStrength(level, hints: List.unmodifiable(ordered));
   }
@@ -533,11 +546,15 @@ List<_Match> _repeats(List<String> lower, double perChar) {
     i = end;
   }
   for (var size = 2; size <= lower.length ~/ 2; size++) {
+    // same[i] counts the positions from i on whose character equals the
+    // one size further, so each group comparison takes constant time.
+    final same = List<int>.filled(lower.length - size + 1, 0);
+    for (var i = lower.length - size - 1; i >= 0; i--) {
+      same[i] = lower[i] == lower[i + size] ? same[i + 1] + 1 : 0;
+    }
     for (var start = 0; start + size * 2 <= lower.length; start++) {
-      final unit = lower.sublist(start, start + size);
       var end = start + size;
-      while (end + size <= lower.length &&
-          listEquals(lower.sublist(end, end + size), unit)) {
+      while (end + size <= lower.length && same[end - size] >= size) {
         end += size;
       }
       if (end - start >= size * 2) {

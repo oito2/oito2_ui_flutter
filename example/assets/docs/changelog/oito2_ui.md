@@ -10,22 +10,30 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `Oito2ColorTheme.defaultAccent`: the default accent, `Oito2AccentColor.blue`.
 - `Oito2Motion`: the four animation durations of OITO2 UI (`fast` 100 ms, `normal` 160 ms, `slow` 240 ms, `emphasis` 360 ms) and the `standard` easing curve.
+- `Oito2PasswordStrength.maxEstimatedLength`: the 128 characters the estimate rates.
+- `Oito2WeekScheduleGrid.firstDayOfWeekIndexOf`: the first day of the week of a locale, from the `intl` week data, Monday for a locale without it, or null when the app hasn't loaded the data.
 
 ### Changed
 
-- The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.5.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
-- Depends on `oito2_ui_tokens` 0.5, and passes every conformance vector of the OITO2 UI specification 0.5.
+- The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
+- Depends on `oito2_ui_tokens` 0.6, and passes every conformance vector of the OITO2 UI specification 0.6.
 - The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
 - Every animation uses `Oito2Motion`: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. They all use the standard easing.
 - The widget texts come from the OITO2 UI text catalog: `Oito2Localizations` implements `Oito2Strings` of `oito2_ui_tokens`, and `Oito2LocalizationsEn` and `Oito2LocalizationsPtBr` return its English and Brazilian Portuguese texts. The texts, `localeName` (`en`, `pt_BR`) and the delegate are unchanged.
 - `Oito2AccentColor` and `Oito2TimeUnit` are the enums of `oito2_ui_tokens`, exported by `oito2_ui`; the color of an accent is the `color` getter of the `Oito2AccentColorValue` extension.
 - The password strength meter reads its lists of common passwords and words from `oito2_ui_tokens`; the lists are unchanged.
+- Password strength follows the OITO2 UI specification 0.6: only the first 128 characters are rated, so a long password gets the level of its first 128 and pasting one no longer slows down typing; the length and the kinds of characters behind the hints are those of the whole password; a total no more than 10^-9 below a level limit reaches it.
+- Keyboard shortcuts: while a text field has focus, a shortcut whose first chord holds only Alt, or Control and Alt, with or without Shift, no longer runs unless its key is a function key, since Option types characters on Apple keyboards and AltGr reaches Windows as Control and Alt. With Shift held, a digit key is read as its digit on every layout, so `Shift+1` matches on Linux too. Meta is labelled `Win` on Windows.
+- `Oito2Format`: without `strings`, a formatter takes the relative-time words of its own locale, so `Oito2Format(locale: 'pt-BR')` writes in Portuguese; the locale may be written `pt-BR` or `pt_BR`. `compactNumber` reads negative zero as `0`, and NaN, positive and negative infinity as `NaN`, `∞` and `-∞`.
+- `Oito2WeekScheduleGrid` takes the first day of the week from the `intl` week data of the locale when the app has loaded it, as `GlobalMaterialLocalizations` does, and from `MaterialLocalizations` otherwise; a locale without week data starts on Monday.
+- `Oito2SparklineStats.describe` and the sparkline summary read a value that rounds to zero, such as -0.0004, as `0`, without a sign.
 
 ### Fixed
 
 - Password strength: matches of the same length keep the order they were found in, so a long repeat such as `aaaaaaaaaaaaaaaa` rates level 0 instead of 2.
 - Password strength: the user inputs are read without accents, so the name `José` matches `jose` in a password.
 - The title bar dims its content at once when the window turns inactive and animations are disabled.
+- `Oito2Format.bytes` no longer overflows for the smallest 64-bit integer: -2^63 bytes reads `-9,223.4 PB`.
 
 ### Removed
 

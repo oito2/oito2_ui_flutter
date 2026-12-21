@@ -32,7 +32,7 @@ class Oito2GitignoreRule {
   /// Returns the rule written on [line] as [raw], or null for a blank
   /// line or a comment.
   ///
-  /// With [ignoreCase], letters match in any case.
+  /// With [ignoreCase], ASCII letters match in any case.
   static Oito2GitignoreRule? _parse(
     int line,
     String raw, {
@@ -88,7 +88,7 @@ class Oito2GitignoreRule {
   /// The compiled pattern, or null when it is malformed.
   final List<_Token>? _tokens;
 
-  /// Whether letters match in any case; always false for an invalid rule.
+  /// Whether ASCII letters match in any case; always false for an invalid rule.
   final bool _ignoreCase;
 
   /// Whether the pattern is well formed; a rule with an unclosed `[` or a
@@ -200,8 +200,8 @@ class Oito2GitignoreMatcher {
 
   /// Returns a matcher with the rules written in [text], one a line.
   ///
-  /// With [ignoreCase], letters match in any case, as with git's
-  /// `core.ignoreCase`.
+  /// With [ignoreCase], ASCII letters match in any case, as with git's
+  /// `core.ignoreCase`; other letters, such as `é`, keep their case.
   factory Oito2GitignoreMatcher.parse(String text, {bool ignoreCase = false}) {
     final lines = text.split('\n');
     if (lines.first.startsWith('\u{FEFF}')) {
@@ -309,24 +309,27 @@ class _Token {
 /// The UTF-16 code unit of `/`.
 const _slash = 0x2f;
 
-/// Returns a token that matches the single character [c], in any case
-/// when [ignoreCase].
+/// Whether the UTF-16 code unit [unit] is an ASCII letter, `A` to `Z` or
+/// `a` to `z`.
+bool _isAsciiLetter(int unit) =>
+    (unit >= 0x41 && unit <= 0x5a) || (unit >= 0x61 && unit <= 0x7a);
+
+/// Returns a token that matches the single character [c]; with
+/// [ignoreCase], an ASCII letter also matches in the other case, as git
+/// folds ASCII letters only.
 _Token _literal(String c, {required bool ignoreCase}) {
   final unit = c.codeUnitAt(0);
-  if (!ignoreCase || c.toLowerCase() == c.toUpperCase()) {
+  if (!ignoreCase || !_isAsciiLetter(unit)) {
     return _Token(_TokenKind.one, (u) => u == unit);
   }
-  final regex = RegExp('^${RegExp.escape(c)}\$', caseSensitive: false);
-  return _Token(
-    _TokenKind.one,
-    (u) => u == unit || regex.hasMatch(String.fromCharCode(u)),
-  );
+  // ASCII upper and lower case differ in the 0x20 bit only.
+  return _Token(_TokenKind.one, (u) => u == unit || u == unit ^ 0x20);
 }
 
 /// Returns [glob] as tokens, or null when it has an unclosed `[`, an
 /// unknown POSIX class or a trailing lone backslash.
 ///
-/// With [ignoreCase], letters match in any case.
+/// With [ignoreCase], ASCII letters match in any case.
 List<_Token>? _globToTokens(String glob, {required bool ignoreCase}) {
   final out = <_Token>[];
   var i = 0;
@@ -363,12 +366,15 @@ List<_Token>? _globToTokens(String glob, {required bool ignoreCase}) {
     } else if (c == '[') {
       final parsed = _bracket(glob, i);
       if (parsed == null) return null;
-      final regex = RegExp(
-        '^(?:${parsed.source})\$',
-        caseSensitive: !ignoreCase,
-      );
+      final regex = RegExp('^(?:${parsed.source})\$');
+      bool inClass(int u) => regex.hasMatch(String.fromCharCode(u));
       out.add(
-        _Token(_TokenKind.one, (u) => regex.hasMatch(String.fromCharCode(u))),
+        _Token(
+          _TokenKind.one,
+          (u) =>
+              inClass(u) ||
+              (ignoreCase && _isAsciiLetter(u) && inClass(u ^ 0x20)),
+        ),
       );
       i = parsed.end;
     } else {

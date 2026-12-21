@@ -182,14 +182,14 @@ class Oito2SparklineStats {
   /// maximum 12, last 8, rising".
   ///
   /// Without [format], values are decimal numbers of the locale of
-  /// [strings].
+  /// [strings], and a value that rounds to zero reads "0" without a sign.
   String describe(
     Oito2Localizations strings, [
     String Function(double value)? format,
   ]) {
-    format ??= NumberFormat.decimalPattern(
+    format ??= _sparklineNumberFormat(
       NumberFormat.localeExists(strings.localeName) ? strings.localeName : 'en',
-    ).format;
+    );
     if (count == 1) return strings.sparklineValue(format(last));
     return strings.sparklineSummary(
       format(min),
@@ -370,13 +370,13 @@ class Oito2Sparkline extends StatelessWidget {
   String _summary(BuildContext context, Oito2SparklineStats? stats) {
     final strings = Oito2Localizations.of(context);
     final formatValue = this.formatValue;
-    final number = NumberFormat.decimalPattern(Oito2Format.of(context).locale);
+    final number = _sparklineNumberFormat(Oito2Format.of(context).locale);
     final text = stats == null
         ? strings.noData
         : stats.describe(
             strings,
             formatValue == null
-                ? number.format
+                ? number
                 : (value) => formatValue(context, value),
           );
     final label = semanticsLabel;
@@ -593,4 +593,15 @@ class _SparklinePainter extends CustomPainter {
       oldDelegate.showLast != showLast ||
       oldDelegate.strokeWidth != strokeWidth ||
       oldDelegate.rtl != rtl;
+}
+
+/// Returns the decimal number format of [locale] for sparkline summaries:
+/// a value that rounds to zero, such as -0.0004, reads "0" without a sign.
+String Function(double value) _sparklineNumberFormat(String locale) {
+  final format = NumberFormat.decimalPattern(locale);
+  final zero = format.format(0);
+  return (value) {
+    final text = format.format(value);
+    return value <= 0 && format.format(value.abs()) == zero ? zero : text;
+  };
 }

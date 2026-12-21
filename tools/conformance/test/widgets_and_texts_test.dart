@@ -16,6 +16,7 @@
 // Runs the widget rule suites and the text suites.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
 
@@ -154,11 +155,12 @@ void main() {
     ),
   );
   runSuiteAsync('widgets/week-schedule-day-order', (i) async {
-    final locale = i['locale']! as String;
-    final MaterialLocalizations material = locale == 'en'
-        ? const DefaultMaterialLocalizations()
-        : await GlobalMaterialLocalizations.delegate.load(localeOf(locale));
-    final first = material.firstDayOfWeekIndex;
+    // Loads the date symbols of every locale, as an app with
+    // GlobalMaterialLocalizations has them.
+    await initializeDateFormatting();
+    final first = Oito2WeekScheduleGrid.firstDayOfWeekIndexOf(
+      i['locale']! as String,
+    )!;
     return {
       'firstDayOfWeekIndex': first,
       'days': [

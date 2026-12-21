@@ -142,8 +142,11 @@ class Oito2Command {
 /// Sequences such as `G H` wait up to [sequenceTimeout] between chords.
 /// Shortcuts without Control, Alt, Command or the primary modifier (such
 /// as `G H` or `Shift+/`) don't run while a text field has focus, so they
-/// don't steal typing; those that start with a function key (F1 to F24)
-/// still run, since function keys don't type text.
+/// don't steal typing. Neither do those whose first chord holds only Alt,
+/// or Control and Alt, with or without Shift: Option types characters on
+/// Apple keyboards, and AltGr reaches Windows as Control and Alt. Those
+/// that start with a function key (F1 to F24) always run, since function
+/// keys don't type text.
 class Oito2Commands extends StatefulWidget {
   /// Creates a command scope.
   const Oito2Commands({
@@ -326,13 +329,19 @@ class _Oito2CommandsState extends State<Oito2Commands> {
     return result;
   }
 
-  /// Whether a shortcut starting with [chord] runs while a text field has
-  /// focus: one with a command modifier or a function key, which can't be
-  /// typed as text.
-  static bool _runsWhileTyping(Oito2KeyChord chord) =>
-      chord.hasCommandModifier ||
-      (chord.key.keyId >= LogicalKeyboardKey.f1.keyId &&
-          chord.key.keyId <= LogicalKeyboardKey.f24.keyId);
+  /// Whether a shortcut starting with [chord] runs on [platform] while a
+  /// text field has focus: one that starts with a function key, or one
+  /// with a command modifier other than Alt alone or Control with Alt,
+  /// which type characters on some keyboards.
+  static bool _runsWhileTyping(Oito2KeyChord chord, TargetPlatform platform) {
+    if (chord.key.keyId >= LogicalKeyboardKey.f1.keyId &&
+        chord.key.keyId <= LogicalKeyboardKey.f24.keyId) {
+      return true;
+    }
+    final resolved = chord.resolve(platform);
+    if (resolved.alt && !resolved.meta) return false;
+    return resolved.hasCommandModifier;
+  }
 
   /// Runs the command whose shortcut the pending chords plus [chord]
   /// complete, or keeps [chord] pending when it continues a longer
@@ -347,7 +356,7 @@ class _Oito2CommandsState extends State<Oito2Commands> {
       for (final command in _chainCommands())
         if (command.enabled)
           for (final shortcut in command.shortcuts)
-            if (!typing || _runsWhileTyping(shortcut.chords.first))
+            if (!typing || _runsWhileTyping(shortcut.chords.first, platform))
               (command, shortcut),
     ];
     for (final (command, shortcut) in candidates) {

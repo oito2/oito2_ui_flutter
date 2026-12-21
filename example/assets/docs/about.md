@@ -4,7 +4,7 @@ oito2_ui is OITO2 UI for Flutter: the Flutter SDK of [OITO2 UI](https://github.c
 
 ## Specification
 
-OITO2 UI defines the design tokens, the texts and the behavior every SDK follows, in its [specification](https://github.com/oito2/oito2_ui/tree/main/spec). These packages implement specification 0.5: the colors, measures, type scale, motion and texts come from the `oito2_ui_tokens` package that the design system generates, and the packages pass every case of the specification's conformance vectors. Until 1.0.0 the minor version of the packages is the minor version of the specification.
+OITO2 UI defines the design tokens, the texts and the behavior every SDK follows, in its [specification](https://github.com/oito2/oito2_ui/tree/main/spec). These packages implement specification 0.6: the colors, measures, type scale, motion and texts come from the `oito2_ui_tokens` package that the design system generates, and the packages pass every case of the specification's conformance vectors. Until 1.0.0 the minor version of the packages is the minor version of the specification.
 
 ## Principles
 

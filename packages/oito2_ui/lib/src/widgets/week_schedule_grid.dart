@@ -19,7 +19,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:intl/intl.dart' show DateFormat, Intl;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
@@ -66,7 +66,9 @@ typedef Oito2ScheduleCell = ({int day, int slot});
 /// day: the value of [day] at [slot] is at `day * slotsPerDay + slot`
 /// (see [indexOf]). Days count from Monday (0) to Sunday (6), as
 /// `DateTime.weekday - 1`; the rows start at the first day of the week of
-/// the locale's [MaterialLocalizations.firstDayOfWeekIndex]. A day has
+/// the locale's first day of the week ([firstDayOfWeekIndexOf], or
+/// [MaterialLocalizations.firstDayOfWeekIndex] when the app hasn't loaded
+/// the `intl` date symbols). A day has
 /// [slotsPerDay] slots, 24 hours by default, or 48 half hours for
 /// example.
 ///
@@ -151,6 +153,30 @@ class Oito2WeekScheduleGrid<T> extends StatefulWidget {
   static int indexOf(int day, int slot, {int slotsPerDay = 24}) =>
       day * slotsPerDay + slot;
 
+  /// Returns the first day of the week of [locale], such as `en` or
+  /// `pt_BR`, counted from Sunday 0 as
+  /// [MaterialLocalizations.firstDayOfWeekIndex] is, from the week data
+  /// of the `intl` date symbols: Sunday for `en`, Monday for `de`.
+  ///
+  /// A locale without week data takes Monday, the world default. Returns
+  /// null when the app hasn't loaded the `intl` date symbols, which
+  /// `GlobalMaterialLocalizations` loads for every locale it supports.
+  static int? firstDayOfWeekIndexOf(String locale) {
+    try {
+      final known = Intl.verifiedLocale(
+        locale.replaceAll('-', '_'),
+        DateFormat.localeExists,
+        onFailure: (_) => null,
+      );
+      if (known == null) return 1;
+      return (DateFormat(null, known).dateSymbols.FIRSTDAYOFWEEK + 1) % 7;
+    } on Exception {
+      // intl throws its unexported LocaleDataException when the date
+      // symbols aren't loaded.
+      return null;
+    }
+  }
+
   /// Returns the day, Monday 0, shown on [row] of a grid whose first row
   /// is [firstDayOfWeekIndex], counted from Sunday 0 as
   /// [MaterialLocalizations.firstDayOfWeekIndex] is.
@@ -231,7 +257,11 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
   /// Returns the day, Monday 0, shown on [row].
   int _dayOfRow(int row) => Oito2WeekScheduleGrid.dayOfRow(
     row,
-    firstDayOfWeekIndex: MaterialLocalizations.of(context).firstDayOfWeekIndex,
+    firstDayOfWeekIndex:
+        Oito2WeekScheduleGrid.firstDayOfWeekIndexOf(
+          Localizations.maybeLocaleOf(context)?.toString() ?? 'en',
+        ) ??
+        MaterialLocalizations.of(context).firstDayOfWeekIndex,
   );
 
   /// Returns the rectangle between [a] and [b].

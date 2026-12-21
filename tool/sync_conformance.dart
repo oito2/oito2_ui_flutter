@@ -18,7 +18,7 @@
 ///
 /// Usage: `dart run tool/sync_conformance.dart <product-repository> <tag>`,
 /// from the workspace root, such as
-/// `dart run tool/sync_conformance.dart ../oito2_ui v0.5.0`. It reads the
+/// `dart run tool/sync_conformance.dart ../oito2_ui v0.6.0`. It reads the
 /// files of [tag] with `git show`, so the product checkout may be on any
 /// branch and needs no network: every file under `conformance/` goes to
 /// `tools/conformance/vectors/`, the generated message manifest of the
