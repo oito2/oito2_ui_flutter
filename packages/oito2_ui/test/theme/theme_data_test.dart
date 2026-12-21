@@ -343,14 +343,7 @@ void main() {
         builders[TargetPlatform.windows],
         isA<Oito2DesktopPageTransitionsBuilder>(),
       );
-      final defaults = const PageTransitionsTheme().builders;
-      for (final platform in [
-        TargetPlatform.android,
-        TargetPlatform.iOS,
-        TargetPlatform.macOS,
-      ]) {
-        expect(builders[platform], defaults[platform]);
-      }
+      expect(builders, equals(oito2PageTransitionsTheme().builders));
     });
   });
 

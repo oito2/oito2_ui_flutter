@@ -279,6 +279,7 @@ class _Oito2ScrollViewUndershootState extends State<Oito2ScrollViewUndershoot> {
       child: AnimatedOpacity(
         opacity: visible ? 1 : 0,
         duration: motionDuration(context, Oito2Motion.normal),
+        curve: Oito2Motion.standard,
         child: Container(
           width: vertical ? null : widget.extent,
           height: vertical ? widget.extent : null,

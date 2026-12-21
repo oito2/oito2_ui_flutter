@@ -81,8 +81,7 @@ Future<T?> showOito2Sheet<T>(
             initialSnap < snapPoints.length),
     'initialSnap must index snapPoints.',
   );
-  final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-  final duration = reduced ? Duration.zero : Oito2Motion.slow;
+  final duration = motionDuration(context, Oito2Motion.slow);
   final config = _SheetConfig(
     side: side,
     dismissible: dismissible,

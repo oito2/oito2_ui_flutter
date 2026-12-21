@@ -229,6 +229,8 @@ class Oito2SkeletonSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
       duration: motionDuration(context, Oito2Motion.normal),
+      switchInCurve: Oito2Motion.standard,
+      switchOutCurve: Oito2Motion.standard,
       layoutBuilder: (current, previous) => Stack(
         alignment: AlignmentDirectional.topStart,
         children: [...previous, ?current],

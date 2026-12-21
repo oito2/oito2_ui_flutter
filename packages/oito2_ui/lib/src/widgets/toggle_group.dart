@@ -328,6 +328,7 @@ class _ToggleItemSurfaceState extends State<_ToggleItemSurface> {
         onTap: widget.enabled ? widget.onTap : null,
         child: AnimatedContainer(
           duration: motionDuration(context, Oito2Motion.fast),
+          curve: Oito2Motion.standard,
           decoration: BoxDecoration(
             color: color,
             borderRadius: Oito2ShapeTheme.of(context).fullAll,

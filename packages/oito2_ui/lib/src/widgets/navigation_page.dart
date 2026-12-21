@@ -179,6 +179,8 @@ class _Oito2NavigationPageState extends State<Oito2NavigationPage>
       key: _pageKey,
       child: AnimatedSwitcher(
         duration: motionDuration(context, Oito2Motion.normal),
+        switchInCurve: Oito2Motion.standard,
+        switchOutCurve: Oito2Motion.standard,
         child: KeyedSubtree(
           key: ValueKey(index),
           child: widget.pageBuilder(context, index),

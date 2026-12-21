@@ -287,6 +287,7 @@ class _Oito2VerticalTabBarState extends State<Oito2VerticalTabBar> {
     _controller!.animateTo(
       index,
       duration: motionDuration(context, Oito2Motion.normal),
+      curve: Oito2Motion.standard,
     );
     widget.onTap?.call(index);
   }

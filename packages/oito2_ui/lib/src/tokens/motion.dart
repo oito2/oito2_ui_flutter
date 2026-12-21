@@ -18,9 +18,10 @@ import 'package:oito2_ui_tokens/oito2_ui_tokens.dart' show Oito2MotionTokens;
 
 /// Animation durations and the easing curve of OITO2 UI.
 ///
-/// Every animation of the kit uses one of these durations and [standard].
-/// When the system or the app asks for reduced motion, components change
-/// state at once instead.
+/// Every transition of a component uses one of these durations and
+/// [standard]; the animated icons and the skeleton's pulse are
+/// illustrations and keep their own timing. When the system or the app
+/// asks for reduced motion, components change state at once instead.
 abstract final class Oito2Motion {
   /// Hover and press feedback and small state changes: 100 ms.
   static const Duration fast = Oito2MotionTokens.durationFast;

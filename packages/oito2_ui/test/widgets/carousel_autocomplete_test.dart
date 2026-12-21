@@ -147,6 +147,32 @@ void main() {
       expect(controller.currentPage, 1);
     });
 
+    testWidgets('the arrows, keys and dots jump when animations are '
+        'disabled', (tester) async {
+      await pumpOito2(
+        tester,
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Oito2Carousel(children: _slides(4)),
+        ),
+      );
+      await tester.tap(find.byTooltip('Next page'));
+      await tester.pump();
+      expect(find.text('Slide 0'), findsNothing);
+      expect(find.text('Slide 1'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(find.text('Slide 1'), findsNothing);
+      expect(find.text('Slide 2'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Page 1 of 4'));
+      await tester.pump();
+      expect(find.text('Slide 2'), findsNothing);
+      expect(find.text('Slide 0'), findsOneWidget);
+    });
+
     testWidgets('auto-scroll stays still when animations are disabled', (
       tester,
     ) async {

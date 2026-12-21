@@ -1536,10 +1536,8 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
                 onTap: _filtering ? null : () => _setExpanded(node, !open),
                 child: AnimatedRotation(
                   turns: open ? (rtl ? -0.25 : 0.25) : 0,
-                  duration:
-                      MediaQuery.maybeDisableAnimationsOf(context) ?? false
-                      ? Duration.zero
-                      : Oito2Motion.normal,
+                  duration: motionDuration(context, Oito2Motion.normal),
+                  curve: Oito2Motion.standard,
                   child: Icon(
                     rtl ? LucideIcons.chevron_left : LucideIcons.chevron_right,
                     size: 16,

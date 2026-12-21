@@ -302,12 +302,11 @@ class _Oito2NavigationRailState extends State<Oito2NavigationRail> {
   Widget build(BuildContext context) {
     final style = widget.style;
     final items = widget.items;
-    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       container: true,
       explicitChildNodes: true,
       child: AnimatedContainer(
-        duration: reduced ? Duration.zero : Oito2Motion.slow,
+        duration: motionDuration(context, Oito2Motion.slow),
         curve: Oito2Motion.standard,
         width: style.width,
         color: widget.backgroundColor ?? chromeColorsOf(context).sidebar,

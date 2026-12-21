@@ -128,6 +128,7 @@ class _Oito2ExpandableState extends State<Oito2Expandable> {
     final icon = AnimatedRotation(
       turns: _expanded ? 0.5 : 0,
       duration: motionDuration(context, Oito2Motion.normal),
+      curve: Oito2Motion.standard,
       child: Icon(
         LucideIcons.chevron_down,
         size: Oito2Sizes.iconSize,

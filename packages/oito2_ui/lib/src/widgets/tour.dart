@@ -244,6 +244,7 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
         targetContext,
         alignment: 0.5,
         duration: _move.duration!,
+        curve: Oito2Motion.standard,
       );
     }
     if (!_portal.isShowing) {

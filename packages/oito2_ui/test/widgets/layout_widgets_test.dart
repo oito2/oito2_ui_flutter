@@ -524,6 +524,44 @@ void main() {
       expect(find.byType(Oito2BackButton), findsNothing);
     });
 
+    testWidgets('narrow layouts change pages at once without animations', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData.fromView(tester.view)
+              .copyWith(disableAnimations: true),
+          child: MaterialApp(
+            theme: Oito2Theme.light(platform: testPlatform),
+            home: page(),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Item 1'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      // The detail page is in place at once, over the list.
+      final body = find.text('Body 1');
+      expect(body, findsOneWidget);
+      final fades = tester.widgetList<FadeTransition>(
+        find.ancestor(of: body, matching: find.byType(FadeTransition)),
+      );
+      expect(fades.every((fade) => fade.opacity.value == 1), isTrue);
+      final left = tester.getTopLeft(body).dx;
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(body).dx, left);
+
+      // Going back hides the detail page at once.
+      await tester.tap(find.byType(Oito2BackButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(find.text('Body 1'), findsNothing);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('narrow layouts push the detail and pop back', (tester) async {
       final controller = Oito2PageController(length: 3);
       await pumpOito2(

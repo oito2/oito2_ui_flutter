@@ -18,7 +18,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 - Depends on `oito2_ui_tokens` 0.6, and passes every conformance vector of the OITO2 UI specification 0.6.
 - The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
-- Every animation uses `Oito2Motion`: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. They all use the standard easing.
+- Every component transition uses `Oito2Motion`, with the standard easing: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. The animated icons and the skeleton's pulse are illustrations and keep their own timing.
 - The widget texts come from the OITO2 UI text catalog: `Oito2Localizations` implements `Oito2Strings` of `oito2_ui_tokens`, and `Oito2LocalizationsEn` and `Oito2LocalizationsPtBr` return its English and Brazilian Portuguese texts. The texts, `localeName` (`en`, `pt_BR`) and the delegate are unchanged.
 - `Oito2AccentColor` and `Oito2TimeUnit` are the enums of `oito2_ui_tokens`, exported by `oito2_ui`; the color of an accent is the `color` getter of the `Oito2AccentColorValue` extension.
 - The password strength meter reads its lists of common passwords and words from `oito2_ui_tokens`; the lists are unchanged.
@@ -34,6 +34,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Password strength: the user inputs are read without accents, so the name `José` matches `jose` in a password.
 - The title bar dims its content at once when the window turns inactive and animations are disabled.
 - `Oito2Format.bytes` no longer overflows for the smallest 64-bit integer: -2^63 bytes reads `-9,223.4 PB`.
+- Page transitions change the page at once when the app or the system asks to disable animations, on every platform: the desktop transition of Linux and Windows, and the platform transitions that `oito2PageTransitionsTheme` keeps on Android, iOS and macOS; this also covers the pages of a narrow `Oito2MasterDetailPage`.
+- `Oito2Carousel`: with animations disabled, the arrow buttons, the arrow keys and the page dots jump to the page instead of sliding.
 
 ### Removed
 

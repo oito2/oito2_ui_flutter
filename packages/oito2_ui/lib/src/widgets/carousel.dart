@@ -148,6 +148,10 @@ class _Oito2CarouselState extends State<Oito2Carousel>
   /// Whether animations were disabled at the last dependency change.
   bool? _reduced;
 
+  /// Whether the context asks to disable animations now.
+  bool get _animationsOff =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -211,8 +215,9 @@ class _Oito2CarouselState extends State<Oito2Carousel>
       target = target.clamp(0, count - 1);
     }
     if (target == _page) return;
-    // Wrapping around jumps, instead of sliding through every page.
-    unawaited(_controller.goTo(target, animate: !wraps));
+    // Wrapping around jumps, instead of sliding through every page, and
+    // every step jumps when animations are disabled.
+    unawaited(_controller.goTo(target, animate: !wraps && !_animationsOff));
   }
 
   /// Records whether a pointer hovers the carousel, which pauses the
@@ -348,7 +353,9 @@ class _Oito2CarouselState extends State<Oito2Carousel>
                     length: count,
                     page: _page.clamp(0, count - 1),
                     layout: Oito2PageIndicatorLayout.bounded,
-                    onTap: (page) => unawaited(_controller.goTo(page)),
+                    onTap: (page) => unawaited(
+                      _controller.goTo(page, animate: !_animationsOff),
+                    ),
                   ),
                 ),
             ],
