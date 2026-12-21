@@ -1410,6 +1410,105 @@ void main() {
       expect(find.text('README.md'), findsNothing);
     });
 
+    testWidgets('focus skips a disabled first row, so Enter and Space do '
+        'nothing to it', (tester) async {
+      final activated = <String>[];
+      final controller = Oito2TreeController(
+        selectionMode: Oito2SelectionMode.multiple,
+      );
+      addTearDown(controller.dispose);
+      await pumpOito2(
+        tester,
+        SizedBox(
+          width: 300,
+          height: 400,
+          child: Oito2TreeView(
+            collection: Oito2TreeCollection<void>(const [
+              Oito2TreeNode(value: 'locked', disabled: true),
+              Oito2TreeNode(value: 'open.txt'),
+            ]),
+            controller: controller,
+            onActivate: (node) => activated.add(node.value),
+            semanticLabel: 'Files',
+          ),
+        ),
+      );
+      await _key(tester, LogicalKeyboardKey.tab);
+      await _key(tester, LogicalKeyboardKey.enter);
+      await _key(tester, LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(activated, ['open.txt']);
+      expect(controller.isSelected('locked'), isFalse);
+    });
+
+    testWidgets('reloadChildren reloads the branch in every tree of the '
+        'controller', (tester) async {
+      final controller = Oito2TreeController()..setExpanded('archive', true);
+      addTearDown(controller.dispose);
+      final loads = <String>[];
+      final tree = Oito2TreeCollection<void>(const [
+        Oito2TreeNode(value: 'archive', children: []),
+      ]);
+      Widget view() => Expanded(
+        child: Oito2TreeView(
+          collection: tree,
+          controller: controller,
+          onLoadChildren: (node) async => loads.add(node.value),
+          semanticLabel: 'Files',
+        ),
+      );
+      await pumpOito2(
+        tester,
+        SizedBox(
+          width: 600,
+          height: 400,
+          child: Row(children: [view(), view()]),
+        ),
+      );
+      await tester.pump();
+      expect(loads, ['archive', 'archive']);
+      controller.reloadChildren('archive');
+      await tester.pump();
+      await tester.pump();
+      expect(loads, ['archive', 'archive', 'archive', 'archive']);
+    });
+
+    testWidgets('a rename ended by a click elsewhere leaves the focus there', (
+      tester,
+    ) async {
+      final renamed = <String>[];
+      final controller = Oito2TreeController();
+      addTearDown(controller.dispose);
+      final other = FocusNode();
+      addTearDown(other.dispose);
+      await pumpOito2(
+        tester,
+        Column(
+          children: [
+            TextField(focusNode: other),
+            SizedBox(
+              width: 300,
+              height: 300,
+              child: Oito2TreeView(
+                collection: _files,
+                controller: controller,
+                onRename: (n, label) => renamed.add(label),
+                semanticLabel: 'Files',
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.text('README.md'));
+      await _key(tester, LogicalKeyboardKey.f2);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'READ.md');
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+      expect(renamed, ['READ.md']);
+      expect(other.hasFocus, isTrue);
+    });
+
     testWidgets('F2 renames the active node', (tester) async {
       final renamed = <String>[];
       await pumpTree(tester, onRename: (n, label) => renamed.add(label));

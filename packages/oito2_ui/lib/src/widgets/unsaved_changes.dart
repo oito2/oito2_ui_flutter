@@ -207,7 +207,9 @@ class Oito2UnsavedChangesGuard extends StatefulWidget {
   final ValueListenable<bool>? isDirty;
 
   /// Saves the changes and completes with whether they were saved; the
-  /// dialog offers "Save" only when it is given.
+  /// dialog offers "Save" only when it is given. An error it throws is
+  /// reported through [FlutterError.reportError] and keeps the user on
+  /// the page, as a save that returns false does.
   final Future<bool> Function()? onSave;
 
   /// The guarded content.
@@ -309,10 +311,28 @@ class _Oito2UnsavedChangesGuardState extends State<Oito2UnsavedChangesGuard> {
       return switch (action) {
         Oito2UnsavedChangesAction.keepEditing => false,
         Oito2UnsavedChangesAction.discard => true,
-        Oito2UnsavedChangesAction.save => await onSave!(),
+        Oito2UnsavedChangesAction.save => await _save(onSave!),
       };
     } finally {
       _asking = false;
+    }
+  }
+
+  /// Runs [onSave], reporting an error it throws and treating it as a
+  /// failed save.
+  Future<bool> _save(Future<bool> Function() onSave) async {
+    try {
+      return await onSave();
+    } on Object catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'oito2_ui',
+          context: ErrorDescription('while saving the unsaved changes'),
+        ),
+      );
+      return false;
     }
   }
 

@@ -50,18 +50,22 @@ Future<Oito2WindowController?> ensureInitialized({
   final window = _findAppWindow();
   if (window == null) return null;
   final serverSide = isServerSideHere(decoration);
-  _applyInitialOptions(
-    window,
-    serverSide: serverSide,
-    title: title,
-    size: size,
-    minimumSize: minimumSize,
-    center: center,
-  );
-  if (window.isMinimized) window.restore();
-  window
-    ..show()
-    ..focus();
+  // A native call that fails leaves the window as it is instead of
+  // stopping the app's start.
+  tryNative(() {
+    _applyInitialOptions(
+      window,
+      serverSide: serverSide,
+      title: title,
+      size: size,
+      minimumSize: minimumSize,
+      center: center,
+    );
+    if (window.isMinimized) window.restore();
+    window
+      ..show()
+      ..focus();
+  });
   return attachNativeWindowController(
     WindowManagerPort(window),
     canShowMenu: tryNative(Window.isSystemMenuSupported) ?? false,

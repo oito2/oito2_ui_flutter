@@ -28,29 +28,31 @@ import 'sources.dart';
 ///
 /// On native Linux the GSettings and desktop portal sources share one
 /// session and one system D-Bus connection, which the reader closes in
-/// [Oito2SystemSettingsReader.close].
+/// [Oito2SystemSettingsReader.close]. When a bus address is malformed,
+/// the sources that need that bus read nothing, and the others still
+/// work.
 Oito2SystemSettingsReader createReader(Oito2Platform platform) {
   final environment = Platform.environment;
   final isLinux = platform.isLinux && platform.isDesktopNative;
-  final session = isLinux ? DBusClient.session() : null;
-  final system = isLinux ? DBusClient.system() : null;
+  final session = isLinux ? _openBus(DBusClient.session) : null;
+  final system = isLinux ? _openBus(DBusClient.system) : null;
   return Oito2SystemSettingsReader(
     platform: platform,
     environment: environment,
-    gsettings: isLinux
+    gsettings: session != null && system != null
         ? Oito2DconfGSettingsSource(sessionBus: session, systemBus: system)
         : const Oito2EmptySource(),
     configFiles: isLinux
         ? Oito2HomeConfigFileSource.fromEnvironment(environment)
         : const Oito2EmptySource(),
     accent: Oito2SystemThemeAccentSource(),
-    portalAccent: isLinux
+    portalAccent: session != null
         ? Oito2PortalAccentSource(sessionBus: session)
         : const Oito2EmptySource(),
-    colorScheme: isLinux
+    colorScheme: session != null
         ? Oito2PortalColorSchemeSource(sessionBus: session)
         : const Oito2EmptySource(),
-    reducedMotion: isLinux
+    reducedMotion: session != null
         ? Oito2PortalReducedMotionSource(sessionBus: session)
         : const Oito2EmptySource(),
     platformHighContrast: () =>
@@ -65,4 +67,14 @@ Oito2SystemSettingsReader createReader(Oito2Platform platform) {
           }
         : null,
   );
+}
+
+/// Returns the connection [open] makes, or null when the bus address in
+/// the environment is malformed.
+DBusClient? _openBus(DBusClient Function() open) {
+  try {
+    return open();
+  } on FormatException {
+    return null;
+  }
 }

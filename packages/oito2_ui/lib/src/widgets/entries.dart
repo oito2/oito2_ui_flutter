@@ -937,10 +937,15 @@ class _Oito2SegmentedEntryState extends State<Oito2SegmentedEntry>
       );
       _nodes.add(FocusNode(onKeyEvent: (node, event) => _onKey(i, event)));
     }
+    // The fields of this frame still hold the removed controllers and
+    // nodes, so they are disposed after it.
+    final stale = <ChangeNotifier>[];
     while (_controllers.length > widget.segments.length) {
-      _controllers.removeLast().dispose();
-      _nodes.removeLast().dispose();
+      stale
+        ..add(_controllers.removeLast())
+        ..add(_nodes.removeLast());
     }
+    disposeAfterFrame(stale);
   }
 
   @override

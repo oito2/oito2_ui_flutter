@@ -136,7 +136,11 @@ class _Oito2SystemSettingsScopeState extends State<Oito2SystemSettingsScope>
 
   /// Follows [_reader]; a failed read keeps the last settings shown.
   void _listen() {
-    _subscription = _reader.watch().listen(_apply, onError: (Object _) {});
+    _subscription = _reader.watch().listen((settings) {
+      // A change seen by the stream is newer than any read in flight.
+      _readGeneration++;
+      _apply(settings);
+    }, onError: (Object _) {});
   }
 
   @override
@@ -144,7 +148,7 @@ class _Oito2SystemSettingsScopeState extends State<Oito2SystemSettingsScope>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.reader == widget.reader) return;
     _subscription?.cancel();
-    if (_ownsReader) _reader.close();
+    if (_ownsReader) _closeReader(_reader);
     _ownsReader = widget.reader == null;
     _reader = widget.reader ?? Oito2Settings.reader();
     _listen();
@@ -165,16 +169,42 @@ class _Oito2SystemSettingsScopeState extends State<Oito2SystemSettingsScope>
   @override
   void didChangeTextScaleFactor() => _reread();
 
+  /// Grows with each read and each change from the stream, so a read
+  /// that ends after a newer one, or after a change, is dropped.
+  int _readGeneration = 0;
+
   /// Reads the settings again after a platform-level change.
   void _reread() {
-    _reader.read().then(_apply, onError: (Object _) {});
+    final generation = ++_readGeneration;
+    final reader = _reader;
+    reader.read().then((settings) {
+      if (identical(reader, _reader) && generation == _readGeneration) {
+        _apply(settings);
+      }
+    }, onError: (Object _) {});
+  }
+
+  /// Closes [reader], reporting a failure instead of letting it escape.
+  static void _closeReader(Oito2SystemSettingsReader reader) {
+    unawaited(
+      reader.close().catchError((Object error, StackTrace stack) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stack,
+            library: 'oito2_ui_settings',
+            context: ErrorDescription('while closing the settings reader'),
+          ),
+        );
+      }),
+    );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _subscription?.cancel();
-    if (_ownsReader) _reader.close();
+    if (_ownsReader) _closeReader(_reader);
     super.dispose();
   }
 

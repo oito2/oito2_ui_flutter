@@ -36,6 +36,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Format.bytes` no longer overflows for the smallest 64-bit integer: -2^63 bytes reads `-9,223.4 PB`.
 - Page transitions change the page at once when the app or the system asks to disable animations, on every platform: the desktop transition of Linux and Windows, and the platform transitions that `oito2PageTransitionsTheme` keeps on Android, iOS and macOS; this also covers the pages of a narrow `Oito2MasterDetailPage`.
 - `Oito2Carousel`: with animations disabled, the arrow buttons, the arrow keys and the page dots jump to the page instead of sliding.
+- `Oito2TreeView`: gaining the focus makes the first enabled row active instead of a disabled one, and Enter, Space and the open arrow no longer act on a disabled node.
+- `Oito2TreeView`: `Oito2TreeController.reloadChildren` reloads the branch in every tree view of the controller, not only the first one notified.
+- `Oito2TreeView`: a rename that ends because the user clicked elsewhere leaves the focus where the user clicked.
+- `Oito2UnsavedChangesGuard`: an error thrown by `onSave` is reported through `FlutterError.reportError` and keeps the user on the page, as a failed save does, instead of escaping as an unhandled error.
+- `Oito2Toaster`: a toast whose exit animation was cut short, such as when `maxVisible` dropped meanwhile, no longer holds its place forever once it shows again.
+- `Oito2WindowScope`: turning the resize edges on or off, such as when the window controller arrives after the first frame, keeps the state of the app below; a failure to set the decoration mode is reported through `FlutterError.reportError`.
+- `Oito2ContextMenuRegion` and `Oito2SegmentedEntry` dispose the focus nodes and controllers of removed items or segments after the frame, since the widgets of that frame may still hold them.
 
 ### Removed
 

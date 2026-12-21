@@ -208,6 +208,17 @@ void main() {
     expect(calls, ['isMaximized', 'unmaximize']);
   });
 
+  test('toggleMaximize does nothing without the native window', () async {
+    final controller = await attach();
+    port.query = (method) async {
+      throw const NativeWindowUnavailableException();
+    };
+    calls.clear();
+    await expectLater(controller.toggleMaximize(), completes);
+    expect(calls, isNot(contains('maximize')));
+    expect(calls, isNot(contains('unmaximize')));
+  });
+
   test('showMenuAt opens the menu at the given content position', () async {
     final controller = await attach();
     expect(controller, isA<Oito2WindowMenuAnchor>());

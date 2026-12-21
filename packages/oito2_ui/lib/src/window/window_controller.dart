@@ -274,19 +274,20 @@ class Oito2WindowScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var content = child;
-    if (controller
-        case final Oito2WindowController window &&
-            final Oito2WindowResizer resizer
-        when resizeEdges && resizer.needsResizeEdges) {
-      content = Oito2WindowResizeEdges(
-        state: window.state,
-        resizer: resizer,
-        child: child,
-      );
-    }
-    // Always in the tree, so setting or clearing the mode keeps the
+    // The edges and the mode applier are always in the tree, so turning
+    // the edges on or off, or setting or clearing the mode, keeps the
     // state of the app below.
+    final edges = switch (controller) {
+      final Oito2WindowResizer resizer
+          when resizeEdges && resizer.needsResizeEdges =>
+        resizer,
+      _ => null,
+    };
+    Widget content = Oito2WindowResizeEdges(
+      state: edges == null ? null : controller!.state,
+      resizer: edges,
+      child: child,
+    );
     content = _DecorationModeApplier(
       decorator: switch (controller) {
         final Oito2WindowDecorator decorator => decorator,
@@ -337,7 +338,23 @@ class _DecorationModeApplierState extends State<_DecorationModeApplier> {
     final decorator = widget.decorator;
     final mode = widget.mode;
     if (decorator != null && mode != null && decorator.decorationMode != mode) {
-      unawaited(decorator.setDecorationMode(mode));
+      unawaited(
+        decorator.setDecorationMode(mode).catchError((
+          Object error,
+          StackTrace stack,
+        ) {
+          FlutterError.reportError(
+            FlutterErrorDetails(
+              exception: error,
+              stack: stack,
+              library: 'oito2_ui',
+              context: ErrorDescription(
+                'while setting the window decoration mode',
+              ),
+            ),
+          );
+        }),
+      );
     }
   }
 

@@ -231,12 +231,7 @@ class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>> {
       if (remove) stale.add(node);
       return remove;
     });
-    if (stale.isEmpty) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      for (final node in stale) {
-        node.dispose();
-      }
-    });
+    disposeAfterFrame(stale);
   }
 
   @override

@@ -14,6 +14,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 
 - The drop zone's highlight changes at once when animations are disabled.
+- `Oito2DownloadTrigger`: the docs of `onSaved` and `onError` say they are also called when the trigger left the tree meanwhile.
 
 ## [0.3.1] - 2026-12-16
 

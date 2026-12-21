@@ -28,12 +28,15 @@ import 'window_controller.dart';
 /// the system, whose borders resize the window then. They are left
 /// out of the semantics tree: the window manager offers resizing to
 /// assistive technologies.
+///
+/// Without [state] or [resizer] there are no edges, and [child] keeps its
+/// place in the tree, so turning the edges on or off keeps its state.
 class Oito2WindowResizeEdges extends StatelessWidget {
   /// Creates resize edges around [child].
   const Oito2WindowResizeEdges({
     super.key,
-    required this.state,
-    required this.resizer,
+    this.state,
+    this.resizer,
     required this.child,
   });
 
@@ -45,16 +48,18 @@ class Oito2WindowResizeEdges extends StatelessWidget {
 
   /// The window state, which hides the edges while the window is
   /// maximized, in full-screen mode or decorated by the system.
-  final ValueListenable<Oito2WindowState> state;
+  final ValueListenable<Oito2WindowState>? state;
 
   /// Starts the resizes.
-  final Oito2WindowResizer resizer;
+  final Oito2WindowResizer? resizer;
 
   /// The content the edges surround.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final state = this.state;
+    final resizer = this.resizer;
     // The edges are physical sides of the window, so the stack lays them
     // out left to right in every text direction.
     return Stack(
@@ -62,41 +67,92 @@ class Oito2WindowResizeEdges extends StatelessWidget {
       fit: StackFit.passthrough,
       children: [
         child,
-        ValueListenableBuilder<Oito2WindowState>(
-          valueListenable: state,
-          builder: (context, state, _) {
-            if (state.isMaximized ||
-                state.isFullScreen ||
-                state.isServerDecorated) {
-              return const SizedBox.shrink();
-            }
-            return ExcludeSemantics(
-              child: Stack(
-                textDirection: TextDirection.ltr,
-                children: _bands(),
-              ),
-            );
-          },
-        ),
+        if (state != null && resizer != null)
+          ValueListenableBuilder<Oito2WindowState>(
+            valueListenable: state,
+            builder: (context, state, _) {
+              if (state.isMaximized ||
+                  state.isFullScreen ||
+                  state.isServerDecorated) {
+                return const SizedBox.shrink();
+              }
+              return ExcludeSemantics(
+                child: Stack(
+                  textDirection: TextDirection.ltr,
+                  children: _bands(resizer),
+                ),
+              );
+            },
+          ),
       ],
     );
   }
 
   /// Returns the positioned bands of the four sides and the two arms of
-  /// each corner.
-  List<Widget> _bands() {
+  /// each corner, which resize through [resizer].
+  List<Widget> _bands(Oito2WindowResizer resizer) {
     const e = edgeWidth;
     const c = cornerSize;
     return [
-      _band(Oito2WindowEdge.top, left: c, right: c, top: 0, height: e),
-      _band(Oito2WindowEdge.bottom, left: c, right: c, bottom: 0, height: e),
-      _band(Oito2WindowEdge.left, left: 0, top: c, bottom: c, width: e),
-      _band(Oito2WindowEdge.right, right: 0, top: c, bottom: c, width: e),
-      _band(Oito2WindowEdge.topLeft, left: 0, top: 0, width: c, height: e),
-      _band(Oito2WindowEdge.topLeft, left: 0, top: 0, width: e, height: c),
-      _band(Oito2WindowEdge.topRight, right: 0, top: 0, width: c, height: e),
-      _band(Oito2WindowEdge.topRight, right: 0, top: 0, width: e, height: c),
+      _band(resizer, Oito2WindowEdge.top, left: c, right: c, top: 0, height: e),
       _band(
+        resizer,
+        Oito2WindowEdge.bottom,
+        left: c,
+        right: c,
+        bottom: 0,
+        height: e,
+      ),
+      _band(
+        resizer,
+        Oito2WindowEdge.left,
+        left: 0,
+        top: c,
+        bottom: c,
+        width: e,
+      ),
+      _band(
+        resizer,
+        Oito2WindowEdge.right,
+        right: 0,
+        top: c,
+        bottom: c,
+        width: e,
+      ),
+      _band(
+        resizer,
+        Oito2WindowEdge.topLeft,
+        left: 0,
+        top: 0,
+        width: c,
+        height: e,
+      ),
+      _band(
+        resizer,
+        Oito2WindowEdge.topLeft,
+        left: 0,
+        top: 0,
+        width: e,
+        height: c,
+      ),
+      _band(
+        resizer,
+        Oito2WindowEdge.topRight,
+        right: 0,
+        top: 0,
+        width: c,
+        height: e,
+      ),
+      _band(
+        resizer,
+        Oito2WindowEdge.topRight,
+        right: 0,
+        top: 0,
+        width: e,
+        height: c,
+      ),
+      _band(
+        resizer,
         Oito2WindowEdge.bottomLeft,
         left: 0,
         bottom: 0,
@@ -104,6 +160,7 @@ class Oito2WindowResizeEdges extends StatelessWidget {
         height: e,
       ),
       _band(
+        resizer,
         Oito2WindowEdge.bottomLeft,
         left: 0,
         bottom: 0,
@@ -111,6 +168,7 @@ class Oito2WindowResizeEdges extends StatelessWidget {
         height: c,
       ),
       _band(
+        resizer,
         Oito2WindowEdge.bottomRight,
         right: 0,
         bottom: 0,
@@ -118,6 +176,7 @@ class Oito2WindowResizeEdges extends StatelessWidget {
         height: e,
       ),
       _band(
+        resizer,
         Oito2WindowEdge.bottomRight,
         right: 0,
         bottom: 0,
@@ -128,8 +187,9 @@ class Oito2WindowResizeEdges extends StatelessWidget {
   }
 
   /// Returns a band at the given position that shows the cursor of [edge]
-  /// and starts resizing from [edge] when dragged.
+  /// and starts resizing from [edge] through [resizer] when dragged.
   Widget _band(
+    Oito2WindowResizer resizer,
     Oito2WindowEdge edge, {
     double? left,
     double? top,

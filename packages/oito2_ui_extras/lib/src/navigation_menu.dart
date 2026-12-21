@@ -114,8 +114,20 @@ class _Oito2NavigationMenuState extends State<Oito2NavigationMenu> {
   void didUpdateWidget(Oito2NavigationMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.items.length != widget.items.length) {
-      _disposeItems();
+      _timer?.cancel();
+      // The popovers and panels of this frame still hold the old objects,
+      // so they are disposed after it.
+      final popovers = _popovers;
+      final nodes = _panelNodes;
       _createItems();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final popover in popovers) {
+          popover.dispose();
+        }
+        for (final node in nodes) {
+          node.dispose();
+        }
+      });
     }
   }
 

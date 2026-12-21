@@ -71,11 +71,14 @@ class Oito2DownloadTrigger extends StatefulWidget {
   /// The button label; defaults to the localized "Download".
   final Widget? label;
 
-  /// Called after a save with whether the file was saved.
+  /// Called after a save with whether the file was saved, also when the
+  /// trigger left the tree while the file was being built or saved; a
+  /// callback that rebuilds a widget checks that it is still mounted.
   final ValueChanged<bool>? onSaved;
 
-  /// Called when building or saving the file fails; without it the error
-  /// is rethrown as an unhandled asynchronous error.
+  /// Called when building or saving the file fails, also when the trigger
+  /// left the tree meanwhile; without it the error is rethrown as an
+  /// unhandled asynchronous error.
   final void Function(Object error, StackTrace stackTrace)? onError;
 
   /// Whether the button can be activated.

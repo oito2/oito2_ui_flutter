@@ -157,11 +157,14 @@ final class Oito2NativeWindowController
 
   @override
   Future<void> toggleMaximize() async {
-    if (await _port.isMaximized()) {
-      await _port.unmaximize();
-    } else {
-      await _port.maximize();
+    final bool maximized;
+    try {
+      maximized = await _port.isMaximized();
+    } on NativeWindowUnavailableException {
+      // Without the native window there is nothing to toggle.
+      return;
     }
+    await (maximized ? _port.unmaximize() : _port.maximize());
   }
 
   @override

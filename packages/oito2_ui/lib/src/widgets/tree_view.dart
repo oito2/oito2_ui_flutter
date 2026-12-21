@@ -77,9 +77,13 @@ class Oito2TreeController extends ChangeNotifier {
   /// the check states it computed are still current.
   int _checkedVersion = 0;
 
-  /// The branches [reloadChildren] asked to load again, until the tree
-  /// views listening to this controller take them.
-  final Set<String> _reloads = {};
+  /// For each branch [reloadChildren] asked to load again, the value of
+  /// [_reloadVersion] at that request, so every tree view listening to
+  /// this controller sees the requests made since it last looked.
+  final Map<String, int> _reloads = {};
+
+  /// Grows with each [reloadChildren] request.
+  int _reloadVersion = 0;
 
   /// An unmodifiable copy of the values of the open branches.
   Set<String> get expanded => Set.unmodifiable(_expanded);
@@ -128,7 +132,7 @@ class Oito2TreeController extends ChangeNotifier {
   /// refresh a branch, the app empties its children in the collection and
   /// calls this method.
   void reloadChildren(String value) {
-    _reloads.add(value);
+    _reloads[value] = ++_reloadVersion;
     notifyListeners();
   }
 
@@ -580,6 +584,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   @override
   void initState() {
     super.initState();
+    _seenReload = _controller._reloadVersion;
     _controller.addListener(_refresh);
     _focusNode.addListener(_onFocus);
   }
@@ -590,6 +595,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_refresh);
       widget.controller.addListener(_refresh);
+      _seenReload = widget.controller._reloadVersion;
     }
     _columnWidths.update(oldWidget.columns, widget.columns);
     updateColumnsCustomization();
@@ -611,23 +617,31 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     super.dispose();
   }
 
+  /// The [Oito2TreeController._reloadVersion] this view last took the
+  /// reload requests at.
+  int _seenReload = 0;
+
   void _refresh() {
-    final reloads = _controller._reloads;
-    if (reloads.isNotEmpty) {
-      _loaded.removeAll(reloads);
-      reloads.clear();
+    if (_controller._reloadVersion != _seenReload) {
+      for (final MapEntry(:key, :value) in _controller._reloads.entries) {
+        if (value > _seenReload) _loaded.remove(key);
+      }
+      _seenReload = _controller._reloadVersion;
     }
     if (mounted) setState(() {});
   }
 
-  /// Makes the first selected row, or else the first row, active when the
-  /// tree gains focus without an active row.
+  /// Makes the first enabled selected row, or else the first enabled row,
+  /// active when the tree gains focus without an active row.
   void _onFocus() {
-    if (_focusNode.hasFocus && _active == null && _entries.isNotEmpty) {
-      final selected = _entries.where(
-        (e) => _controller.isSelected(e.node.value),
-      );
-      _active = (selected.isEmpty ? _entries.first : selected.first).node.value;
+    if (_focusNode.hasFocus && _active == null) {
+      final enabled = _entries.where((e) => !e.node.disabled);
+      final pick =
+          enabled
+              .where((e) => _controller.isSelected(e.node.value))
+              .firstOrNull ??
+          enabled.firstOrNull;
+      if (pick != null) _active = pick.node.value;
     }
     _refresh();
   }
@@ -976,7 +990,9 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
         _setExpanded(node, true);
       } else if (node.isBranch && index + 1 < _entries.length) {
         final child = _entries[index + 1];
-        if (child.depth > current.depth) _activate(child.node.value);
+        if (child.depth > current.depth && !child.node.disabled) {
+          _activate(child.node.value);
+        }
       }
     } else if (key == closeKey && current != null) {
       final node = current.node;
@@ -997,9 +1013,13 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
           _showContextMenu(current.node, corner, byKeyboard: true);
         }
       }
-    } else if (key == LogicalKeyboardKey.enter && current != null) {
+    } else if (key == LogicalKeyboardKey.enter &&
+        current != null &&
+        !current.node.disabled) {
       _primary(current.node);
-    } else if (key == LogicalKeyboardKey.space && current != null) {
+    } else if (key == LogicalKeyboardKey.space &&
+        current != null &&
+        !current.node.disabled) {
       _toggleSpace(current.node);
     } else if (key == LogicalKeyboardKey.keyA &&
         command &&
@@ -1550,12 +1570,14 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     if (_renaming == value) {
       label = _RenameField(
         initial: node.label,
-        onDone: (text) {
+        onDone: (text, {required byKey}) {
           setState(() => _renaming = null);
           if (text != null && text.isNotEmpty && text != node.label) {
             widget.onRename?.call(node, text);
           }
-          _focusNode.requestFocus();
+          // When the field lost the focus to something else, such as a
+          // click elsewhere, the focus stays there.
+          if (byKey) _focusNode.requestFocus();
         },
         onDiscarded: () {
           if (mounted && _renaming == value) {
@@ -1883,8 +1905,10 @@ class _RenameField extends StatefulWidget {
 
   final String initial;
 
-  /// Called once with the new text, or null when cancelled.
-  final ValueChanged<String?> onDone;
+  /// Called once with the new text, or null when cancelled; `byKey` is
+  /// true when Enter or Escape ended the edit, and false when the field
+  /// lost the focus.
+  final void Function(String? text, {required bool byKey}) onDone;
 
   /// Called after the frame in which the field is removed without having
   /// reported through [onDone], such as when its row is filtered out,
@@ -1908,7 +1932,7 @@ class _RenameFieldState extends State<_RenameField> {
   void initState() {
     super.initState();
     _focus.addListener(() {
-      if (!_focus.hasFocus) _finish(_controller.text.trim());
+      if (!_focus.hasFocus) _finish(_controller.text.trim(), byKey: false);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focus.requestFocus();
@@ -1928,11 +1952,12 @@ class _RenameFieldState extends State<_RenameField> {
     super.dispose();
   }
 
-  /// Reports [text] through [_RenameField.onDone] the first time only.
-  void _finish(String? text) {
+  /// Reports [text] through [_RenameField.onDone] the first time only;
+  /// [byKey] tells whether a key ended the edit.
+  void _finish(String? text, {bool byKey = true}) {
     if (_done) return;
     _done = true;
-    widget.onDone(text);
+    widget.onDone(text, byKey: byKey);
   }
 
   @override

@@ -18,6 +18,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'widget_helpers.dart';
+
 /// Opens a menu of [menuChildren] over [child] on a secondary click, a
 /// long press, Shift+F10 or the menu key.
 ///
@@ -109,12 +111,16 @@ class _Oito2ContextMenuRegionState extends State<Oito2ContextMenuRegion> {
     super.dispose();
   }
 
-  /// Grows or shrinks [_itemNodes] to one node per menu child.
+  /// Grows or shrinks [_itemNodes] to one node per menu child; removed
+  /// nodes are disposed after the frame, since the open menu may still
+  /// hold them.
   void _syncItemNodes() {
     final count = widget.menuChildren.length;
+    final stale = <FocusNode>[];
     while (_itemNodes.length > count) {
-      _itemNodes.removeLast().dispose();
+      stale.add(_itemNodes.removeLast());
     }
+    disposeAfterFrame(stale);
     while (_itemNodes.length < count) {
       _itemNodes.add(
         FocusNode(

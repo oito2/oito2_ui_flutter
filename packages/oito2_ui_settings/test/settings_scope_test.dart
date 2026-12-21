@@ -13,6 +13,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oito2_ui/oito2_ui.dart';
@@ -116,6 +118,53 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(seen!.colorScheme, Brightness.dark);
+  });
+
+  testWidgets('a read that ends after a newer change is dropped', (
+    tester,
+  ) async {
+    final reader = _ScriptedReader();
+    addTearDown(reader.changes.close);
+    Oito2SystemSettings? seen;
+    await tester.pumpWidget(
+      Oito2SystemSettingsScope(
+        reader: reader,
+        child: Builder(
+          builder: (context) {
+            seen = Oito2SystemScope.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final fallback = Oito2SystemSettings.fallback(_linux);
+    final stale = fallback.copyWith(accentColor: const Color(0xFF111111));
+    final fresh = fallback.copyWith(accentColor: const Color(0xFF222222));
+    // A platform change starts a read, then the stream reports a change
+    // before that read ends with what it saw earlier.
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pump();
+    expect(reader.pending, hasLength(1));
+    reader.changes.add(fresh);
+    await tester.pump();
+    await tester.pump();
+    expect(seen!.accentColor, const Color(0xFF222222));
+    reader.pending.single.complete(stale);
+    await tester.pump();
+    await tester.pump();
+    expect(seen!.accentColor, const Color(0xFF222222));
+  });
+
+  test('close closes every store even when one fails', () async {
+    final accent = FakeAccent(const Color(0xFF111111));
+    final reader = Oito2SystemSettingsReader(
+      platform: _linux,
+      gsettings: _FailingCloseGSettings(),
+      accent: accent,
+    );
+    await expectLater(reader.close(), throwsStateError);
+    expect(accent.closed, isTrue);
   });
 
   test('Oito2Settings.reader targets the given platform', () {
@@ -371,4 +420,32 @@ class _Counter extends StatefulWidget {
 class _CounterState extends State<_Counter> {
   @override
   Widget build(BuildContext context) => const SizedBox();
+}
+
+/// A reader whose reads wait until the test completes them, and whose
+/// change stream the test feeds.
+class _ScriptedReader extends Oito2SystemSettingsReader {
+  _ScriptedReader() : super(platform: _linux);
+
+  /// The reads not completed yet, oldest first.
+  final List<Completer<Oito2SystemSettings>> pending = [];
+
+  /// Feeds [watch].
+  final StreamController<Oito2SystemSettings> changes = StreamController();
+
+  @override
+  Future<Oito2SystemSettings> read() {
+    final completer = Completer<Oito2SystemSettings>();
+    pending.add(completer);
+    return completer.future;
+  }
+
+  @override
+  Stream<Oito2SystemSettings> watch() => changes.stream;
+}
+
+/// A GSettings store that fails to close.
+class _FailingCloseGSettings extends FakeGSettings {
+  @override
+  Future<void> close() async => throw StateError('bus gone');
 }

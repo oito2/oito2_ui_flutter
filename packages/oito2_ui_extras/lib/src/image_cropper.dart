@@ -126,7 +126,11 @@ class Oito2CropController extends ChangeNotifier {
   /// Holds a handle of its own to [image], so crops and previews keep
   /// working after the cropper that loaded it is gone. With [reset], the
   /// zoom, pan, rotation and flip start over, as for a new picture.
-  void _setImage(ui.Image? image, {bool reset = false}) {
+  ///
+  /// Without [notifyNow], the listeners hear of it after the frame, for a
+  /// call made while widgets build, such as when a cropper changes its
+  /// controller.
+  void _setImage(ui.Image? image, {bool reset = false, bool notifyNow = true}) {
     // A cropper may still hand its image back to a controller its owner
     // already disposed, which released the image itself.
     if (_disposed) return;
@@ -134,7 +138,13 @@ class Oito2CropController extends ChangeNotifier {
     _image = image?.clone();
     if (reset) _resetTransform();
     _clampOffset();
-    notifyListeners();
+    if (notifyNow) {
+      notifyListeners();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
+    }
   }
 
   bool _disposed = false;
@@ -325,8 +335,10 @@ class _Oito2ImageCropperState extends State<Oito2ImageCropper> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_refresh);
       widget.controller.addListener(_refresh);
-      oldWidget.controller._setImage(null);
-      widget.controller._setImage(_info?.image);
+      // A preview may listen to either controller, and it can't rebuild
+      // while this cropper builds.
+      oldWidget.controller._setImage(null, notifyNow: false);
+      widget.controller._setImage(_info?.image, notifyNow: false);
     }
     if (oldWidget.image != widget.image) _newPicture = true;
     if (oldWidget.image != widget.image ||

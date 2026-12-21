@@ -12,6 +12,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `Oito2SystemSettingsScope`: a read that ends after a newer change, or after a newer read, no longer replaces the newer settings.
+- A malformed D-Bus address leaves the GSettings and desktop portal sources empty instead of stopping the reader; the other sources still work.
+- `Oito2SystemSettingsReader.close` closes every store even when one fails to close, and the scope reports a failure to close instead of letting it escape.
+
 - On COSMIC, the watched settings follow changes to the `v1` corner radii files too, not only the `v2` ones.
 
 ## [0.3.1] - 2026-12-16

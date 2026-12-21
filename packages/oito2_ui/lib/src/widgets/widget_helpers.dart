@@ -371,7 +371,7 @@ mixin OwnedControllerMixin<W extends StatefulWidget, C extends ChangeNotifier>
     if (owned != null && !identical(owned, current)) {
       _ownedController = null;
       // Widgets below may still listen to it until this frame rebuilds.
-      WidgetsBinding.instance.addPostFrameCallback((_) => owned.dispose());
+      disposeAfterFrame([owned]);
     }
     didChangeController(previous);
   }
@@ -460,6 +460,18 @@ void activateRadio<T>(
   } else if (toggleable) {
     onChanged(null);
   }
+}
+
+/// Disposes [notifiers], such as focus nodes and text controllers, after
+/// the current frame, once the widgets that still hold them are rebuilt.
+void disposeAfterFrame(Iterable<ChangeNotifier> notifiers) {
+  final pending = notifiers.toList();
+  if (pending.isEmpty) return;
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    for (final notifier in pending) {
+      notifier.dispose();
+    }
+  });
 }
 
 /// Returns [duration], or zero when [context] asks to disable animations.

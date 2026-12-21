@@ -496,6 +496,57 @@ void main() {
       expect(controller.quarterTurns, 0);
     });
 
+    testWidgets('a cropper changes its controller while a preview listens', (
+      tester,
+    ) async {
+      final bytes = (await tester.runAsync(() => _png(400, 200)))!;
+      final image = MemoryImage(bytes);
+      final first = Oito2CropController();
+      addTearDown(first.dispose);
+      final second = Oito2CropController();
+      addTearDown(second.dispose);
+      // The cropper builds during layout, inside a LayoutBuilder, while the
+      // previews sit outside it.
+      Widget build(Oito2CropController controller) => Center(
+        child: SizedBox(
+          width: 400,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) => Oito2ImageCropper(
+                  image: image,
+                  controller: controller,
+                  maxDecodedDimension: 4096,
+                ),
+              ),
+              Oito2CropPreview(controller: first),
+              Oito2CropPreview(controller: second),
+            ],
+          ),
+        ),
+      );
+      await pumpOito2(tester, build(first));
+      await tester.runAsync(() async {
+        await precacheImage(
+          image,
+          tester.element(find.byType(Oito2ImageCropper)),
+        );
+      });
+      for (var i = 0; i < 5 && first.image == null; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(first.image, isNotNull);
+      await pumpOito2(tester, build(second));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(first.image, isNull);
+      expect(second.image, isNotNull);
+    });
+
     testWidgets('crops at the image resolution', (tester) async {
       final controller = await pumpCropper(tester);
       final image = await tester.runAsync(controller.crop);
@@ -538,6 +589,57 @@ void main() {
       await tester.pump();
       return pressed;
     }
+
+    testWidgets('an item that leaves while its hover delay runs opens '
+        'nothing', (tester) async {
+      late StateSetter update;
+      var withDocs = true;
+      await pumpOito2(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) {
+            update = setState;
+            return Align(
+              alignment: Alignment.topCenter,
+              child: Oito2NavigationMenu(
+                items: [
+                  const Oito2NavigationMenuItem(
+                    label: 'Products',
+                    panelBuilder: _productsPanel,
+                  ),
+                  if (withDocs)
+                    const Oito2NavigationMenuItem(
+                      label: 'Docs',
+                      panelBuilder: _docsPanel,
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pump();
+      // A hover on Docs schedules its panel; Docs leaves before it opens.
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: tester.getCenter(find.text('Docs')));
+      await tester.pump(const Duration(milliseconds: 50));
+      update(() => withDocs = false);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Docs'), findsNothing);
+      // No panel counts as open, so Products still waits for its delay.
+      await mouse.moveTo(tester.getCenter(find.text('Products')));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump();
+      expect(find.text('Products panel'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(find.text('Products panel'), findsOneWidget);
+    });
 
     testWidgets('a press opens a panel and Escape closes it', (tester) async {
       final pressed = await pumpMenu(tester);

@@ -460,6 +460,19 @@ class _ToastViewState extends State<_ToastView>
   );
 
   @override
+  void initState() {
+    super.initState();
+    // A view created for a toast that is already closing, such as after
+    // the one that ran its exit was removed midway, has nothing to show,
+    // so it reports the removal at once instead of holding its slot.
+    if (widget.closing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onRemoved();
+      });
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;

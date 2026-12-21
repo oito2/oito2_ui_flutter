@@ -163,6 +163,23 @@ void main() {
       expect(find.text('Open'), findsOneWidget);
     });
 
+    testWidgets('a save that throws is reported and keeps the page', (
+      tester,
+    ) async {
+      await _pumpHome(
+        tester,
+        _EditPage(onSave: (form) async => throw StateError('disk full')),
+      );
+      await _openAndType(tester, 'Ana');
+      await _back(tester);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final error = tester.takeException();
+      expect(error, isA<StateError>());
+      expect(find.byType(_EditPage), findsOneWidget);
+      expect(find.text('Ana'), findsOneWidget);
+    });
+
     testWidgets('follows an isDirty listenable', (tester) async {
       final dirty = ValueNotifier(false);
       addTearDown(dirty.dispose);

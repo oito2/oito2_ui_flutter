@@ -11,6 +11,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 - The navigation menu's indicator and chevron use `Oito2Motion.normal` and the standard easing.
 
+### Fixed
+
+- `Oito2ImageCropper`: changing its controller while a crop preview listens no longer rebuilds the preview during the build; the controllers notify after the frame.
+- `Oito2NavigationMenu`: a change in the number of items cancels a pending hover and disposes the old popovers after the frame.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed

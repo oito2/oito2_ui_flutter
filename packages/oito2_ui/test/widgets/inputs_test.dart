@@ -675,6 +675,26 @@ void main() {
       expect(find.byType(TextField), findsOneWidget);
     });
 
+    testWidgets('drops a focused segment without using it after disposal', (
+      tester,
+    ) async {
+      Widget build(int count) => Center(
+        child: Oito2SegmentedEntry(
+          segments: [
+            for (var i = 0; i < count; i++)
+              const Oito2EntrySegment(length: 2, hint: '00'),
+          ],
+        ),
+      );
+      await pumpOito2(tester, build(3));
+      await tester.tap(find.byType(TextField).last);
+      await tester.pump();
+      await pumpOito2(tester, build(1));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TextField), findsOneWidget);
+    });
+
     testWidgets('moves to the next segment when one fills up', (tester) async {
       final values = <List<String>>[];
       await pumpOito2(tester, entry(values));

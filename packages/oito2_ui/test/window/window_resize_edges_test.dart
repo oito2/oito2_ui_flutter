@@ -285,6 +285,37 @@ void main() {
       expect(find.text('taps 1'), findsOneWidget);
     });
 
+    testWidgets('turning the edges on keeps the state of the app', (
+      tester,
+    ) async {
+      await _pump(tester, null);
+      await tester.tap(find.byType(_Counter));
+      await tester.pump();
+      expect(find.text('taps 1'), findsOneWidget);
+      final controller = FakeResizableWindowController();
+      await _pump(tester, controller);
+      expect(find.text('taps 1'), findsOneWidget);
+      expect(await _dragFrom(tester, controller, const Offset(2, 300)), [
+        Oito2WindowEdge.left,
+      ]);
+      await _pump(tester, controller, resizeEdges: false);
+      expect(find.text('taps 1'), findsOneWidget);
+    });
+
+    testWidgets('a failure to set the decoration mode is reported', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        Oito2WindowScope(
+          controller: _FailingDecorator(),
+          decorationMode: Oito2DecorationMode.serverSide,
+          child: const SizedBox(),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isA<StateError>());
+    });
+
     testWidgets('the edges are left out of the semantics tree', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(tester, FakeResizableWindowController());
@@ -297,4 +328,11 @@ void main() {
       handle.dispose();
     });
   });
+}
+
+/// A decorator whose native call to set the decoration mode fails.
+class _FailingDecorator extends FakeDecoratorWindowController {
+  @override
+  Future<void> setDecorationMode(Oito2DecorationMode mode) async =>
+      throw StateError('no native window');
 }

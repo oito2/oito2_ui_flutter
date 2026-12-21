@@ -10,6 +10,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 
+### Fixed
+
+- `toggleMaximize` does nothing when the native window can't be reached, instead of failing.
+- `Oito2Window.ensureInitialized` keeps the app starting when a native call that applies the initial options fails.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed

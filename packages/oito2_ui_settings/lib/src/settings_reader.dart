@@ -381,13 +381,30 @@ class Oito2SystemSettingsReader {
   /// Releases the connections the system stores hold, such as the D-Bus
   /// connections of GSettings and of the desktop portal. The reader can't
   /// be used afterwards.
+  ///
+  /// Every store is closed even when another fails to close; the first
+  /// failure is rethrown afterwards.
   Future<void> close() async {
-    await gsettings.close();
-    await accent.close();
-    await portalAccent.close();
-    await colorScheme.close();
-    await reducedMotion.close();
-    await onClose?.call();
+    Object? failure;
+    StackTrace? failureStack;
+    for (final close in <Future<void> Function()>[
+      gsettings.close,
+      accent.close,
+      portalAccent.close,
+      colorScheme.close,
+      reducedMotion.close,
+      () async {
+        await onClose?.call();
+      },
+    ]) {
+      try {
+        await close();
+      } on Object catch (error, stack) {
+        failure ??= error;
+        failureStack ??= stack;
+      }
+    }
+    if (failure != null) Error.throwWithStackTrace(failure, failureStack!);
   }
 
   /// The change streams of the sources that [read] uses on this platform

@@ -85,15 +85,22 @@ class Oito2DconfGSettingsSource implements Oito2GSettingsSource {
   }
 
   /// Closes every schema and, when the source opened them, both bus
-  /// connections.
+  /// connections, which are closed even when a schema fails to close.
   @override
   Future<void> close() async {
-    for (final schema in _schemas.values) {
-      await schema.close();
-    }
+    final schemas = _schemas.values.toList();
     _schemas.clear();
-    if (_ownsSessionBus) await _sessionBus.close();
-    if (_ownsSystemBus) await _systemBus.close();
+    try {
+      for (final schema in schemas) {
+        await schema.close();
+      }
+    } finally {
+      try {
+        if (_ownsSessionBus) await _sessionBus.close();
+      } finally {
+        if (_ownsSystemBus) await _systemBus.close();
+      }
+    }
   }
 }
 

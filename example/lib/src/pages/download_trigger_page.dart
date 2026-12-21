@@ -42,9 +42,11 @@ class _DownloadTriggerPageState extends State<DownloadTriggerPage> {
     super.dispose();
   }
 
-  /// Shows whether the file was [saved] or the save was canceled.
-  void _report(bool saved) =>
-      setState(() => _status = saved ? 'Saved.' : 'Canceled.');
+  /// Shows whether the file was [saved] or the save was canceled, unless
+  /// the page was left while the file was built.
+  void _report(bool saved) {
+    if (mounted) setState(() => _status = saved ? 'Saved.' : 'Canceled.');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +133,9 @@ class _DownloadTriggerPageState extends State<DownloadTriggerPage> {
               );
             },
             onSaved: _report,
-            onError: (error, _) => setState(() => _status = '$error'),
+            onError: (error, _) {
+              if (mounted) setState(() => _status = '$error');
+            },
           ),
           // #endregion
         ),

@@ -172,6 +172,32 @@ void main() {
     }
   }
 
+  testWidgets('a download that ends after leaving its page is harmless', (
+    tester,
+  ) async {
+    await pumpShowcase(
+      tester,
+      slug: showcasePages
+          .firstWhere((page) => page.title == 'Oito2DownloadTrigger')
+          .slug,
+    );
+    await tester.ensureVisible(find.text('Export CSV'));
+    await tester.pump();
+    await tester.tap(find.text('Export CSV'));
+    await tester.pump();
+    expect(find.byType(Oito2CircularProgressIndicator), findsOneWidget);
+    // Leaves the page while the slow data is still being built.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+    // The "Save as" request has no platform side in tests; its failure
+    // comes back on the real event loop.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the foundation page shows the motion, text and cursor values', (
     tester,
   ) async {

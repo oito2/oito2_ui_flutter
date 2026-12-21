@@ -639,6 +639,46 @@ void main() {
       expect(find.text('Seven'), findsOneWidget);
     });
 
+    testWidgets('a toast whose exit was cut short frees its place later', (
+      tester,
+    ) async {
+      late StateSetter update;
+      var maxVisible = 3;
+      await pumpOito2(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) {
+            update = setState;
+            return Oito2Toaster(
+              maxVisible: maxVisible,
+              child: const SizedBox.expand(),
+            );
+          },
+        ),
+      );
+      final toaster = tester.state<Oito2ToasterState>(
+        find.byType(Oito2Toaster),
+      );
+      final one = toaster.show(const Oito2Toast(title: 'One', duration: null));
+      final two = toaster.show(const Oito2Toast(title: 'Two', duration: null));
+      final three = toaster.show(
+        const Oito2Toast(title: 'Three', duration: null),
+      );
+      await tester.pumpAndSettle();
+      // Three starts leaving, and its view goes away midway.
+      three.dismiss();
+      await tester.pump(const Duration(milliseconds: 50));
+      update(() => maxVisible = 1);
+      await tester.pumpAndSettle();
+      one.dismiss();
+      await tester.pumpAndSettle();
+      two.dismiss();
+      await tester.pumpAndSettle();
+      toaster.show(const Oito2Toast(title: 'Four', duration: null));
+      await tester.pumpAndSettle();
+      expect(find.text('Four'), findsOneWidget);
+    });
+
     testWidgets('extra toasts wait for room', (tester) async {
       final toaster = await pumpToaster(tester, maxVisible: 1);
       final first = toaster.show(
@@ -755,6 +795,41 @@ void main() {
       await tester.pumpAndSettle();
       expect(picked, ['copy']);
       expect(find.text('Copy'), findsNothing);
+    });
+
+    testWidgets('dropping items while the menu is open keeps it working', (
+      tester,
+    ) async {
+      late StateSetter update;
+      var count = 3;
+      await pumpOito2(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) {
+            update = setState;
+            return Center(
+              child: Oito2ContextMenuRegion(
+                menuChildren: [
+                  for (var i = 0; i < count; i++)
+                    MenuItemButton(onPressed: () {}, child: Text('Item $i')),
+                ],
+                child: TextButton(
+                  onPressed: () {},
+                  child: const Text('Target'),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+      await tester.tap(find.text('Target'), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Item 2'), findsOneWidget);
+      update(() => count = 1);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Item 2'), findsNothing);
+      expect(find.text('Item 0'), findsOneWidget);
     });
 
     testWidgets('a long press and Shift+F10 open it', (tester) async {
