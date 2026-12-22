@@ -6,7 +6,7 @@ repository: https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_u
 issue_tracker: https://github.com/oito2/oito2_ui_flutter/issues
 
 screenshots:
-  - description: "The oito2_ui showcase: an app skeleton with the title bar, sidebar, content, context panel and status bar, built only from kit widgets."
+  - description: "The OITO2 UI for Flutter showcase: an app skeleton with the title bar, sidebar, content, context panel and status bar, built only from kit widgets."
     path: doc/screenshot.png
 
 environment:

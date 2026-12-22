@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![The oito2_ui showcase: an app skeleton with the title bar, sidebar, content, context panel and status bar, built only from kit widgets.](packages/oito2_ui/doc/screenshot.png)
+![The OITO2 UI for Flutter showcase: an app skeleton with the title bar, sidebar, content, context panel and status bar, built only from kit widgets.](packages/oito2_ui/doc/screenshot.png)
 
 ## Table of Contents
 

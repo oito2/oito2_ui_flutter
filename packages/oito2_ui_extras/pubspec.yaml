@@ -6,7 +6,7 @@ repository: https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_u
 issue_tracker: https://github.com/oito2/oito2_ui_flutter/issues
 
 screenshots:
-  - description: "Oito2QrCode drawing a QR code in the oito2_ui showcase."
+  - description: "Oito2QrCode drawing a QR code in the OITO2 UI for Flutter showcase."
     path: doc/screenshot.png
 
 environment:

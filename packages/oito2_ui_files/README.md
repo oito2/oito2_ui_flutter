@@ -8,7 +8,7 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 [![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.47-02569B?logo=flutter)](https://flutter.dev)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-![Oito2FileUpload with its drop zone, accepted types and size limit in the oito2_ui showcase.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui_files/doc/screenshot.png)
+![Oito2FileUpload with its drop zone, accepted types and size limit in the OITO2 UI for Flutter showcase.](https://raw.githubusercontent.com/oito2/oito2_ui_flutter/main/packages/oito2_ui_files/doc/screenshot.png)
 
 ## Table of Contents
 
