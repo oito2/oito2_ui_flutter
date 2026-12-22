@@ -16,6 +16,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'info.dart';
@@ -100,7 +101,7 @@ class Oito2StatusPill extends StatelessWidget {
         ),
         decoration: ShapeDecoration(
           color: background,
-          shape: const StadiumBorder(),
+          shape: Oito2ShapeTheme.of(context).fullShape(),
         ),
         child: IconTheme.merge(
           data: IconThemeData(color: foreground, size: 14),

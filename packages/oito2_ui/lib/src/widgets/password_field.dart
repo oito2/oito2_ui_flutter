@@ -19,13 +19,13 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../tokens/motion.dart';
 import 'form.dart';
 import 'info.dart';
 import 'password_strength.dart';
 import 'text_form_field_state.dart';
 import 'touch_target.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// A password text field with a button that shows or hides the text and
 /// a warning while Caps Lock is on. A shown password hides again when the

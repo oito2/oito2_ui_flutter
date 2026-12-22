@@ -13,8 +13,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -23,12 +21,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../foundation/contrast.dart';
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
+import '../tokens/motion.dart';
 import 'info.dart';
 import 'progress.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// Where an [Oito2Toaster] stacks its toasts.
 enum Oito2ToasterPlacement {
@@ -135,19 +134,23 @@ class _ToastEntry {
   Oito2Toast toast;
   bool closing = false;
   Duration? remaining;
-  DateTime? startedAt;
+
+  /// Measures how long the auto-dismiss timer has run, unaffected by
+  /// changes to the wall clock.
+  final Stopwatch running = Stopwatch();
   Timer? timer;
 
   /// Cancels the auto-dismiss timer, keeping the time it had left in
   /// [remaining].
   void stop() {
-    final started = startedAt;
-    if (timer != null && started != null && remaining != null) {
-      remaining = remaining! - DateTime.now().difference(started);
+    if (timer != null && remaining != null) {
+      remaining = remaining! - running.elapsed;
     }
     timer?.cancel();
     timer = null;
-    startedAt = null;
+    running
+      ..stop()
+      ..reset();
   }
 }
 
@@ -329,7 +332,7 @@ class Oito2ToasterState extends State<Oito2Toaster> {
         entry.stop();
       } else if (entry.timer == null) {
         entry
-          ..startedAt = DateTime.now()
+          ..running.start()
           ..timer = Timer(entry.remaining!, () => _dismiss(entry));
       }
     }

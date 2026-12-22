@@ -15,7 +15,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
-    show Oito2AccentColor, Oito2ColorTokens;
+    show Oito2AccentColor, Oito2ColorTokens, Oito2OpacityTokens;
 
 export 'package:oito2_ui_tokens/oito2_ui_tokens.dart' show Oito2AccentColor;
 
@@ -224,4 +224,32 @@ class Oito2StatusPalette {
 
   /// All colors of this palette.
   List<Color> get colors => [success, warning, error, info, link];
+}
+
+/// The opacities of OITO2 UI, for disabled controls, state layers, the
+/// scrim and inactive windows.
+abstract final class Oito2Opacity {
+  /// A disabled control as a whole: 0.5.
+  static const double disabled = Oito2OpacityTokens.disabled;
+
+  /// The text and icons of a disabled control drawn on its own: 0.38.
+  static const double disabledContent = Oito2OpacityTokens.disabledContent;
+
+  /// The state layer of a hovered control: 0.08.
+  static const double hover = Oito2OpacityTokens.hover;
+
+  /// The state layer of a focused control: 0.12.
+  static const double focus = Oito2OpacityTokens.focus;
+
+  /// The state layer of a pressed control: 0.12.
+  static const double pressed = Oito2OpacityTokens.pressed;
+
+  /// The state layer of a selected item: 0.12.
+  static const double selected = Oito2OpacityTokens.selected;
+
+  /// The scrim that dims the page behind a modal surface: 0.5.
+  static const double scrim = Oito2OpacityTokens.scrim;
+
+  /// The content of the title bar of an inactive window: 0.7.
+  static const double inactiveWindow = Oito2OpacityTokens.inactiveWindow;
 }

@@ -15,8 +15,6 @@
 
 import 'dart:math' as math;
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -24,7 +22,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../collections/list_collection.dart';
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'form.dart';
 import 'options_view.dart';
@@ -392,7 +392,8 @@ class _Oito2TagsFieldState extends State<Oito2TagsField>
         null,
       ),
       Oito2TagsFieldStyle.subtle when node.hasFocus => (
-        semanticColorsOf(context).primaryText.withValues(alpha: 0.12),
+        semanticColorsOf(context).primaryText
+            .withValues(alpha: Oito2Opacity.focus),
         semanticColorsOf(context).primaryText,
         FontWeight.w500,
       ),

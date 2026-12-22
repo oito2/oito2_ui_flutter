@@ -17,6 +17,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens/typography.dart';
+
 /// A stopwatch, or a countdown when [countdown] is set, that notifies its
 /// listeners every [interval] while it runs.
 ///
@@ -214,7 +216,7 @@ class Oito2TimerText extends StatelessWidget {
             : time;
         return Text(
           oito2FormatDuration(shown, tenths: tenths),
-          style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])
+          style: const TextStyle(fontFeatures: Oito2Typography.tabularFigures)
               .merge(style),
         );
       },

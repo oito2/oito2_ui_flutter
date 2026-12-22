@@ -282,7 +282,7 @@ class Oito2AvatarGroup extends StatelessWidget {
               alignment: Alignment.center,
               decoration: decoration(scheme.surfaceContainerHighest, size),
               child: Text(
-                '+$hidden',
+                Oito2Localizations.of(context).moreCountShort(hidden),
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,

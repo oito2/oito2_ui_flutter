@@ -13,8 +13,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
@@ -22,12 +20,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/motion.dart';
 import 'chips_and_pages.dart';
 import 'icon_buttons.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// Controls an [Oito2Carousel]: the current page, page changes and
 /// automatic scrolling.

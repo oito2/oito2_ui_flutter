@@ -20,8 +20,8 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
-import 'icon_buttons.dart';
 import 'form.dart' show Oito2FieldLabel;
+import 'icon_buttons.dart';
 import 'swap.dart';
 import 'touch_target.dart';
 import 'widget_helpers.dart';

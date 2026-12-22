@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
 
 import '../../tokens/geometry.dart';
@@ -25,6 +26,7 @@ import 'inputs.dart';
 /// with the compact [Oito2Sizes.titleBarItemHeight] instead of the
 /// platform's control height.
 @immutable
+@internal
 class BarControlsTheme extends ThemeExtension<BarControlsTheme> {
   /// Creates the bar control themes from those in [c], which sets the
   /// title bar item height.

@@ -19,6 +19,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../collections/tree_collection.dart';
+import '../l10n/oito2_localizations.dart';
 import '../syntax/syntax_palette.dart';
 import '../theme/extensions/syntax_theme.dart';
 import 'tree_view.dart';
@@ -100,7 +101,7 @@ class Oito2JsonTreeView extends StatefulWidget {
     super.key,
     required this.data,
     this.expandDepth = 1,
-    this.rootLabel = 'root',
+    this.rootLabel,
     this.query = '',
     this.semanticLabel,
   });
@@ -112,8 +113,8 @@ class Oito2JsonTreeView extends StatefulWidget {
   /// closed. The tree opens to it again when [data] or this changes.
   final int expandDepth;
 
-  /// The label of the top node.
-  final String rootLabel;
+  /// The label of the top node; the localized "root" when null.
+  final String? rootLabel;
 
   /// The text that filters the nodes.
   final String query;
@@ -128,14 +129,32 @@ class Oito2JsonTreeView extends StatefulWidget {
 /// Builds the tree of [Oito2JsonTreeView.data] and owns the controller
 /// that holds the open branches.
 class _Oito2JsonTreeViewState extends State<Oito2JsonTreeView> {
-  late Oito2TreeCollection<Oito2JsonEntry> _tree = _build();
+  late Oito2TreeCollection<Oito2JsonEntry> _tree;
   late final _controller = Oito2TreeController(
     expanded: _openUpTo(widget.expandDepth),
   );
 
+  /// The root label the tree was built with.
+  String? _rootLabel;
+
+  /// Returns the root label: [Oito2JsonTreeView.rootLabel], or else the
+  /// localized "root".
+  String _rootLabelOf() =>
+      widget.rootLabel ?? Oito2Localizations.of(context).jsonRoot;
+
   /// Builds the tree of the current data and root label.
-  Oito2TreeCollection<Oito2JsonEntry> _build() =>
-      oito2JsonTree(widget.data, rootLabel: widget.rootLabel);
+  Oito2TreeCollection<Oito2JsonEntry> _build() {
+    final label = _rootLabel = _rootLabelOf();
+    return oito2JsonTree(widget.data, rootLabel: label);
+  }
+
+  /// Builds the tree at first, and again when the localized root label
+  /// changes with the locale.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_rootLabel == null || _rootLabelOf() != _rootLabel) _tree = _build();
+  }
 
   /// Returns the paths of the branches shallower than [depth].
   Iterable<String> _openUpTo(int depth) => [
@@ -147,8 +166,7 @@ class _Oito2JsonTreeViewState extends State<Oito2JsonTreeView> {
   void didUpdateWidget(Oito2JsonTreeView oldWidget) {
     super.didUpdateWidget(oldWidget);
     final rebuilt =
-        !identical(oldWidget.data, widget.data) ||
-        oldWidget.rootLabel != widget.rootLabel;
+        !identical(oldWidget.data, widget.data) || _rootLabelOf() != _rootLabel;
     if (rebuilt) _tree = _build();
     // New data opens to [expandDepth] again, dropping the old paths.
     if (rebuilt || oldWidget.expandDepth != widget.expandDepth) {

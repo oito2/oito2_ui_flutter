@@ -13,8 +13,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -23,11 +21,13 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// How an [Oito2ChoiceChipBar] lays out chips that don't fit.
 enum Oito2ChoiceChipBarStyle {
@@ -253,7 +253,7 @@ class _ChipSegment extends StatelessWidget {
     final scheme = theme.colorScheme;
     final enabled = onTap != null;
     final foreground = !enabled
-        ? scheme.onSurface.withValues(alpha: 0.38)
+        ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)
         : selected
         ? scheme.onSecondaryContainer
         : scheme.onSurface;
@@ -262,35 +262,40 @@ class _ChipSegment extends StatelessWidget {
       button: true,
       selected: selected,
       enabled: enabled,
-      child: Material(
-        color: selected
-            ? (enabled
-                  ? scheme.secondaryContainer
-                  : scheme.onSurface.withValues(alpha: 0.12))
-            : Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          mouseCursor: WidgetStateMouseCursor.clickable,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: spacing.md),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: spacing.xs,
-              children: [
-                if (selected && showCheckmark)
-                  Icon(
-                    LucideIcons.check,
-                    size: Oito2Sizes.iconSize,
-                    color: foreground,
+      // The segments sit edge to edge inside the bar, so the ring keeps
+      // square corners.
+      child: Oito2FocusBorder(
+        borderRadius: BorderRadius.zero,
+        child: Material(
+          color: selected
+              ? (enabled
+                    ? scheme.secondaryContainer
+                    : scheme.onSurface.withValues(alpha: 0.12))
+              : Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            mouseCursor: WidgetStateMouseCursor.clickable,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: spacing.md),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: spacing.xs,
+                children: [
+                  if (selected && showCheckmark)
+                    Icon(
+                      LucideIcons.check,
+                      size: Oito2Sizes.iconSize,
+                      color: foreground,
+                    ),
+                  DefaultTextStyle.merge(
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: foreground,
+                    ),
+                    maxLines: 1,
+                    child: label,
                   ),
-                DefaultTextStyle.merge(
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: foreground,
-                  ),
-                  maxLines: 1,
-                  child: label,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -748,7 +753,7 @@ class Oito2PageIndicator extends StatelessWidget {
             label: pageLabel(page + 1, length),
             excludeSemantics: true,
             child: Text(
-              '${page + 1} / $length',
+              Oito2Localizations.of(context).pageCounter(page + 1, length),
               style: Theme.of(context).textTheme.labelMedium,
             ),
           );

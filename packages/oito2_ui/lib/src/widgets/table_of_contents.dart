@@ -22,8 +22,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
-import 'widget_helpers.dart';
 import '../tokens/motion.dart';
+import 'widget_helpers.dart';
 
 /// A section listed by an [Oito2TableOfContents].
 @immutable

@@ -20,9 +20,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'resize_handle.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// The side of an [Oito2PanedView] its pane is placed on.
 enum Oito2PaneSide {
@@ -69,12 +70,12 @@ class Oito2PanedView extends StatefulWidget {
     required this.pane,
     required this.page,
     this.paneSide = Oito2PaneSide.start,
-    this.initialPaneSize = 280,
-    this.minPaneSize = 180,
-    this.minPageSize = 320,
+    this.initialPaneSize = Oito2Layout.masterPaneSize,
+    this.minPaneSize = Oito2Layout.minPaneSize,
+    this.minPageSize = Oito2Layout.minPageSize,
     this.resizable = true,
     this.onPaneSizeChanged,
-    this.keyboardStep = 16,
+    this.keyboardStep = Oito2Layout.paneResizeStep,
     this.resizeLabel,
     this.collapsed = false,
     this.onCollapsedChanged,

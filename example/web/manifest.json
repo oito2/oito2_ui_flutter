@@ -1,11 +1,11 @@
 {
-    "name": "oito2_ui showcase",
-    "short_name": "oito2_ui",
+    "name": "OITO2 UI for Flutter — showcase",
+    "short_name": "OITO2 UI",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FAFAFA",
     "theme_color": "#EBEBEB",
-    "description": "Interactive showcase of oito2_ui, a Material 3 design system for Flutter apps.",
+    "description": "Interactive showcase of OITO2 UI for Flutter, the Flutter SDK of the OITO2 UI design system.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

@@ -13,15 +13,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'touch_target.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// A clickable surface that shows hover, keyboard focus and selection.
 ///
@@ -39,9 +38,14 @@ class _InteractiveSurface extends StatefulWidget {
     required this.padding,
     this.selectedColor,
     this.onHover,
+    this.announcesUnselected = true,
   });
 
   final Widget child;
+
+  /// Whether assistive technologies hear "not selected" while [selected]
+  /// is false; a surface that is rarely selected leaves it unsaid.
+  final bool announcesUnselected;
   final VoidCallback? onTap;
   final ValueChanged<bool>? onHover;
   final bool selected;
@@ -89,7 +93,9 @@ class _InteractiveSurfaceState extends State<_InteractiveSurface> {
     final surface = Semantics(
       container: !padded,
       button: interactive,
-      selected: widget.selected,
+      selected: widget.selected || widget.announcesUnselected
+          ? widget.selected
+          : null,
       child: MouseRegion(
         onEnter: (_) => hover(true),
         onExit: (_) => hover(false),
@@ -253,6 +259,7 @@ class Oito2Banner extends StatelessWidget {
       onTap: onTap,
       onHover: onHover,
       selected: selected,
+      announcesUnselected: false,
       color: tint == null
           ? base
           : Color.alphaBlend(tint.withValues(alpha: 0.08), base),

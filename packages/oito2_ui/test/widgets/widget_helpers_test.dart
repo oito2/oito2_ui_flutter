@@ -13,13 +13,12 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
-import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
 import 'package:oito2_ui/src/collections/text_folding.dart';
 import 'package:oito2_ui/src/widgets/type_ahead.dart';

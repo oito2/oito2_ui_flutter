@@ -13,11 +13,11 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
 
@@ -144,7 +144,9 @@ class Oito2ListTile extends StatelessWidget {
       (true, false) => 56.0,
       (true, true) => 72.0,
     };
-    final disabledTone = scheme.onSurface.withValues(alpha: 0.38);
+    final disabledTone = scheme.onSurface.withValues(
+      alpha: Oito2Opacity.disabledContent,
+    );
     final foreground = !enabled
         ? disabledTone
         : selected

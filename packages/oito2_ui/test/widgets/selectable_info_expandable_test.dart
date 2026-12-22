@@ -19,8 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
 
-import '../support/sample_roles.dart';
 import '../support/pump.dart';
+import '../support/sample_roles.dart';
 
 /// The border side of the first [Material] under [finder].
 BorderSide _side(WidgetTester tester, Finder finder) {

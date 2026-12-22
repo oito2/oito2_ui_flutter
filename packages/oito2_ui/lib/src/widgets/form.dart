@@ -20,11 +20,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
+import '../tokens/motion.dart';
 import 'alert.dart';
 import 'info.dart';
 import 'row_drag.dart' show announceTo;
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// Tracks the fields of an [Oito2Form]: validates them, leads the user to
 /// the first invalid one and tells whether any value changed.
@@ -501,7 +502,9 @@ class Oito2FieldLabel extends StatelessWidget {
           child: Text(
             label,
             style: theme.textTheme.labelLarge?.copyWith(
-              color: enabled ? color : color.withValues(alpha: 0.38),
+              color: enabled
+                  ? color
+                  : color.withValues(alpha: Oito2Opacity.disabledContent),
             ),
           ),
         ),
@@ -710,7 +713,9 @@ class _ErrorLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = error.label;
-    final text = label == null ? error.message : '$label: ${error.message}';
+    final text = label == null
+        ? error.message
+        : Oito2Localizations.of(context).labelledError(label, error.message);
     final padding = Theme.of(context).textButtonTheme.style?.padding
         ?.resolve(const {})
         ?.resolve(Directionality.of(context));

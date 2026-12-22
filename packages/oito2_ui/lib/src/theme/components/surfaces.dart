@@ -15,6 +15,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/motion.dart';
 import '../../tokens/typography.dart';
 import 'component_context.dart';
 
@@ -132,7 +133,7 @@ TooltipThemeData buildTooltipTheme(ComponentThemeContext c) {
       horizontal: c.spacing.sm,
       vertical: c.spacing.xs,
     ),
-    waitDuration: c.isTouch ? null : const Duration(milliseconds: 500),
+    waitDuration: c.isTouch ? null : Oito2Motion.tooltipDelay,
   );
 }
 

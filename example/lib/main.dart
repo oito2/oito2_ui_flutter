@@ -33,7 +33,7 @@ Future<void> main() async {
   // page without the "Enable accessibility" button.
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
   final windowController = await Oito2Window.ensureInitialized(
-    title: 'oito2_ui',
+    title: 'OITO2 UI for Flutter',
     size: const Size(1280, 820),
     minimumSize: const Size(720, 480),
   );
@@ -46,7 +46,7 @@ Future<void> main() async {
   );
 }
 
-/// Root widget of the `oito2_ui` showcase.
+/// Root widget of the OITO2 UI for Flutter showcase.
 class ShowcaseApp extends StatefulWidget {
   /// Creates the showcase root widget. It renders with the system settings
   /// of the closest [Oito2SystemScope].
@@ -122,7 +122,7 @@ class _ShowcaseAppState extends State<ShowcaseApp> {
           controller: widget.windowController,
           decorationMode: options.appearance.decoration,
           child: MaterialApp.router(
-            title: 'oito2_ui',
+            title: 'OITO2 UI for Flutter',
             debugShowCheckedModeBanner: false,
             theme: options.themeFor(Brightness.light, system),
             darkTheme: options.themeFor(Brightness.dark, system),

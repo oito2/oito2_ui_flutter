@@ -13,8 +13,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -24,6 +22,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'widget_helpers.dart';
@@ -368,11 +367,11 @@ class _FeedbackChip extends StatelessWidget {
           color: scheme.surfaceContainerHigh,
           borderRadius: Oito2ShapeTheme.of(context).sAll,
           border: Border.all(color: scheme.outlineVariant),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x33000000),
+              color: scheme.shadow.withValues(alpha: 0.2),
               blurRadius: 8,
-              offset: Offset(0, 2),
+              offset: const Offset(0, 2),
             ),
           ],
         ),

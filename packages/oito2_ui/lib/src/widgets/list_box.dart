@@ -13,15 +13,15 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../collections/list_collection.dart';
 import '../collections/selection_controller.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'list_reorder.dart';
 import 'row_drag.dart';
@@ -325,7 +325,7 @@ class _Oito2ListBoxState<T> extends State<Oito2ListBox<T>>
     final keyboard =
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     final foreground = disabled
-        ? scheme.onSurface.withValues(alpha: 0.38)
+        ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)
         : selected
         ? scheme.onSecondaryContainer
         : scheme.onSurface;

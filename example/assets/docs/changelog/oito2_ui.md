@@ -13,6 +13,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2PasswordStrength.maxEstimatedLength`: the 128 characters the estimate rates.
 - `Oito2WeekScheduleGrid.firstDayOfWeekIndexOf`: the first day of the week of a locale, from the `intl` week data, Monday for a locale without it, or null when the app hasn't loaded the data.
 - `Oito2CopyButton.clearAfter` empties the clipboard that long after a copy; `Oito2CopyField(obscure: true)` uses it with 60 seconds.
+- `Oito2Opacity`: the opacities of OITO2 UI, from `oito2_ui_tokens`: `disabled` 0.5 for a disabled control as a whole, `disabledContent` 0.38 for its text and icons, the `hover` (0.08), `focus`, `pressed` and `selected` (0.12) state layers, `scrim` 0.5 and `inactiveWindow` 0.7.
+- `Oito2Layout`: the widths and breakpoints of the layouts, from `oito2_ui_tokens`: the rail widths (64, 88 and 240), the sidebar widths (220 and 56), the master-detail breakpoint (620), the pane sizes (280, 180 and 320) and the 16-pixel keyboard step of the pane dividers.
+- `Oito2Sizes.iconSizeTouch` (24), `Oito2Typography.codeLineHeight` (18) and `Oito2Motion.tooltipDelay` (500 ms).
 
 ### Changed
 
@@ -23,6 +26,17 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The widget texts come from the OITO2 UI text catalog: `Oito2Localizations` implements `Oito2Strings` of `oito2_ui_tokens`, and `Oito2LocalizationsEn` and `Oito2LocalizationsPtBr` return its English and Brazilian Portuguese texts. The texts, `localeName` (`en`, `pt_BR`) and the delegate are unchanged.
 - `Oito2AccentColor` and `Oito2TimeUnit` are the enums of `oito2_ui_tokens`, exported by `oito2_ui`; the color of an accent is the `color` getter of the `Oito2AccentColorValue` extension.
 - The password strength meter reads its lists of common passwords and words from `oito2_ui_tokens`; the lists are unchanged.
+- The default widths of the navigation rail, the sidebar and the panes, the master-detail breakpoint, the keyboard step of `Oito2Splitter` and `Oito2PanedView`, the opacities of disabled controls, state layers, scrims and inactive title bars, and the tooltip delay come from `Oito2Layout`, `Oito2Opacity` and `Oito2Motion`; their values are unchanged.
+- `Oito2Typography.textTheme` builds every style from the type scale of `oito2_ui_tokens`. The component themes that read it get the whole style, line height included, so the titles and actions of dialogs, buttons and other components sit on the line heights of the scale.
+- A disabled `Oito2Switch` fades to `Oito2Opacity.disabled` (0.5), as the other disabled controls do, instead of 0.38.
+- `Oito2TabBar`: the hover layer uses `Oito2Opacity.hover` (0.08) instead of 0.06.
+- `Oito2InfoBadge`, `Oito2StatusPill` and the legend chips of `Oito2WeekScheduleGrid` take the `full` radius step of the roundness, as buttons do, instead of always a stadium.
+- Menu items show the 2-pixel focus ring under keyboard focus, inside the item.
+- A tappable `Oito2Tile`, the header of `Oito2Expandable` and the segments of `Oito2ChoiceChipBar` show the 2-pixel focus ring under keyboard focus, over the highlighted background.
+- `Oito2NavigationRail` draws its icons at `Oito2Sizes.iconSizeTouch` (24) on touch platforms.
+- `Oito2JsonTreeView.rootLabel` is nullable and defaults to the localized root label (`root`, `raiz`).
+- The page counter of `Oito2PageIndicator`, the overflow count of `Oito2AvatarGroup`, the entries of `Oito2FormErrorSummary`, the label of `Oito2CommandSearch` and the format and channel labels of `Oito2ColorPicker` come from the text catalog; the texts are unchanged.
+- `ComponentThemeContext`, `BarControlsTheme` and `Oito2WindowResizeEdges`, public in their files but not exported, are marked `@internal`.
 - Password strength follows the OITO2 UI specification 0.6: only the first 128 characters are rated, so a long password gets the level of its first 128 and pasting one no longer slows down typing; the length and the kinds of characters behind the hints are those of the whole password; a total no more than 10^-9 below a level limit reaches it.
 - Keyboard shortcuts: while a text field has focus, a shortcut whose first chord holds only Alt, or Control and Alt, with or without Shift, no longer runs unless its key is a function key, since Option types characters on Apple keyboards and AltGr reaches Windows as Control and Alt. With Shift held, a digit key is read as its digit on every layout, so `Shift+1` matches on Linux too. Meta is labelled `Win` on Windows.
 - `Oito2Format`: without `strings`, a formatter takes the relative-time words of its own locale, so `Oito2Format(locale: 'pt-BR')` writes in Portuguese; the locale may be written `pt-BR` or `pt_BR`. `compactNumber` reads negative zero as `0`, and NaN, positive and negative infinity as `NaN`, `∞` and `-∞`.
@@ -77,6 +91,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Contrast.ratio` converts colors of other color spaces, such as Display P3, to sRGB first.
 - `Oito2ScrollViewUndershoot` ignores the mouse wheel for a scroll view replaced since its last notification.
 - `Oito2Format.bytes` asserts that `fractionDigits` isn't negative.
+- `Oito2Banner` is no longer announced as an unselected item.
+- `Oito2Toaster` measures the time a paused toast already showed with a monotonic clock, so a change of the system clock doesn't shorten or lengthen it.
+- `Oito2WeekScheduleGrid` falls back to English day names only when `intl` has no date data for the locale; other errors surface.
 
 ### Removed
 

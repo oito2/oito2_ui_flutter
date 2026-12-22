@@ -23,10 +23,10 @@ import '../theme/extensions/chrome_colors.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import '../tokens/typography.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// An entry of an [Oito2Sidebar].
 @immutable
@@ -111,8 +111,8 @@ class Oito2SidebarSection {
 /// Sections may have a small title, collapsible and with a "+" button,
 /// and are otherwise set apart by dividers. Each entry has an icon, a
 /// label and an optional count; the [selected] one is a tint of the
-/// accent color with the `s` radius of the shape theme. A click, Enter or Space on an entry calls [onSelected] with its
-/// [Oito2SidebarItem.id].
+/// accent color with the `s` radius of the shape theme. A click, Enter or
+/// Space on an entry calls [onSelected] with its [Oito2SidebarItem.id].
 ///
 /// When [collapsed], the sidebar is [collapsedWidth] wide and shows only
 /// the icons, with the label as a tooltip and the count as a badge; the
@@ -133,7 +133,7 @@ class Oito2Sidebar extends StatefulWidget {
     this.collapsedHeader,
     this.footer,
     this.collapsed = false,
-    this.width = 220,
+    this.width = Oito2Layout.sidebarWidth,
     this.collapsedWidth = 56,
     this.backgroundColor,
   });

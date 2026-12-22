@@ -20,9 +20,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
 
 import '../format/format.dart';
 import '../foundation/contrast.dart';
@@ -32,11 +31,11 @@ import '../theme/extensions/semantic_colors.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'avatar.dart';
 import 'info.dart';
 import 'touch_target.dart';
 import 'unsaved_changes.dart';
-import '../tokens/motion.dart';
 
 /// Returns the semantic colors of the closest theme, or colors derived
 /// from its `ColorScheme` and the status palette when the theme wasn't

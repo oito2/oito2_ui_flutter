@@ -13,18 +13,18 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// The space that a Material tab bar adds below each tab for its indicator.
 const double _indicatorWeight = 2;
@@ -156,7 +156,7 @@ class Oito2TabBar extends StatelessWidget implements PreferredSizeWidget {
         indicatorWeight: _indicatorWeight,
         indicator: ShapeDecoration(
           color: subtle
-              ? accent.withValues(alpha: 0.12)
+              ? accent.withValues(alpha: Oito2Opacity.selected)
               : scheme.secondaryContainer,
           shape: RoundedRectangleBorder(
             borderRadius: Oito2ShapeTheme.of(context).sAll,
@@ -175,7 +175,7 @@ class Oito2TabBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         overlayColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.hovered)
-              ? scheme.onSurface.withValues(alpha: 0.06)
+              ? scheme.onSurface.withValues(alpha: Oito2Opacity.hover)
               : null,
         ),
       ),
@@ -356,7 +356,7 @@ class _Oito2VerticalTabBarState extends State<Oito2VerticalTabBar> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: subtle
-                        ? accent.withValues(alpha: 0.12)
+                        ? accent.withValues(alpha: Oito2Opacity.selected)
                         : scheme.secondaryContainer,
                     borderRadius: Oito2ShapeTheme.of(context).sAll,
                   ),
@@ -414,7 +414,7 @@ class _Oito2VerticalTabBarState extends State<Oito2VerticalTabBar> {
               borderRadius: Oito2ShapeTheme.of(context).sAll,
               overlayColor: WidgetStateProperty.resolveWith(
                 (states) => states.contains(WidgetState.hovered)
-                    ? scheme.onSurface.withValues(alpha: 0.06)
+                    ? scheme.onSurface.withValues(alpha: Oito2Opacity.hover)
                     : const Color(0x00000000),
               ),
               child: SizedBox(

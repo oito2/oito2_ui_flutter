@@ -19,11 +19,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'form.dart';
 import 'text_form_field_state.dart';
 import 'touch_target.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// A search text field with a search icon and a clear button that appears
 /// while it has text.

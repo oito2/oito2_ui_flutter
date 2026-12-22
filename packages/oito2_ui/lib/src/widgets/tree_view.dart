@@ -13,10 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:async';
-
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -30,8 +27,11 @@ import '../collections/selection_controller.dart';
 import '../collections/text_folding.dart';
 import '../collections/tree_collection.dart';
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'context_menu.dart';
 import 'highlighted_text.dart';
 import 'progress.dart';
@@ -43,7 +43,6 @@ import 'toggles.dart';
 import 'touch_target.dart';
 import 'type_ahead.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// The expanded, selected and checked nodes of an [Oito2TreeView], by
 /// node value.
@@ -1537,7 +1536,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     final loading = _loading.contains(value);
     final foreground = node.disabled
-        ? scheme.onSurface.withValues(alpha: 0.38)
+        ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)
         : selected
         ? scheme.onSecondaryContainer
         : scheme.onSurface;

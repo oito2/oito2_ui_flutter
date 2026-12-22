@@ -291,7 +291,7 @@ abstract final class Oito2Theme {
           border: BorderSide(color: scheme.outlineVariant),
           titleTextStyle: textTheme.titleMedium,
           centerTitle: !target.isWindows,
-          inactiveOpacity: 0.7,
+          inactiveOpacity: Oito2Opacity.inactiveWindow,
         ),
       ],
       appBarTheme: buildAppBarTheme(c),

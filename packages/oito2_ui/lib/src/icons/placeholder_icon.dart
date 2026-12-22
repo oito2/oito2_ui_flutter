@@ -13,9 +13,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:material_ui/material_ui.dart';
+
+import '../theme/extensions/shape_theme.dart';
 
 /// A decorative square that stands in for a missing picture, such as an
 /// album cover or an app icon that has not loaded.

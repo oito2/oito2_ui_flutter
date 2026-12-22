@@ -15,6 +15,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/colors.dart';
 import '../../tokens/geometry.dart';
 import 'component_context.dart';
 
@@ -37,7 +38,10 @@ CheckboxThemeData buildCheckboxTheme(ComponentThemeContext c) {
     side: WidgetStateBorderSide.resolveWith((states) {
       if (states.contains(WidgetState.disabled)) {
         return BorderSide(
-          color: ComponentThemeContext.fade(c.scheme.onSurface, 0.38),
+          color: ComponentThemeContext.fade(
+            c.scheme.onSurface,
+            Oito2Opacity.disabledContent,
+          ),
           width: 1.5,
         );
       }
@@ -49,7 +53,10 @@ CheckboxThemeData buildCheckboxTheme(ComponentThemeContext c) {
     fillColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.disabled) &&
           states.contains(WidgetState.selected)) {
-        return ComponentThemeContext.fade(c.scheme.onSurface, 0.38);
+        return ComponentThemeContext.fade(
+          c.scheme.onSurface,
+          Oito2Opacity.disabledContent,
+        );
       }
       return _activeSelected(states) ? c.indicator : null;
     }),
@@ -66,7 +73,10 @@ RadioThemeData buildRadioTheme(ComponentThemeContext c) {
   return RadioThemeData(
     fillColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.disabled)) {
-        return ComponentThemeContext.fade(c.scheme.onSurface, 0.38);
+        return ComponentThemeContext.fade(
+          c.scheme.onSurface,
+          Oito2Opacity.disabledContent,
+        );
       }
       return states.contains(WidgetState.selected)
           ? c.indicator

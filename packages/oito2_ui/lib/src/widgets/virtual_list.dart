@@ -13,8 +13,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -29,7 +27,9 @@ import '../collections/async_list_controller.dart';
 import '../collections/list_collection.dart';
 import '../collections/selection_controller.dart';
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'list_box.dart';
 import 'list_reorder.dart';
@@ -584,7 +584,7 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
     final keyboard =
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     final foreground = disabled
-        ? scheme.onSurface.withValues(alpha: 0.38)
+        ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)
         : selected
         ? scheme.onSecondaryContainer
         : scheme.onSurface;

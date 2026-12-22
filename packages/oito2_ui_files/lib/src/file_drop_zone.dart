@@ -178,7 +178,7 @@ class _Oito2FileDropZoneState extends State<Oito2FileDropZone> {
       label: choose,
       child: zone,
     );
-    if (!enabled) zone = Opacity(opacity: 0.5, child: zone);
+    if (!enabled) zone = Opacity(opacity: Oito2Opacity.disabled, child: zone);
     final build = widget.dropTargetBuilder ?? oito2PlatformDropTarget;
     return build(
       enabled: enabled,

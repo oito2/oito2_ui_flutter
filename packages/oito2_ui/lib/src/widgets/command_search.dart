@@ -99,7 +99,8 @@ class Oito2CommandSearchButton extends StatelessWidget {
         Oito2ChromeColors.maybeOf(context)?.island ?? scheme.surfaceContainer;
     return Semantics(
       button: true,
-      label: '$hint, ${keys.label(theme.platform)}',
+      label: Oito2Localizations.of(context)
+          .commandSearchLabel(hint, keys.label(theme.platform)),
       excludeSemantics: true,
       onTap: open,
       child: ConstrainedBox(

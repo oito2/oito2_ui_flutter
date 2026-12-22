@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/contrast.dart';
@@ -28,6 +29,7 @@ import '../extensions/spacing_theme.dart';
 /// colors, the platform and the text theme, plus the metrics derived from
 /// them.
 @immutable
+@internal
 class ComponentThemeContext {
   /// Creates a context for building component themes.
   const ComponentThemeContext({

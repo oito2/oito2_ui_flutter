@@ -15,6 +15,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/geometry.dart';
 import 'component_context.dart';
 
 /// Returns the surface shared by menus and dropdown lists: the container
@@ -55,9 +56,11 @@ MenuBarThemeData buildMenuBarTheme(ComponentThemeContext c) {
 
 /// Returns the theme of menu items: at least the control height,
 /// offsetting the visual density the item applies on top of it, the `xs`
-/// radius of the menus and the medium body text. Items draw no border: hover, keyboard
-/// focus and the selected item show only the highlighted background,
-/// without the focus ring the button themes add.
+/// radius of the menus and the medium body text. Hover and the selected
+/// item show the highlighted background; keyboard focus adds the focus
+/// ring inside the item, so the menu's edge doesn't cut it. Menus move
+/// the focus to the hovered item, so the ring shows only while the focus
+/// highlight follows the keyboard.
 MenuButtonThemeData buildMenuButtonTheme(ComponentThemeContext c) {
   final density = c.platform.visualDensity.baseSizeAdjustment;
   return MenuButtonThemeData(
@@ -73,7 +76,14 @@ MenuButtonThemeData buildMenuButtonTheme(ComponentThemeContext c) {
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: c.shape.xsAll),
       ),
-      side: const WidgetStatePropertyAll(BorderSide.none),
+      side: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.focused) &&
+                FocusManager.instance.highlightMode ==
+                    FocusHighlightMode.traditional
+            ? BorderSide(color: c.indicator, width: Oito2Sizes.focusBorderWidth)
+            : BorderSide.none,
+      ),
       visualDensity: c.platform.visualDensity,
       mouseCursor: WidgetStateMouseCursor.clickable,
     ),

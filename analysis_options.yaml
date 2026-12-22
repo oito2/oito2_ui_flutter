@@ -12,3 +12,4 @@ analyzer:
 linter:
   rules:
     public_member_api_docs: true
+    directives_ordering: true

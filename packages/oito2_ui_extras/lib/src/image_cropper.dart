@@ -460,7 +460,7 @@ class _Oito2ImageCropperState extends State<Oito2ImageCropper> {
                     controller: _controller,
                     box: boxRect,
                     circle: widget.circle,
-                    scrim: scheme.scrim.withValues(alpha: 0.55),
+                    scrim: scheme.scrim.withValues(alpha: Oito2Opacity.scrim),
                     border: const Color(0xFFFFFFFF),
                     background: scheme.surfaceContainerHighest,
                   ),

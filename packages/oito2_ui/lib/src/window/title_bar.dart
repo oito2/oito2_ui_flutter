@@ -23,14 +23,15 @@ import '../foundation/window_button_layout.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/components/bar_controls.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import '../widgets/navigation_page.dart';
 import '../widgets/widget_helpers.dart';
 import 'title_bar_gesture_detector.dart';
 import 'title_bar_theme.dart';
 import 'window_control.dart';
 import 'window_controller.dart';
-import '../tokens/motion.dart';
 
 /// Width reserved at the leading edge for the native macOS traffic lights.
 const double _macosTrafficLightsInset = 72;
@@ -355,7 +356,9 @@ class Oito2TitleBar extends StatelessWidget implements PreferredSizeWidget {
       child: IconTheme.merge(
         data: IconThemeData(color: foreground, size: Oito2Sizes.iconSize),
         child: AnimatedOpacity(
-          opacity: state.isActive ? 1 : (barTheme.inactiveOpacity ?? 0.7),
+          opacity: state.isActive
+              ? 1
+              : (barTheme.inactiveOpacity ?? Oito2Opacity.inactiveWindow),
           duration: motionDuration(context, Oito2Motion.fast),
           child: toolbar,
         ),

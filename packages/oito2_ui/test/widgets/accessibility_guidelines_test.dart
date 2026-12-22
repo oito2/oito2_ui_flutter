@@ -18,8 +18,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
 
-import '../window/fake_window_controller.dart';
 import '../support/pump.dart';
+import '../window/fake_window_controller.dart';
 
 /// Pumps [child] with semantics on and expects the text contrast and the
 /// labeled tap target guidelines to pass.

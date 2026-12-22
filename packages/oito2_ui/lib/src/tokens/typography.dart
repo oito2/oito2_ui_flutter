@@ -15,7 +15,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
-    show Oito2TypographyTokens;
+    show Oito2TextStyleToken, Oito2TypographyTokens;
 
 /// Typography tokens: the bundled Inter font and the oito2 [TextTheme].
 abstract final class Oito2Typography {
@@ -54,6 +54,9 @@ abstract final class Oito2Typography {
   /// Weight applied to headlines, titles and [TextTheme.labelLarge].
   static const FontWeight emphasisWeight = FontWeight.w600;
 
+  /// Line height of code blocks and code editors, in pixels: 18.
+  static const double codeLineHeight = Oito2TypographyTokens.codeLineHeight;
+
   /// Font features that give every digit the same width, so numbers in
   /// columns and counters line up and don't shift as they change.
   static const List<FontFeature> tabularFigures = [
@@ -62,15 +65,11 @@ abstract final class Oito2Typography {
 
   /// Returns the oito2 text theme for [brightness], in [family].
   ///
-  /// Starts from the Material 2021 typography (white glyphs for dark,
-  /// black glyphs for light), sets [family], the bundled Inter by default,
-  /// and [fontFamilyFallback] on every style, sets [TextTheme.titleLarge]
-  /// to [pageTitleSize], [TextTheme.titleMedium] to [sectionTitleSize]
-  /// with a 22-pixel line, the body sizes to 16, 14 and 13 (an 18-pixel
-  /// line for the small one) with no extra letter spacing and
-  /// [TextTheme.labelSmall] to [captionSize] with a 16-pixel line, and
-  /// applies [emphasisWeight] to every headline and title style and to
-  /// [TextTheme.labelLarge].
+  /// Builds every style from the type scale of [Oito2TypographyTokens]
+  /// (size, weight, letter spacing and line height), over the Material
+  /// 2021 typography for the colors and baselines (white glyphs for dark,
+  /// black glyphs for light), with [family], the bundled Inter by default,
+  /// and [fontFamilyFallback] on every style.
   static TextTheme textTheme(
     Brightness brightness, {
     String family = fontFamily,
@@ -79,39 +78,31 @@ abstract final class Oito2Typography {
     final base = brightness == Brightness.dark
         ? typography.white
         : typography.black;
-    final themed = base.apply(
-      fontFamily: family,
-      fontFamilyFallback: fontFamilyFallback,
+    TextStyle style(Oito2TextStyleToken token) => TextStyle(
+      fontSize: token.fontSize,
+      fontWeight: FontWeight.values[token.fontWeight ~/ 100 - 1],
+      letterSpacing: token.letterSpacing,
+      height: token.lineHeight,
     );
-    TextStyle? emphasized(TextStyle? style) =>
-        style?.copyWith(fontWeight: emphasisWeight);
-    return themed.copyWith(
-      bodyLarge: themed.bodyLarge?.copyWith(
-        fontSize: bodyLargeSize,
-        letterSpacing: 0,
-      ),
-      bodyMedium: themed.bodyMedium?.copyWith(
-        fontSize: bodyMediumSize,
-        letterSpacing: 0,
-      ),
-      bodySmall: themed.bodySmall?.copyWith(
-        fontSize: bodySmallSize,
-        height: 18 / bodySmallSize,
-        letterSpacing: 0,
-      ),
-      labelSmall: themed.labelSmall?.copyWith(
-        fontSize: captionSize,
-        height: 16 / captionSize,
-      ),
-      headlineLarge: emphasized(themed.headlineLarge),
-      headlineMedium: emphasized(themed.headlineMedium),
-      headlineSmall: emphasized(themed.headlineSmall),
-      titleLarge: emphasized(themed.titleLarge)
-          ?.copyWith(fontSize: pageTitleSize),
-      titleMedium: emphasized(themed.titleMedium)
-          ?.copyWith(fontSize: sectionTitleSize, height: 22 / sectionTitleSize),
-      titleSmall: emphasized(themed.titleSmall),
-      labelLarge: emphasized(themed.labelLarge),
+    final scale = TextTheme(
+      displayLarge: style(Oito2TypographyTokens.scaleDisplayLarge),
+      displayMedium: style(Oito2TypographyTokens.scaleDisplayMedium),
+      displaySmall: style(Oito2TypographyTokens.scaleDisplaySmall),
+      headlineLarge: style(Oito2TypographyTokens.scaleHeadlineLarge),
+      headlineMedium: style(Oito2TypographyTokens.scaleHeadlineMedium),
+      headlineSmall: style(Oito2TypographyTokens.scaleHeadlineSmall),
+      titleLarge: style(Oito2TypographyTokens.scaleTitleLarge),
+      titleMedium: style(Oito2TypographyTokens.scaleTitleMedium),
+      titleSmall: style(Oito2TypographyTokens.scaleTitleSmall),
+      bodyLarge: style(Oito2TypographyTokens.scaleBodyLarge),
+      bodyMedium: style(Oito2TypographyTokens.scaleBodyMedium),
+      bodySmall: style(Oito2TypographyTokens.scaleBodySmall),
+      labelLarge: style(Oito2TypographyTokens.scaleLabelLarge),
+      labelMedium: style(Oito2TypographyTokens.scaleLabelMedium),
+      labelSmall: style(Oito2TypographyTokens.scaleLabelSmall),
     );
+    return base
+        .merge(scale)
+        .apply(fontFamily: family, fontFamilyFallback: fontFamilyFallback);
   }
 }

@@ -31,6 +31,7 @@ import 'window_controller.dart';
 ///
 /// Without [state] or [resizer] there are no edges, and [child] keeps its
 /// place in the tree, so turning the edges on or off keeps its state.
+@internal
 class Oito2WindowResizeEdges extends StatelessWidget {
   /// Creates resize edges around [child].
   const Oito2WindowResizeEdges({

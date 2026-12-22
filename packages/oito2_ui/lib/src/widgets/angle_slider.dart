@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens/colors.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
 
@@ -176,7 +177,9 @@ class _Oito2AngleSliderState extends State<Oito2AngleSlider> {
             theme.inputDecorationTheme.fillColor ?? scheme.surfaceContainerHigh,
         border: scheme.outline,
         tick: scheme.onSurfaceVariant,
-        thumb: _enabled ? fill : scheme.onSurface.withValues(alpha: 0.38),
+        thumb: _enabled
+            ? fill
+            : scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent),
         hollow: widget.showValue,
       ),
       child: SizedBox.square(

@@ -13,19 +13,18 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:math' as math;
 
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'info.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// An inline message about the state of a page or a task, tinted by its
 /// [type], with an icon, a [title], a [message], [actions] and an

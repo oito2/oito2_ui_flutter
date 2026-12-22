@@ -14,7 +14,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
-    show Oito2SizeTokens, Oito2SpacingTokens;
+    show Oito2LayoutTokens, Oito2SizeTokens, Oito2SpacingTokens;
 
 /// How round the corners of components are, in the three levels of the
 /// COSMIC desktop.
@@ -128,4 +128,44 @@ abstract final class Oito2Sizes {
 
   /// Minimum target size for touch input, from the Material guidelines: 48.
   static const double minTouchTarget = Oito2SizeTokens.minTouchTarget;
+
+  /// Icon size of navigation items on touch platforms: 24.
+  static const double iconSizeTouch = Oito2SizeTokens.iconSizeTouch;
+}
+
+/// The widths and breakpoints of the OITO2 UI layouts.
+abstract final class Oito2Layout {
+  /// Width of a navigation rail with icons only: 64.
+  static const double railWidth = Oito2LayoutTokens.railWidth;
+
+  /// Width of a navigation rail with labels below the icons: 88.
+  static const double railWidthLabelled = Oito2LayoutTokens.railWidthLabelled;
+
+  /// Width of an extended navigation rail, with labels beside the icons:
+  /// 240.
+  static const double railWidthExpanded = Oito2LayoutTokens.railWidthExpanded;
+
+  /// Width of a sidebar: 220.
+  static const double sidebarWidth = Oito2LayoutTokens.sidebarWidth;
+
+  /// Width of a collapsed sidebar, with icons only: 56.
+  static const double sidebarWidthCollapsed =
+      Oito2LayoutTokens.sidebarWidthCollapsed;
+
+  /// Width below which a master-detail page shows one pane at a time:
+  /// 620.
+  static const double masterDetailBreakpoint =
+      Oito2LayoutTokens.masterDetailBreakpoint;
+
+  /// Initial width of the master pane: 280.
+  static const double masterPaneSize = Oito2LayoutTokens.masterPaneSize;
+
+  /// Smallest width of a resizable pane: 180.
+  static const double minPaneSize = Oito2LayoutTokens.minPaneSize;
+
+  /// Smallest width left to the page beside a pane: 320.
+  static const double minPageSize = Oito2LayoutTokens.minPageSize;
+
+  /// How far an arrow key moves a pane divider: 16.
+  static const double paneResizeStep = Oito2LayoutTokens.paneResizeStep;
 }

@@ -13,18 +13,18 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// The duration of the toggle state animations.
 const _toggleDuration = Oito2Motion.fast;
@@ -253,7 +253,9 @@ class _ToggleWidgetState extends State<_Toggle>
         ),
       ),
     );
-    if (!enabled) toggle = Opacity(opacity: 0.38, child: toggle);
+    if (!enabled) {
+      toggle = Opacity(opacity: Oito2Opacity.disabled, child: toggle);
+    }
     return FocusableActionDetector(
       enabled: enabled,
       focusNode: widget.focusNode,
@@ -800,7 +802,9 @@ class Oito2ToggleButton extends StatelessWidget {
     final enabled = onToggled != null;
     final foreground = enabled
         ? theme.colorScheme.onSurface
-        : theme.colorScheme.onSurface.withValues(alpha: 0.38);
+        : theme.colorScheme.onSurface.withValues(
+            alpha: Oito2Opacity.disabledContent,
+          );
     final subtitle = this.subtitle;
     final text = Flexible(
       child: Column(

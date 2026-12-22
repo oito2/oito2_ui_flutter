@@ -17,6 +17,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/navigation_themes.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import '../window/title_bar.dart';
 import '../window/title_bar_theme.dart';
 import 'icon_buttons.dart';
@@ -25,7 +27,6 @@ import 'paned_view.dart';
 import 'unsaved_changes.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// Builds the master list tile at [index]; [selected] tells whether its
 /// page is shown and [availableWidth] is the width of the master pane.
@@ -227,13 +228,25 @@ class _Oito2MasterDetailPageState extends State<Oito2MasterDetailPage>
       builder: (context, constraints) {
         final theme = Oito2MasterDetailThemeData.maybeOf(context);
         final width = constraints.maxWidth;
-        if (width >= (widget.breakpoint ?? theme?.breakpoint ?? 620)) {
+        if (width >=
+            (widget.breakpoint ??
+                theme?.breakpoint ??
+                Oito2Layout.masterDetailBreakpoint)) {
           final index = _controller.hasSelection ? _controller.index : 0;
           if (!_controller.hasSelection) _selectShownSoon();
           return Oito2PanedView(
-            initialPaneSize: widget.paneSize ?? theme?.paneSize ?? 280,
-            minPaneSize: widget.minPaneSize ?? theme?.minPaneSize ?? 180,
-            minPageSize: widget.minPageSize ?? theme?.minPageSize ?? 320,
+            initialPaneSize:
+                widget.paneSize ??
+                theme?.paneSize ??
+                Oito2Layout.masterPaneSize,
+            minPaneSize:
+                widget.minPaneSize ??
+                theme?.minPaneSize ??
+                Oito2Layout.minPaneSize,
+            minPageSize:
+                widget.minPageSize ??
+                theme?.minPageSize ??
+                Oito2Layout.minPageSize,
             resizable: widget.resizable,
             pane: LayoutBuilder(
               builder: (context, pane) =>

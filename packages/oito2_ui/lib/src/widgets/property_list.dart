@@ -20,9 +20,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'copy.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// The least height of a property row, which fits its copy button.
 const double _rowHeight = 28;

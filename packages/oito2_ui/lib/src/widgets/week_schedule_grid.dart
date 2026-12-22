@@ -13,8 +13,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -23,6 +21,7 @@ import 'package:intl/intl.dart' show DateFormat, Intl;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'info.dart';
@@ -448,7 +447,10 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
       return (short ? DateFormat.E(locale) : DateFormat.EEEE(locale)).format(
         date,
       );
-    } on Object {
+    } on Object catch (e) {
+      // intl has no date data loaded for the locale, or doesn't know it;
+      // programming errors still surface.
+      if (e is! Exception && e is! ArgumentError) rethrow;
       return (short ? DateFormat.E('en') : DateFormat.EEEE('en')).format(date);
     }
   }
@@ -880,13 +882,13 @@ class _LegendChip extends StatelessWidget {
         inMutuallyExclusiveGroup: true,
         child: Material(
           type: MaterialType.transparency,
-          shape: StadiumBorder(
+          shape: Oito2ShapeTheme.of(context).fullShape(
             side: selected
                 ? BorderSide(color: ring, width: 2)
                 : BorderSide(color: scheme.outlineVariant),
           ),
           child: InkWell(
-            customBorder: const StadiumBorder(),
+            customBorder: Oito2ShapeTheme.of(context).fullShape(),
             mouseCursor: WidgetStateMouseCursor.clickable,
             onTap: onPressed,
             child: content,

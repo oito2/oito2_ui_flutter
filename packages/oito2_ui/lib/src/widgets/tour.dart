@@ -13,17 +13,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
-import 'anchored_panel.dart';
+import '../tokens/colors.dart';
 import '../tokens/motion.dart';
+import 'anchored_panel.dart';
 
 /// One step of an [Oito2Tour].
 @immutable
@@ -463,7 +463,7 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
                   painter: _SpotlightPainter(
                     hole: hole,
                     radius: Oito2ShapeTheme.of(context).m,
-                    color: scheme.scrim.withValues(alpha: 0.5),
+                    color: scheme.scrim.withValues(alpha: Oito2Opacity.scrim),
                   ),
                 ),
               ),

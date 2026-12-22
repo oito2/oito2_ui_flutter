@@ -15,6 +15,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/colors.dart';
 import 'component_context.dart';
 
 /// Returns the shape, size, padding, text style and click cursor shared by
@@ -56,7 +57,10 @@ FilledButtonThemeData buildFilledButtonTheme(ComponentThemeContext c) {
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
-            ? ComponentThemeContext.fade(c.scheme.onSurface, 0.38)
+            ? ComponentThemeContext.fade(
+                c.scheme.onSurface,
+                Oito2Opacity.disabledContent,
+              )
             : c.scheme.onPrimary,
       ),
     ),
@@ -75,7 +79,10 @@ ElevatedButtonThemeData buildElevatedButtonTheme(ComponentThemeContext c) {
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
-            ? ComponentThemeContext.fade(c.scheme.onSurface, 0.38)
+            ? ComponentThemeContext.fade(
+                c.scheme.onSurface,
+                Oito2Opacity.disabledContent,
+              )
             : c.scheme.onSurface,
       ),
       elevation: WidgetStateProperty.resolveWith(
@@ -98,7 +105,10 @@ OutlinedButtonThemeData buildOutlinedButtonTheme(ComponentThemeContext c) {
     style: _baseButtonStyle(c).copyWith(
       foregroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
-            ? ComponentThemeContext.fade(c.scheme.onSurface, 0.38)
+            ? ComponentThemeContext.fade(
+                c.scheme.onSurface,
+                Oito2Opacity.disabledContent,
+              )
             : c.indicator,
       ),
       side: c.focusRing(otherwise: BorderSide(color: c.scheme.outline)),
@@ -116,7 +126,10 @@ TextButtonThemeData buildTextButtonTheme(ComponentThemeContext c) {
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
-            ? ComponentThemeContext.fade(c.scheme.onSurface, 0.38)
+            ? ComponentThemeContext.fade(
+                c.scheme.onSurface,
+                Oito2Opacity.disabledContent,
+              )
             : c.indicator,
       ),
     ),

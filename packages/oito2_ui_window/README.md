@@ -20,7 +20,7 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 
 ## Overview
 
-oito2_ui_window is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_window is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web. This package runs on the desktop only: Linux, macOS and Windows.
 
 - `Oito2Window.ensureInitialized` hides the native title bar (keeping the macOS traffic lights) and returns an `Oito2WindowController` backed by `window_manager`.
 - Client-side or server-side decorations by the desktop: the app draws its title bar on Windows, macOS, GNOME, COSMIC, KDE Plasma, Budgie and Pantheon, and the system draws it on Cinnamon, Xfce, MATE, LXQt, Unity, tiling window managers and unknown desktops. `ensureInitialized(decoration: ...)` picks one instead, and the controller, an `Oito2WindowDecorator`, switches them while the app runs. With server-side decorations `Oito2WindowTitleBar` is a toolbar below the system title bar, without window buttons, and the app draws no resize edges.

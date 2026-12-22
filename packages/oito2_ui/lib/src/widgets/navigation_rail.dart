@@ -13,15 +13,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// A destination of an [Oito2NavigationRail] or an `Oito2NavigationPage`.
 @immutable
@@ -61,9 +60,9 @@ enum Oito2NavigationRailStyle {
 
   /// The rail width in this style.
   double get width => switch (this) {
-    compact => 64,
-    labelled => 88,
-    labelledExtended => 240,
+    compact => Oito2Layout.railWidth,
+    labelled => Oito2Layout.railWidthLabelled,
+    labelledExtended => Oito2Layout.railWidthExpanded,
   };
 }
 
@@ -101,17 +100,22 @@ class Oito2NavigationRailItem extends StatelessWidget {
     final foreground = selected
         ? scheme.onSecondaryContainer
         : scheme.onSurfaceVariant;
+    final touch = padsTapTargets(context);
+    // Touch platforms use the larger touch icon size.
     final icon = IconTheme.merge(
-      data: IconThemeData(color: foreground, size: Oito2Sizes.iconSizeLarge),
+      data: IconThemeData(
+        color: foreground,
+        size: touch ? Oito2Sizes.iconSizeTouch : Oito2Sizes.iconSizeLarge,
+      ),
       child: selected ? item.selectedIcon ?? item.icon : item.icon,
     );
     final pillColor = selected ? scheme.secondaryContainer : null;
     final pillRadius = Oito2ShapeTheme.of(context).sAll;
     // The height of the compact and extended pills: the 48-pixel minimum
     // tap target on touch platforms, 40 pixels elsewhere.
-    final rowHeight = padsTapTargets(context)
+    final rowHeight = touch
         ? Oito2Sizes.minTouchTarget
-        : 40.0;
+        : Oito2Sizes.buttonHeight;
 
     Widget pill(Widget child, {double? width, double? height}) =>
         Oito2FocusBorder(

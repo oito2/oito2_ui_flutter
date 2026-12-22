@@ -13,15 +13,15 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
-import 'widget_helpers.dart';
 import '../tokens/motion.dart';
+import 'utilities.dart';
+import 'widget_helpers.dart';
 
 /// Where [Oito2Expandable] places its expand button.
 enum Oito2ExpandButtonPosition {
@@ -164,33 +164,38 @@ class _Oito2ExpandableState extends State<Oito2Expandable> {
         Semantics(
           button: true,
           expanded: _expanded,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              mouseCursor: WidgetStateMouseCursor.clickable,
-              onTap: _toggle,
-              borderRadius:
-                  widget.headerBorderRadius ?? Oito2ShapeTheme.of(context).sAll,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  padding.left,
-                  padding.top + Oito2SpacingTheme.of(context).xs,
-                  padding.right,
-                  headerBottom,
-                ),
-                child: _HeaderHeight(
-                  child: Row(
-                    spacing: Oito2SpacingTheme.of(context).sm,
-                    children: [
-                      if (atStart) icon,
-                      Expanded(
-                        child: DefaultTextStyle.merge(
-                          style: theme.textTheme.titleSmall,
-                          child: widget.header,
+          child: Oito2FocusBorder(
+            borderRadius:
+                widget.headerBorderRadius ?? Oito2ShapeTheme.of(context).sAll,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                mouseCursor: WidgetStateMouseCursor.clickable,
+                onTap: _toggle,
+                borderRadius:
+                    widget.headerBorderRadius ??
+                    Oito2ShapeTheme.of(context).sAll,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    padding.left,
+                    padding.top + Oito2SpacingTheme.of(context).xs,
+                    padding.right,
+                    headerBottom,
+                  ),
+                  child: _HeaderHeight(
+                    child: Row(
+                      spacing: Oito2SpacingTheme.of(context).sm,
+                      children: [
+                        if (atStart) icon,
+                        Expanded(
+                          child: DefaultTextStyle.merge(
+                            style: theme.textTheme.titleSmall,
+                            child: widget.header,
+                          ),
                         ),
-                      ),
-                      if (!atStart) icon,
-                    ],
+                        if (!atStart) icon,
+                      ],
+                    ),
                   ),
                 ),
               ),

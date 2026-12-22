@@ -16,11 +16,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/navigation_themes.dart';
+import '../theme/extensions/spacing_theme.dart';
+import '../tokens/motion.dart';
 import 'navigation_rail.dart';
 import 'page_controller.dart';
 import 'unsaved_changes.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// Top-level navigation between pages that adapts to the available width
 /// and the input.
@@ -244,7 +245,10 @@ class _Oito2NavigationPageState extends State<Oito2NavigationPage>
               trailing: widget.trailing,
               backgroundColor: theme?.railColor,
               padding:
-                  theme?.railPadding ?? const EdgeInsets.symmetric(vertical: 8),
+                  theme?.railPadding ??
+                  EdgeInsets.symmetric(
+                    vertical: Oito2SpacingTheme.of(context).sm,
+                  ),
             ),
             if (theme?.includeSeparator ?? true)
               const VerticalDivider(width: 1),

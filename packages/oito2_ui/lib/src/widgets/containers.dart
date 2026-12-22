@@ -13,12 +13,13 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import 'utilities.dart';
 
 /// A container with a thin `outlineVariant` border, the large radius and
 /// the scheme surface as background.
@@ -235,10 +236,10 @@ class Oito2Tile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final foreground = enabled
         ? scheme.onSurface
-        : scheme.onSurface.withValues(alpha: 0.38);
+        : scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent);
     final secondary = enabled
         ? scheme.onSurfaceVariant
-        : scheme.onSurface.withValues(alpha: 0.38);
+        : scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent);
     final title = this.title;
     final subtitle = this.subtitle;
     final leading = this.leading;
@@ -303,12 +304,16 @@ class Oito2Tile extends StatelessWidget {
     );
 
     if (onTap != null) {
-      content = Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: enabled ? onTap : null,
-          mouseCursor: WidgetStateMouseCursor.clickable,
-          child: content,
+      // Keyboard focus shows the ring of the other controls on top of the
+      // highlighted background.
+      content = Oito2FocusBorder(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            mouseCursor: WidgetStateMouseCursor.clickable,
+            child: content,
+          ),
         ),
       );
     }

@@ -434,6 +434,20 @@ void main() {
       expect(controller.image!.height, 50);
     });
 
+    testWidgets('dims the area outside the box with the scrim opacity', (
+      tester,
+    ) async {
+      await pumpCropper(tester);
+      final paint = find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint &&
+            widget.painter.runtimeType.toString() == '_CropPainter',
+      );
+      final scrim = Theme.of(tester.element(paint)).colorScheme.scrim
+          .withValues(alpha: 0.5);
+      expect(tester.renderObject(paint), paints..path(color: scrim));
+    });
+
     testWidgets('reports an image that fails to load', (tester) async {
       final errors = <Object>[];
       final controller = Oito2CropController();

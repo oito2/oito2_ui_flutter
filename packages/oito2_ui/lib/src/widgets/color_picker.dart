@@ -13,13 +13,12 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'controls.dart';
@@ -206,7 +205,11 @@ class _Oito2ColorPickerState extends State<Oito2ColorPicker> {
               for (final format in Oito2ColorFormat.values)
                 ButtonSegment(
                   value: format,
-                  label: Text(format.name.toUpperCase()),
+                  label: Text(switch (format) {
+                    Oito2ColorFormat.hex => strings.colorFormatHex,
+                    Oito2ColorFormat.rgb => strings.colorFormatRgb,
+                    Oito2ColorFormat.hsl => strings.colorFormatHsl,
+                  }),
                 ),
             ],
             selected: {_format},
@@ -650,9 +653,9 @@ class _ColorFields extends StatelessWidget {
         return Row(
           spacing: Oito2SpacingTheme.of(context).xs,
           children: [
-            field('R', strings.red, channel(color.r), 0),
-            field('G', strings.green, channel(color.g), 1),
-            field('B', strings.blue, channel(color.b), 2),
+            field(strings.redShort, strings.red, channel(color.r), 0),
+            field(strings.greenShort, strings.green, channel(color.g), 1),
+            field(strings.blueShort, strings.blue, channel(color.b), 2),
           ],
         );
       case Oito2ColorFormat.hsl:
@@ -685,7 +688,7 @@ class _ColorFields extends StatelessWidget {
           spacing: Oito2SpacingTheme.of(context).xs,
           children: [
             field(
-              'H',
+              strings.hueShort,
               strings.hue,
               hue.round(),
               360,
@@ -693,14 +696,14 @@ class _ColorFields extends StatelessWidget {
               hueField: true,
             ),
             field(
-              'S',
+              strings.saturationShort,
               strings.saturation,
               (hsl.saturation * 100).round(),
               100,
               (v) => hsl.withHue(hue).withSaturation(v / 100),
             ),
             field(
-              'L',
+              strings.lightnessShort,
               strings.lightness,
               (hsl.lightness * 100).round(),
               100,

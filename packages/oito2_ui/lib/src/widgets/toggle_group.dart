@@ -13,17 +13,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
-import '../tokens/motion.dart';
 
 /// A button of an [Oito2ToggleGroup].
 @immutable
@@ -220,7 +220,9 @@ class _Oito2ToggleGroupState<T> extends State<Oito2ToggleGroup<T>> {
         ),
       ),
     );
-    if (!item.enabled) content = Opacity(opacity: 0.5, child: content);
+    if (!item.enabled) {
+      content = Opacity(opacity: Oito2Opacity.disabled, child: content);
+    }
     Widget result = MergeSemantics(
       child: Oito2FocusBorder(
         borderRadius: Oito2ShapeTheme.of(context).fullAll,

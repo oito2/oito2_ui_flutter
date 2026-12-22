@@ -13,14 +13,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'form.dart' show Oito2FieldLabel;
 import 'popover.dart';
@@ -342,7 +342,7 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
         DateUtils.isSameDay(day, _focused);
     final (:selected, :inRange, :start, :end) = _state(day);
     final foreground = !enabled
-        ? scheme.onSurface.withValues(alpha: 0.38)
+        ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)
         : selected
         ? fill.onFill
         : inRange

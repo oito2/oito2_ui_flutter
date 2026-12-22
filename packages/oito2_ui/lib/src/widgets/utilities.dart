@@ -13,8 +13,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -24,9 +22,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../tokens/geometry.dart';
-import 'widget_helpers.dart';
 import '../tokens/motion.dart';
+import 'widget_helpers.dart';
 
 /// Draws a 2-pixel ring in the text-safe primary tone around [child]
 /// while a widget inside it has keyboard focus.

@@ -17,8 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
 
-import '../support/sample_roles.dart';
 import '../support/pump.dart';
+import '../support/sample_roles.dart';
 
 /// The Linux desktop platform the golden scenes are rendered for.
 const goldenPlatform = testPlatform;

@@ -39,4 +39,8 @@ abstract final class Oito2Motion {
   /// The standard easing, `cubic-bezier(0.2, 0, 0, 1)`: fast at the start
   /// and gentle at the end.
   static const Curve standard = Cubic(0.2, 0, 0, 1);
+
+  /// How long the pointer rests on a control before its tooltip shows:
+  /// 500 ms.
+  static const Duration tooltipDelay = Oito2MotionTokens.delayTooltip;
 }

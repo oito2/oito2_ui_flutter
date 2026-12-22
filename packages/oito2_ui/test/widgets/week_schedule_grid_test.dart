@@ -126,6 +126,26 @@ int _at(int day, int hour) => Oito2WeekScheduleGrid.indexOf(day, hour);
 
 void main() {
   group('Oito2WeekScheduleGrid', () {
+    testWidgets('draws the legend chips with the full radius step', (
+      tester,
+    ) async {
+      await pumpOito2(
+        tester,
+        const _Host(),
+        theme: Oito2Theme.fromColors(
+          Oito2ColorTheme.light(),
+          platform: testPlatform,
+          roundness: Oito2Roundness.square,
+        ),
+      );
+      final chip = tester.widget<Material>(
+        find
+            .ancestor(of: find.text('Paused'), matching: find.byType(Material))
+            .first,
+      );
+      expect(chip.shape, isNot(isA<StadiumBorder>()));
+    });
+
     testWidgets('reads each cell as its day, time range and value', (
       tester,
     ) async {

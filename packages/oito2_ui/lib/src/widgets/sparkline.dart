@@ -19,8 +19,8 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
-import '../foundation/contrast.dart';
 import '../format/format.dart';
+import '../foundation/contrast.dart';
 import '../l10n/oito2_localizations.dart';
 import 'info.dart';
 import 'widget_helpers.dart';

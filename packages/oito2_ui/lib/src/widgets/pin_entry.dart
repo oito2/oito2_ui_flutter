@@ -13,15 +13,15 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import '../theme/extensions/shape_theme.dart';
-
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'form.dart';
 import 'text_form_field_state.dart';
@@ -228,7 +228,7 @@ class _Oito2PinEntryState extends State<Oito2PinEntry>
     final style = theme.textTheme.titleLarge?.copyWith(
       color: widget.enabled
           ? scheme.onSurface
-          : scheme.onSurface.withValues(alpha: 0.38),
+          : scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent),
     );
 
     Widget cell(int index) {
@@ -247,7 +247,9 @@ class _Oito2PinEntryState extends State<Oito2PinEntry>
           color: theme.inputDecorationTheme.fillColor,
           borderRadius: Oito2ShapeTheme.of(context).sAll,
           border: Border.all(
-            color: widget.enabled ? color : color.withValues(alpha: 0.38),
+            color: widget.enabled
+                ? color
+                : color.withValues(alpha: Oito2Opacity.disabledContent),
             width: isActive || hasError ? Oito2Sizes.focusBorderWidth : 1,
           ),
         ),

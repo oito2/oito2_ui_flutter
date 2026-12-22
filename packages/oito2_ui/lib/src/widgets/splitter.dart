@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../tokens/geometry.dart';
 import 'resize_handle.dart';
 import 'widget_helpers.dart';
 
@@ -84,7 +85,7 @@ class Oito2Splitter extends StatefulWidget {
     required this.panes,
     this.axis = Axis.horizontal,
     this.onSizesChanged,
-    this.keyboardStep = 16,
+    this.keyboardStep = Oito2Layout.paneResizeStep,
     this.resizeLabel,
   });
 
