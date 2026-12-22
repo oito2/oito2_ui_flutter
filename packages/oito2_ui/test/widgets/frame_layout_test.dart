@@ -136,11 +136,20 @@ void main() {
       );
       final context = tester.element(find.text('Inbox'));
       final theme = Theme.of(context);
-      final pill = Color.alphaBlend(
-        theme.extension<Oito2SemanticColors>()!.primaryText.withValues(
-          alpha: 0.12,
+      // The selection of the chrome colors: the primary text at 0.12 over
+      // the frame, quantized to 8 bits.
+      final chrome = theme.extension<Oito2ChromeColors>()!;
+      final pill = chrome.selection;
+      expect(
+        pill,
+        Color(
+          Color.alphaBlend(
+            theme.extension<Oito2SemanticColors>()!.primaryText.withValues(
+              alpha: 0.12,
+            ),
+            chrome.frame,
+          ).toARGB32(),
         ),
-        theme.extension<Oito2ChromeColors>()!.frame,
       );
       expect(pillOf('Inbox').color, pill);
       expect(pillOf('Today').color, Colors.transparent);
@@ -481,6 +490,114 @@ void main() {
       );
       expect(find.text('UTF-8'), findsNothing);
       expect(tester.getSize(find.byType(Oito2StatusBar)), Size.zero);
+    });
+  });
+
+  group('selection and island outline', () {
+    Material materialOf(WidgetTester tester, String label) =>
+        tester.widget<Material>(
+          find
+              .ancestor(of: find.text(label), matching: find.byType(Material))
+              .first,
+        );
+
+    Color labelColorOf(WidgetTester tester, String label) => tester
+        .widget<RichText>(
+          find.descendant(
+            of: find.text(label),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text
+        .style!
+        .color!;
+
+    for (final (name, colors) in [
+      ('light', Oito2ColorTheme.light(highContrast: true)),
+      ('dark', Oito2ColorTheme.dark(highContrast: true)),
+    ]) {
+      testWidgets('the selected sidebar label reaches 7:1 at high contrast, '
+          '$name', (tester) async {
+        await pumpOito2(tester, const _SidebarHost(), colors: colors);
+        final pill = materialOf(tester, 'Inbox').color!;
+        expect(pill, colors.chrome.selection);
+        expect(
+          Oito2Contrast.ratio(labelColorOf(tester, 'Inbox'), pill),
+          greaterThanOrEqualTo(Oito2Contrast.textAAA),
+        );
+      });
+    }
+
+    testWidgets('a sidebar on its own background tints that background', (
+      tester,
+    ) async {
+      const background = Color(0xFFFFF4E0);
+      await pumpOito2(
+        tester,
+        SizedBox(
+          height: 400,
+          child: Oito2Sidebar(
+            backgroundColor: background,
+            selected: 'a',
+            onSelected: (_) {},
+            sections: const [
+              Oito2SidebarSection(
+                items: [
+                  Oito2SidebarItem(
+                    id: 'a',
+                    icon: Icon(LucideIcons.inbox),
+                    label: 'Inbox',
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      final context = tester.element(find.text('Inbox'));
+      final primaryText = Theme.of(context)
+          .extension<Oito2SemanticColors>()!
+          .primaryText;
+      final pill = materialOf(tester, 'Inbox').color!;
+      expect(pill, Oito2ChromeColors.selectionOver(primaryText, background));
+      expect(
+        Oito2Contrast.ratio(labelColorOf(tester, 'Inbox'), pill),
+        greaterThanOrEqualTo(Oito2Contrast.textAA),
+      );
+    });
+
+    for (final highContrast in [false, true]) {
+      testWidgets('the island outline shows only at high contrast, '
+          'highContrast: $highContrast', (tester) async {
+        final colors = Oito2ColorTheme.light(highContrast: highContrast);
+        await pumpOito2(
+          tester,
+          const Oito2Island(child: Text('Content')),
+          colors: colors,
+        );
+        final side =
+            (materialOf(tester, 'Content').shape! as RoundedRectangleBorder)
+                .side;
+        expect(side.width, 1);
+        expect(
+          side.color,
+          highContrast ? colors.colorScheme.outline : colors.chrome.island,
+        );
+      });
+    }
+
+    testWidgets('an island of its own color hides the outline', (tester) async {
+      const fill = Color(0xFFE0F0FF);
+      await pumpOito2(
+        tester,
+        const Oito2Island(color: fill, child: Text('Content')),
+      );
+      expect(
+        (materialOf(tester, 'Content').shape! as RoundedRectangleBorder)
+            .side
+            .color,
+        fill,
+      );
     });
   });
 }

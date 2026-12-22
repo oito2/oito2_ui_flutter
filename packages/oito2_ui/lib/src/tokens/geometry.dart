@@ -152,6 +152,10 @@ abstract final class Oito2Layout {
   static const double sidebarWidthCollapsed =
       Oito2LayoutTokens.sidebarWidthCollapsed;
 
+  /// Height of a sidebar item on pointer platforms: 36. On touch platforms
+  /// it is [Oito2Sizes.minTouchTarget].
+  static const double sidebarItemHeight = Oito2LayoutTokens.sidebarItemHeight;
+
   /// Width below which a master-detail page shows one pane at a time:
   /// 620.
   static const double masterDetailBreakpoint =

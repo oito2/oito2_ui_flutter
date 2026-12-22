@@ -21,7 +21,7 @@ dependencies:
   flutter_lucide: ^1.88.0
   intl: ^0.20.2
   material_ui: ^1.13.0
-  oito2_ui_tokens: ^0.6.0
+  oito2_ui_tokens: ^0.7.0
 
 dev_dependencies:
   flutter_test:

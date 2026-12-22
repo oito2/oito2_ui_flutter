@@ -16,6 +16,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/contrast.dart';
+import '../../tokens/colors.dart';
 import '../../tokens/geometry.dart';
 import 'component_context.dart';
 
@@ -60,13 +61,14 @@ TabBarThemeData buildTabBarTheme(ComponentThemeContext c) {
 }
 
 /// Returns the theme of navigation rails: the sidebar tone with the
-/// secondary container indicator.
+/// selection of the chrome colors as the indicator and its readable color
+/// for the selected icon.
 NavigationRailThemeData buildNavigationRailTheme(ComponentThemeContext c) {
   return NavigationRailThemeData(
     backgroundColor: c.chrome.sidebar,
-    indicatorColor: c.scheme.secondaryContainer,
+    indicatorColor: c.chrome.selection,
     selectedIconTheme: IconThemeData(
-      color: c.scheme.onSecondaryContainer,
+      color: c.chrome.onSelection,
       size: c.navigationIconSize,
     ),
     unselectedIconTheme: IconThemeData(
@@ -84,19 +86,20 @@ NavigationRailThemeData buildNavigationRailTheme(ComponentThemeContext c) {
 }
 
 /// Returns the theme of navigation bars: the sidebar tone with the
-/// secondary container indicator, 64 pixels tall on pointer platforms.
+/// selection of the chrome colors as the indicator and its readable color
+/// for the selected icon, 64 pixels tall on pointer platforms.
 NavigationBarThemeData buildNavigationBarTheme(ComponentThemeContext c) {
   return NavigationBarThemeData(
     backgroundColor: c.chrome.sidebar,
     surfaceTintColor: const Color(0x00000000),
     elevation: 0,
     height: c.isTouch ? null : 64,
-    indicatorColor: c.scheme.secondaryContainer,
+    indicatorColor: c.chrome.selection,
     iconTheme: WidgetStateProperty.resolveWith(
       (states) => IconThemeData(
         size: c.navigationIconSize,
         color: states.contains(WidgetState.selected)
-            ? c.scheme.onSecondaryContainer
+            ? c.chrome.onSelection
             : c.scheme.onSurfaceVariant,
       ),
     ),
@@ -115,12 +118,17 @@ NavigationDrawerThemeData buildNavigationDrawerTheme(ComponentThemeContext c) {
   );
 }
 
-/// Returns the theme of list tiles: the `s` radius of the shape theme, compact padding on
-/// pointer platforms and, when selected, a primary-tinted fill with the
-/// text-safe primary tone adjusted to reach the text contrast target
-/// against that fill over every surface of the theme.
+/// Returns the theme of list tiles: the `s` radius of the shape theme,
+/// compact padding on pointer platforms and, when selected, a fill of the
+/// text-safe primary tone at [Oito2Opacity.selected], the base of the
+/// selection of sidebars and navigation, with that tone adjusted to reach
+/// the text contrast target against the fill over every surface of the
+/// theme.
 ListTileThemeData buildListTileTheme(ComponentThemeContext c) {
-  final selectedTileColor = ComponentThemeContext.fade(c.scheme.primary, 0.12);
+  final selectedTileColor = ComponentThemeContext.fade(
+    c.indicator,
+    Oito2Opacity.selected,
+  );
   final selectedColor = Oito2Contrast.ensure(c.indicator, [
     for (final surface in c.colors.surfaces)
       Color.alphaBlend(selectedTileColor, surface),

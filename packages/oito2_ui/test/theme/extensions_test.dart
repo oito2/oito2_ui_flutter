@@ -141,10 +141,52 @@ void main() {
       );
     });
 
+    for (final highContrast in [false, true]) {
+      test('the selection tints the frame and the outline follows the '
+          'contrast level, highContrast: $highContrast', () {
+        final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF3584E4))
+            .copyWith(outline: const Color(0xFF5E6E7C));
+        const primaryText = Color(0xFF006CC4);
+        final chrome = Oito2ChromeColors.fromColorScheme(
+          scheme,
+          background: const Color(0xFFEBEEF0),
+          primaryText: primaryText,
+          highContrast: highContrast,
+        );
+        expect(
+          chrome.selection,
+          Oito2ChromeColors.selectionOver(primaryText, chrome.frame),
+        );
+        expect(chrome.selection.a, 1);
+        expect(
+          Oito2Contrast.ratio(chrome.onSelection, chrome.selection),
+          greaterThanOrEqualTo(
+            highContrast ? Oito2Contrast.textAAA : Oito2Contrast.textAA,
+          ),
+        );
+        expect(
+          chrome.islandOutline,
+          highContrast ? scheme.outline : chrome.island,
+        );
+      });
+    }
+
+    test('selectionOver quantizes the blend to 8 bits', () {
+      final selection = Oito2ChromeColors.selectionOver(
+        const Color(0xFF006CC4),
+        const Color(0xFFEBEEF0),
+      );
+      expect(Color(selection.toARGB32()), selection);
+    });
+
     test('copyWith, lerp and equality', () {
       final a = Oito2ColorTheme.light().chrome;
       final b = Oito2ColorTheme.dark().chrome;
       expect(a.copyWith(), a);
+      expect(a.copyWith(selection: _black).selection, _black);
+      expect(a.copyWith(onSelection: _black).onSelection, _black);
+      expect(a.copyWith(islandOutline: _black).islandOutline, _black);
+      expect(a.copyWith(selection: _black), isNot(a));
       expect(a.copyWith(titleBar: _black).titleBar, _black);
       expect(a.copyWith(dialog: _black).dialog, _black);
       expect(a.lerp(b, 0), a);

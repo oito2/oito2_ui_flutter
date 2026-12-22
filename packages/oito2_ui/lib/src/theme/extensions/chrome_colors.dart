@@ -16,9 +16,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/contrast.dart';
+import '../../tokens/colors.dart';
+import 'semantic_colors.dart';
 
 /// Colors of the structural window chrome: the page background, a narrow
-/// sidebar column, a wider mainbar panel, the title bar and modal surfaces.
+/// sidebar column, a wider mainbar panel, the title bar, modal surfaces,
+/// the selected item of sidebars and navigation, and the outline of
+/// islands.
 ///
 /// [Oito2ChromeColors.fromColorScheme] takes them from the Material 3
 /// surface container roles, so the same rule holds in every scheme.
@@ -31,6 +35,9 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
     required this.mainbar,
     required this.titleBar,
     required this.dialog,
+    required this.selection,
+    required this.onSelection,
+    required this.islandOutline,
   });
 
   /// Takes the chrome colors from the surface roles of [colorScheme],
@@ -48,12 +55,22 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
   /// - Dialogs, sheets and drawers use `surface` in a light scheme and
   ///   `surfaceContainerHigh` in a dark one, where a raised surface reads
   ///   lighter.
+  /// - The [selection] is [primaryText] (the primary color when null) at
+  ///   [Oito2Opacity.selected] over the [frame], quantized to 8 bits, as
+  ///   [selectionOver] returns, and [onSelection] is [primaryText] raised
+  ///   to the text contrast target against it: 4.5:1, or 7:1 with
+  ///   [highContrast].
+  /// - The [islandOutline] is the scheme's `outline` with [highContrast],
+  ///   and the [island] color otherwise, so the outline only shows at the
+  ///   high contrast level.
   ///
   /// Use it while building a theme, before a [ThemeData] exists.
   factory Oito2ChromeColors.fromColorScheme(
     ColorScheme colorScheme, {
     required Color background,
     Color? titleBar,
+    Color? primaryText,
+    bool highContrast = false,
   }) {
     final mainbar = Oito2Contrast.ensure(colorScheme.surfaceContainerHighest, [
       background,
@@ -62,6 +79,11 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       background,
       mainbar,
     ], minimumStep);
+    final frameIsMainbar = _isDarker(mainbar, background);
+    final frame = frameIsMainbar ? mainbar : background;
+    final island = frameIsMainbar ? background : mainbar;
+    final text = primaryText ?? colorScheme.primary;
+    final selection = selectionOver(text, frame);
     return Oito2ChromeColors(
       background: background,
       sidebar: sidebar,
@@ -70,18 +92,36 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       dialog: colorScheme.brightness == Brightness.dark
           ? colorScheme.surfaceContainerHigh
           : colorScheme.surface,
+      selection: selection,
+      onSelection: Oito2Contrast.ensure(text, [
+        selection,
+      ], highContrast ? Oito2Contrast.textAAA : Oito2Contrast.textAA),
+      islandOutline: highContrast ? colorScheme.outline : island,
     );
   }
 
   /// Takes the chrome colors from [theme], using its
-  /// `scaffoldBackgroundColor` as the page background.
+  /// `scaffoldBackgroundColor` as the page background and the primary text
+  /// color of its [Oito2SemanticColors], when it has them, for the
+  /// selection.
   factory Oito2ChromeColors.fromTheme(ThemeData theme, {Color? titleBar}) {
     return Oito2ChromeColors.fromColorScheme(
       theme.colorScheme,
       background: theme.scaffoldBackgroundColor,
       titleBar: titleBar,
+      primaryText: theme.extension<Oito2SemanticColors>()?.primaryText,
     );
   }
+
+  /// Returns the background of a selected item over [background]:
+  /// [primaryText] at [Oito2Opacity.selected] over it, quantized to 8
+  /// bits.
+  static Color selectionOver(Color primaryText, Color background) => Color(
+    Color.alphaBlend(
+      primaryText.withValues(alpha: Oito2Opacity.selected),
+      background,
+    ).toARGB32(),
+  );
 
   /// The minimum contrast ratio between adjacent chrome surfaces: the
   /// page background, the sidebar and the mainbar.
@@ -107,6 +147,18 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
   /// Dialogs, bottom sheets and drawers.
   final Color dialog;
 
+  /// The background of the selected item of a sidebar, a navigation bar
+  /// or a navigation rail.
+  final Color selection;
+
+  /// The text and icon color of the selected item, readable on
+  /// [selection].
+  final Color onSelection;
+
+  /// The 1-pixel outline of an island against the [frame]: visible at the
+  /// high contrast level, and the [island] color otherwise.
+  final Color islandOutline;
+
   /// The frame of an oito2 layout, around its islands: the full-width
   /// bar and the sidebar. It is the darker of [background] and [mainbar],
   /// which keep the widest step of the chrome surfaces apart, so the frame
@@ -129,6 +181,9 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
     Color? mainbar,
     Color? titleBar,
     Color? dialog,
+    Color? selection,
+    Color? onSelection,
+    Color? islandOutline,
   }) {
     return Oito2ChromeColors(
       background: background ?? this.background,
@@ -136,6 +191,9 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       mainbar: mainbar ?? this.mainbar,
       titleBar: titleBar ?? this.titleBar,
       dialog: dialog ?? this.dialog,
+      selection: selection ?? this.selection,
+      onSelection: onSelection ?? this.onSelection,
+      islandOutline: islandOutline ?? this.islandOutline,
     );
   }
 
@@ -148,6 +206,9 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       mainbar: Color.lerp(mainbar, other.mainbar, t)!,
       titleBar: Color.lerp(titleBar, other.titleBar, t)!,
       dialog: Color.lerp(dialog, other.dialog, t)!,
+      selection: Color.lerp(selection, other.selection, t)!,
+      onSelection: Color.lerp(onSelection, other.onSelection, t)!,
+      islandOutline: Color.lerp(islandOutline, other.islandOutline, t)!,
     );
   }
 
@@ -158,9 +219,20 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       other.sidebar == sidebar &&
       other.mainbar == mainbar &&
       other.titleBar == titleBar &&
-      other.dialog == dialog;
+      other.dialog == dialog &&
+      other.selection == selection &&
+      other.onSelection == onSelection &&
+      other.islandOutline == islandOutline;
 
   @override
-  int get hashCode =>
-      Object.hash(background, sidebar, mainbar, titleBar, dialog);
+  int get hashCode => Object.hash(
+    background,
+    sidebar,
+    mainbar,
+    titleBar,
+    dialog,
+    selection,
+    onSelection,
+    islandOutline,
+  );
 }

@@ -224,6 +224,22 @@ void main() {
           colors.chrome.sidebar,
         );
       });
+
+      test('navigation selects with the chrome selection', () {
+        final rail = theme.navigationRailTheme;
+        expect(rail.indicatorColor, colors.chrome.selection);
+        expect(rail.selectedIconTheme!.color, colors.chrome.onSelection);
+        final bar = theme.navigationBarTheme;
+        expect(bar.indicatorColor, colors.chrome.selection);
+        expect(
+          bar.iconTheme!.resolve({WidgetState.selected})!.color,
+          colors.chrome.onSelection,
+        );
+        expect(
+          theme.listTileTheme.selectedTileColor,
+          colors.semantic.primaryText.withValues(alpha: Oito2Opacity.selected),
+        );
+      });
     });
   });
 

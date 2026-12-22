@@ -20,11 +20,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2SemanticColors.of(context)` returns the semantic colors of the theme, or colors derived from its `ColorScheme` when the theme wasn't built by `Oito2Theme`.
 - `Oito2SpacingTheme.controlHeight`, the height of buttons and single-line fields: 40, or 32 for the controls inside a title bar on pointer platforms.
 - `oito2CodeLineHeight(style)` returns the height of one line of code, as code blocks and editors lay out their lines.
+- `Oito2ChromeColors.selection`, `onSelection` and `islandOutline`: the background and the readable text color of the selected item of sidebars, navigation bars and navigation rails (the primary text color at `Oito2Opacity.selected` over the frame, with the text at 4.5:1, or 7:1 at the high contrast level), and the 1-pixel outline of islands, which only shows at the high contrast level. `Oito2ChromeColors.fromColorScheme` takes `primaryText` and `highContrast` for them, and `Oito2ChromeColors.selectionOver` returns the selection over any background.
+- `Oito2Layout.sidebarItemHeight` (36), the height of a sidebar item on pointer platforms.
 
 ### Changed
 
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
-- Depends on `oito2_ui_tokens` 0.6, and passes every conformance vector of the OITO2 UI specification 0.6.
+- Depends on `oito2_ui_tokens` 0.7, and passes every conformance vector of the OITO2 UI specification 0.7.
 - The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
 - Every component transition uses `Oito2Motion`, with the standard easing: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. The animated icons and the skeleton's pulse are illustrations and keep their own timing.
 - The widget texts come from the OITO2 UI text catalog: `Oito2Localizations` implements `Oito2Strings` of `oito2_ui_tokens`, and `Oito2LocalizationsEn` and `Oito2LocalizationsPtBr` return its English and Brazilian Portuguese texts. The texts, `localeName` (`en`, `pt_BR`) and the delegate are unchanged.
@@ -38,6 +40,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Menu items show the 2-pixel focus ring under keyboard focus, inside the item.
 - A tappable `Oito2Tile`, the header of `Oito2Expandable` and the segments of `Oito2ChoiceChipBar` show the 2-pixel focus ring under keyboard focus, over the highlighted background.
 - `Oito2NavigationRail` draws its icons at `Oito2Sizes.iconSizeTouch` (24) on touch platforms.
+- **Breaking:** the `Oito2ChromeColors` constructor requires `selection`, `onSelection` and `islandOutline`.
+- The selected item of `Oito2Sidebar` uses `Oito2ChromeColors.selection` and `onSelection`; at the high contrast level its label reaches 7:1 instead of 4.5:1. A sidebar with its own `backgroundColor` tints that background by the same rule.
+- Navigation bars and rails mark the selected destination with `Oito2ChromeColors.selection` and `onSelection` instead of `secondaryContainer` and `onSecondaryContainer`.
+- The fill of a selected `ListTile` is the primary text color at `Oito2Opacity.selected`, the base of the sidebar selection, instead of the primary color.
+- `Oito2Island` draws a 1-pixel outline in `Oito2ChromeColors.islandOutline`: visible at the high contrast level, and in the island color otherwise.
+- The base syntax colors are the brand colors of `oito2_ui_tokens` 0.7: keywords purple, strings green, numbers orange, functions blue, types cyan and constants pink, raised to the text contrast target as before.
 - `Oito2JsonTreeView.rootLabel` is nullable and defaults to the localized root label (`root`, `raiz`).
 - The page counter of `Oito2PageIndicator`, the overflow count of `Oito2AvatarGroup`, the entries of `Oito2FormErrorSummary`, the label of `Oito2CommandSearch` and the format and channel labels of `Oito2ColorPicker` come from the text catalog; the texts are unchanged.
 - `ComponentThemeContext`, `BarControlsTheme` and `Oito2WindowResizeEdges`, public in their files but not exported, are marked `@internal`.

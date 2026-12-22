@@ -21,7 +21,9 @@ import '../theme/extensions/spacing_theme.dart';
 
 /// An island of an oito2 layout: a card of content over the frame, such
 /// as the main content or a context panel, with the `s` radius of the
-/// shape theme and the island color of [Oito2ChromeColors].
+/// shape theme, the island color of [Oito2ChromeColors] and a 1-pixel
+/// outline in its island outline color, which only shows at the high
+/// contrast level.
 ///
 /// Islands sit on the frame color, apart from each other and from the
 /// frame edges by a gap the app chooses, usually the `sm` step of the
@@ -42,13 +44,20 @@ class Oito2Island extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final padding = this.padding;
+    final chrome = Oito2ChromeColors.maybeOf(context);
+    final fill =
+        color ?? chrome?.island ?? Theme.of(context).colorScheme.surface;
     return Material(
-      color:
-          color ??
-          Oito2ChromeColors.maybeOf(context)?.island ??
-          Theme.of(context).colorScheme.surface,
+      color: fill,
       shape: RoundedRectangleBorder(
         borderRadius: Oito2ShapeTheme.of(context).sAll,
+        // The outline differs from the island color only at the high
+        // contrast level; otherwise it blends into the fill.
+        side: BorderSide(
+          color: chrome != null && chrome.islandOutline != chrome.island
+              ? chrome.islandOutline
+              : fill,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: padding == null ? child : Padding(padding: padding, child: child),

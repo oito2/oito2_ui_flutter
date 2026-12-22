@@ -18,7 +18,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../foundation/contrast.dart';
 import '../l10n/oito2_localizations.dart';
-import '../theme/components/component_context.dart';
 import '../theme/extensions/chrome_colors.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
@@ -422,19 +421,12 @@ class _SidebarEntry extends StatelessWidget {
     final scheme = theme.colorScheme;
     final spacing = Oito2SpacingTheme.of(context);
     final shape = Oito2ShapeTheme.of(context);
-    // The pill is a tint of the accent over the sidebar; the accent text
-    // is darkened or lightened until it reads over the pill.
-    final background = _SidebarColor.of(context) ?? scheme.surface;
-    final pill = Color.alphaBlend(
-      ComponentThemeContext.fade(semanticColorsOf(context).primaryText, 0.12),
-      background,
-    );
-    final accent = Oito2Contrast.ensure(semanticColorsOf(context).primaryText, [
-      pill,
-    ], Oito2Contrast.textAA);
+    final (:pill, :accent) = _selectionColors(context);
     final foreground = selected ? accent : scheme.onSurface;
     final iconColor = selected ? accent : scheme.onSurfaceVariant;
-    final height = padsTapTargets(context) ? Oito2Sizes.minTouchTarget : 36.0;
+    final height = padsTapTargets(context)
+        ? Oito2Sizes.minTouchTarget
+        : Oito2Layout.sidebarItemHeight;
     final count = item.count ?? 0;
     final countText = count > 0 ? formatInteger(context, count) : null;
 
@@ -541,4 +533,28 @@ class Oito2SidebarToggleButton extends StatelessWidget {
       onPressed: onPressed,
     );
   }
+}
+
+/// Returns the colors of a selected sidebar item: the selection colors of
+/// the theme's [Oito2ChromeColors] when the sidebar sits on the frame, and
+/// otherwise the same rule over the sidebar's own background, with the
+/// text raised to 7:1 when the theme's selection reaches it (high
+/// contrast) and to 4.5:1 otherwise.
+({Color pill, Color accent}) _selectionColors(BuildContext context) {
+  final chrome = chromeColorsOf(context);
+  final background = _SidebarColor.of(context) ?? chrome.frame;
+  if (background == chrome.frame) {
+    return (pill: chrome.selection, accent: chrome.onSelection);
+  }
+  final primaryText = semanticColorsOf(context).primaryText;
+  final pill = Oito2ChromeColors.selectionOver(primaryText, background);
+  final target =
+      Oito2Contrast.ratio(chrome.onSelection, chrome.selection) >=
+          Oito2Contrast.textAAA
+      ? Oito2Contrast.textAAA
+      : Oito2Contrast.textAA;
+  return (
+    pill: pill,
+    accent: Oito2Contrast.ensure(primaryText, [pill], target),
+  );
 }

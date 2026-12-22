@@ -334,6 +334,15 @@ class Oito2ColorTheme {
       scrim: const Color(0xFF000000),
     );
     final primaryText = text(primaryTextSource ?? primary);
+    // The same surfaces as above, now with the selection and island
+    // outline, which need the primary text and the resolved outline.
+    final finalChrome = Oito2ChromeColors.fromColorScheme(
+      colorScheme,
+      background: background,
+      titleBar: titleBar,
+      primaryText: primaryText,
+      highContrast: highContrast,
+    );
     return Oito2ColorTheme(
       colorScheme: colorScheme,
       background: background,
@@ -346,7 +355,7 @@ class Oito2ColorTheme {
         info: text(info),
         link: primaryText,
       ),
-      chrome: chrome,
+      chrome: finalChrome,
       syntax: syntax.ensureContrast([
         ...surfaces,
         Oito2SyntaxPalette.highlightedLineOf(primary, surfaceContainer),

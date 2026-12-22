@@ -108,6 +108,9 @@ Map<String, Object> theme(Oito2ColorTheme t) => {
     'dialog': hex(t.chrome.dialog),
     'frame': hex(t.chrome.frame),
     'island': hex(t.chrome.island),
+    'selection': hex(t.chrome.selection),
+    'onSelection': hex(t.chrome.onSelection),
+    'islandOutline': hex(t.chrome.islandOutline),
   },
   'syntax': syntax(t.syntax),
 };

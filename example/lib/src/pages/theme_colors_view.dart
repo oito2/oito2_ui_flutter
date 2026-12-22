@@ -150,7 +150,7 @@ class _TextSample extends StatelessWidget {
 }
 
 /// A miniature window showing the title bar, sidebar, mainbar, page
-/// background and a dialog.
+/// background, a dialog and a selected item.
 class _ChromePreview extends StatelessWidget {
   const _ChromePreview(this.chrome);
 
@@ -188,7 +188,31 @@ class _ChromePreview extends StatelessWidget {
                 Container(
                   width: 160,
                   color: chrome.mainbar,
-                  child: label('mainbar'),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'mainbar',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      Container(
+                        margin: const EdgeInsets.all(Oito2Spacing.sm),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Oito2Spacing.sm,
+                          vertical: Oito2Spacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: chrome.selection,
+                          borderRadius: Oito2ShapeTheme.of(context).sAll,
+                        ),
+                        child: Text(
+                          'selection',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: chrome.onSelection),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Expanded(
                   child: ColoredBox(
