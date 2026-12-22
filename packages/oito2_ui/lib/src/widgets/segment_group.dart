@@ -131,6 +131,18 @@ class _Oito2SegmentGroupState<T> extends State<Oito2SegmentGroup<T>> {
 
   /// Measures the selected segment after layout and moves the marker
   /// there when it changed.
+  bool _measureScheduled = false;
+
+  /// Measures the marker after the current frame, once per frame.
+  void _scheduleMeasure() {
+    if (_measureScheduled) return;
+    _measureScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measureScheduled = false;
+      _measure();
+    });
+  }
+
   void _measure() {
     if (!mounted) return;
     final index = _selectedIndex;
@@ -190,32 +202,37 @@ class _Oito2SegmentGroupState<T> extends State<Oito2SegmentGroup<T>> {
     final foreground = selected
         ? semanticColorsOf(context).primaryText
         : scheme.onSurface;
-    Widget content = Container(
+    Widget content = SizeReporter(
       key: _segmentKeys[index],
-      constraints: BoxConstraints(minHeight: controlHeightOf(context)),
-      padding: EdgeInsets.symmetric(
-        horizontal: Oito2SpacingTheme.of(context).md,
-      ),
-      // The selected segment carries the marker itself until it is
-      // measured.
-      decoration: selected && _marker == null ? _markerDecoration() : null,
-      child: Align(
-        widthFactor: 1,
-        heightFactor: 1,
-        alignment: widget.orientation == Axis.vertical
-            ? AlignmentDirectional.centerStart
-            : Alignment.center,
-        child: IconTheme.merge(
-          data: IconThemeData(color: foreground, size: Oito2Sizes.iconSize),
-          child: DefaultTextStyle.merge(
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w500,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: Oito2SpacingTheme.of(context).sm,
-              children: [?segment.icon, segment.label],
+      // A segment that changes size without a rebuild of the group, such
+      // as when a font loads, moves the marker after that frame.
+      onSize: (_) => _scheduleMeasure(),
+      child: Container(
+        constraints: BoxConstraints(minHeight: controlHeightOf(context)),
+        padding: EdgeInsets.symmetric(
+          horizontal: Oito2SpacingTheme.of(context).md,
+        ),
+        // The selected segment carries the marker itself until it is
+        // measured.
+        decoration: selected && _marker == null ? _markerDecoration() : null,
+        child: Align(
+          widthFactor: 1,
+          heightFactor: 1,
+          alignment: widget.orientation == Axis.vertical
+              ? AlignmentDirectional.centerStart
+              : Alignment.center,
+          child: IconTheme.merge(
+            data: IconThemeData(color: foreground, size: Oito2Sizes.iconSize),
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w500,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: Oito2SpacingTheme.of(context).sm,
+                children: [?segment.icon, segment.label],
+              ),
             ),
           ),
         ),

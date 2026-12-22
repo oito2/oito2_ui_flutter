@@ -176,17 +176,27 @@ class Oito2Sidebar extends StatefulWidget {
 }
 
 class _Oito2SidebarState extends State<Oito2Sidebar> {
-  /// Whether each collapsible section shows its entries, by its title.
-  final Map<String, bool> _expanded = {};
+  /// Whether each collapsible section shows its entries, by its title and
+  /// how many sections before it share that title.
+  final Map<(String, int), bool> _expanded = {};
 
-  bool _isExpanded(Oito2SidebarSection section) {
-    final title = section.title;
-    if (!section.collapsible || title == null) return true;
-    return _expanded[title] ?? section.initiallyExpanded;
+  /// Returns the key of the section at [index] in [_expanded].
+  (String, int) _keyOf(int index) {
+    final title = widget.sections[index].title!;
+    var same = 0;
+    for (var i = 0; i < index; i++) {
+      if (widget.sections[i].title == title) same++;
+    }
+    return (title, same);
   }
 
-  void _toggle(Oito2SidebarSection section) {
-    setState(() => _expanded[section.title!] = !_isExpanded(section));
+  bool _isExpanded(Oito2SidebarSection section, int index) {
+    if (!section.collapsible || section.title == null) return true;
+    return _expanded[_keyOf(index)] ?? section.initiallyExpanded;
+  }
+
+  void _toggle(Oito2SidebarSection section, int index) {
+    setState(() => _expanded[_keyOf(index)] = !_isExpanded(section, index));
   }
 
   @override
@@ -253,13 +263,13 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
   ) {
     final spacing = Oito2SpacingTheme.of(context);
     final title = section.title;
-    final expanded = _isExpanded(section);
+    final expanded = _isExpanded(section, index);
     return [
       if (title != null && !compact)
         _SectionTitle(
           section: section,
           expanded: expanded,
-          onToggle: section.collapsible ? () => _toggle(section) : null,
+          onToggle: section.collapsible ? () => _toggle(section, index) : null,
         )
       else if (index > 0)
         Padding(

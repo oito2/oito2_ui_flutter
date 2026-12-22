@@ -88,7 +88,9 @@ class _Oito2HoverCardState extends State<Oito2HoverCard> {
   }
 
   /// Closes the open card on Escape wherever the focus is, since opening
-  /// it with the pointer leaves the focus elsewhere.
+  /// it with the pointer leaves the focus elsewhere. The key still goes on
+  /// to the focused widget, so a field or dialog that handles Escape
+  /// handles it too.
   bool _onKey(KeyEvent event) {
     if (!_controller.isOpen ||
         event is! KeyDownEvent ||
@@ -97,7 +99,7 @@ class _Oito2HoverCardState extends State<Oito2HoverCard> {
     }
     _timer?.cancel();
     _controller.close();
-    return true;
+    return false;
   }
 
   /// Cancels a pending change and listens for Escape only while the card

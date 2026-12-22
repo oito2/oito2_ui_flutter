@@ -26,6 +26,7 @@ import '../widgets/highlighted_text.dart';
 import '../widgets/icon_buttons.dart';
 import '../widgets/search.dart';
 import '../widgets/utilities.dart';
+import '../widgets/widget_helpers.dart' show disposeAfterFrame;
 import 'commands.dart';
 import 'shortcut_widgets.dart';
 
@@ -193,7 +194,10 @@ typedef _Entry = ({Oito2Command command, List<String> labels, String text});
 class _Oito2ShortcutsHelpViewState extends State<Oito2ShortcutsHelpView> {
   String _query = '';
   final _searchFocus = FocusNode(debugLabel: 'Shortcuts help search');
-  final Map<String, FocusNode> _rowNodes = {};
+
+  /// The focus nodes of the rows, by command id and how many rows before
+  /// share that id.
+  final Map<(String, int), FocusNode> _rowNodes = {};
 
   /// The focus nodes of the shown rows, in reading order.
   List<FocusNode> _order = const [];
@@ -207,10 +211,11 @@ class _Oito2ShortcutsHelpViewState extends State<Oito2ShortcutsHelpView> {
     super.dispose();
   }
 
-  /// Returns the focus node of the row of the command [id], created on
-  /// first use.
-  FocusNode _nodeFor(String id) =>
-      _rowNodes.putIfAbsent(id, () => FocusNode(debugLabel: 'Shortcut $id'));
+  /// Returns the focus node of the row of [key], created on first use.
+  FocusNode _nodeFor((String, int) key) => _rowNodes.putIfAbsent(
+    key,
+    () => FocusNode(debugLabel: 'Shortcut ${key.$1}'),
+  );
 
   /// Returns the listed commands with a shortcut, with their labels on
   /// [platform] and their folded searchable text.
@@ -375,19 +380,36 @@ class _Oito2ShortcutsHelpViewState extends State<Oito2ShortcutsHelpView> {
     required bool wide,
   }) {
     // Headings and rows in reading order; a null command is a heading.
-    final items = <(String?, _Entry?)>[
+    // Each row keeps its focus node by command id, and rows that share
+    // an id get one node each.
+    final seen = <String, int>{};
+    final items = <(String?, _Entry?, FocusNode?)>[
       for (final MapEntry(key: group, value: entries) in groups.entries) ...[
-        (group, null),
-        for (final entry in entries) (group, entry),
+        (group, null, null),
+        for (final entry in entries)
+          (
+            group,
+            entry,
+            _nodeFor((
+              entry.command.id,
+              seen.update(entry.command.id, (n) => n + 1, ifAbsent: () => 0),
+            )),
+          ),
       ],
     ];
-    _order = [
-      for (final (_, entry) in items)
-        if (entry != null) _nodeFor(entry.command.id),
+    _order = [for (final (_, _, node) in items) ?node];
+    // Nodes of rows no longer shown go after this frame.
+    final shown = _order.toSet();
+    final stale = [
+      for (final MapEntry(:key, :value) in _rowNodes.entries)
+        if (!shown.contains(value)) key,
     ];
-    Widget build((String?, _Entry?) item) => switch (item) {
-      (final group, null) => _heading(group ?? l10n.generalShortcuts, theme),
-      (_, final entry?) => _row(entry, theme, l10n),
+    if (stale.isNotEmpty) {
+      disposeAfterFrame([for (final key in stale) _rowNodes.remove(key)!]);
+    }
+    Widget build((String?, _Entry?, FocusNode?) item) => switch (item) {
+      (final group, null, _) => _heading(group ?? l10n.generalShortcuts, theme),
+      (_, final entry?, final node) => _row(entry, node!, theme, l10n),
     };
     if (!wide) {
       return Column(
@@ -409,7 +431,7 @@ class _Oito2ShortcutsHelpViewState extends State<Oito2ShortcutsHelpView> {
             : b,
       );
     }
-    Widget column(Iterable<(String?, _Entry?)> part) => Column(
+    Widget column(Iterable<(String?, _Entry?, FocusNode?)> part) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [for (final item in part) build(item)],
     );
@@ -444,10 +466,14 @@ class _Oito2ShortcutsHelpViewState extends State<Oito2ShortcutsHelpView> {
 
   /// The row of [entry]: its label and description beside its shortcuts,
   /// focusable, at least a touch target tall.
-  Widget _row(_Entry entry, ThemeData theme, Oito2Localizations l10n) {
+  Widget _row(
+    _Entry entry,
+    FocusNode node,
+    ThemeData theme,
+    Oito2Localizations l10n,
+  ) {
     final command = entry.command;
     final description = command.description;
-    final node = _nodeFor(command.id);
     return Semantics(
       container: true,
       label: l10n.shortcutEntry(command.label, entry.labels),

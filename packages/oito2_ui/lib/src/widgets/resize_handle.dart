@@ -112,7 +112,8 @@ class _ResizeHandleState extends State<ResizeHandle> {
   bool get _horizontal => widget.axis == Axis.horizontal;
 
   /// Offers key presses to `onKey` first, then moves on the arrow keys of
-  /// the axis and toggles on Enter or Space.
+  /// the axis, repeating while they are held, and toggles once per press
+  /// of Enter or Space.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -135,7 +136,8 @@ class _ResizeHandleState extends State<ResizeHandle> {
       widget.onMoveEnd?.call();
     } else if (toggle != null &&
         (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space)) {
-      toggle();
+      // A held key keeps the handled result without toggling again.
+      if (event is KeyDownEvent) toggle();
     } else {
       return KeyEventResult.ignored;
     }

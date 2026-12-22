@@ -79,11 +79,15 @@ class Oito2Format {
   /// Picks the largest unit, up to petabytes, that keeps the value at
   /// least 1; counts below one kilobyte keep no decimals. Negative counts
   /// keep their sign.
+  ///
+  /// Throws an [AssertionError] in debug mode when [fractionDigits] is
+  /// negative.
   String bytes(
     int bytes, {
     Oito2ByteUnits units = Oito2ByteUnits.si,
     int fractionDigits = 1,
   }) {
+    assert(fractionDigits >= 0, 'fractionDigits must not be negative.');
     final base = units == Oito2ByteUnits.si ? 1000 : 1024;
     final names = units == Oito2ByteUnits.si ? _siUnits : _iecUnits;
     final sign = bytes < 0 ? '-' : '';

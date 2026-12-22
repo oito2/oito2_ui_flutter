@@ -131,10 +131,18 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
   }
 
   /// Follows a selection or limits changed from outside: the focused day
-  /// moves to the new selection and its month shows, within the limits.
+  /// moves to the new selection and its month shows, within the limits. A
+  /// range half picked is dropped when the mode or the selected range
+  /// changes.
   @override
   void didUpdateWidget(Oito2Calendar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final wasRange = oldWidget.onRangeSelected != null;
+    if (wasRange != _rangeMode ||
+        widget.selectedRange != oldWidget.selectedRange) {
+      _rangeStart = null;
+      _hovered = null;
+    }
     final selected = widget.selectedDate ?? widget.selectedRange?.start;
     final oldSelected =
         oldWidget.selectedDate ?? oldWidget.selectedRange?.start;
@@ -688,7 +696,7 @@ class _Oito2DatePickerState extends State<Oito2DatePicker> {
             readOnly: true,
             enabled: enabled,
             onTap: controller.toggle,
-            mouseCursor: SystemMouseCursors.click,
+            mouseCursor: WidgetStateMouseCursor.clickable,
             decoration: InputDecoration(
               hintText: widget.hintText ?? l10n.dateHelpText,
               suffixIcon: const Icon(LucideIcons.calendar, size: 18),

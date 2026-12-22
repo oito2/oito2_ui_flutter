@@ -51,7 +51,7 @@ class Oito2ExpansionPanel extends StatefulWidget {
   final List<Widget> children;
 
   /// The indexes of the sections open at start; with [collapseOnExpand],
-  /// only the first of them opens.
+  /// only the lowest of them opens.
   final Set<int> initiallyExpanded;
 
   /// Whether opening a section closes the others.
@@ -77,7 +77,7 @@ class Oito2ExpansionPanel extends StatefulWidget {
 class _Oito2ExpansionPanelState extends State<Oito2ExpansionPanel> {
   late final Set<int> _expanded = {
     if (widget.collapseOnExpand)
-      ...widget.initiallyExpanded.take(1)
+      ...(widget.initiallyExpanded.toList()..sort()).take(1)
     else
       ...widget.initiallyExpanded,
   };

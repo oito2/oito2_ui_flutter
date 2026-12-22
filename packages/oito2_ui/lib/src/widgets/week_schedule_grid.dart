@@ -102,7 +102,8 @@ class Oito2WeekScheduleGrid<T> extends StatefulWidget {
     this.showLegend = true,
     this.autofocus = false,
     this.semanticsLabel,
-  }) : assert(slotsPerDay > 0);
+  }) : assert(slotsPerDay > 0),
+       assert(minCellWidth > 0);
 
   /// The values cells can hold, in legend order.
   final List<Oito2ScheduleValue<T>> values;
@@ -132,7 +133,7 @@ class Oito2WeekScheduleGrid<T> extends StatefulWidget {
   /// slots that start on the hour, such as "14" or "2 PM".
   final String Function(BuildContext context, int slot)? slotLabel;
 
-  /// The narrowest cell before the grid scrolls sideways.
+  /// The narrowest cell before the grid scrolls sideways; more than zero.
   final double minCellWidth;
 
   /// The height of a day row.
@@ -615,7 +616,8 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
         final cellsWidth = cellWidth * slots;
         final header = SizedBox(
           width: cellsWidth,
-          height: (muted?.fontSize ?? 11) * 1.6,
+          height: MediaQuery.textScalerOf(context)
+              .scale((muted?.fontSize ?? 11) * 1.6),
           child: Stack(
             clipBehavior: Clip.none,
             children: [

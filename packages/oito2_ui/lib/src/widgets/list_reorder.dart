@@ -284,6 +284,8 @@ mixin ListReorderMixin<T, W extends StatefulWidget> on State<W> {
 
   /// Stops the drag and releases its resources.
   void disposeReorder() {
+    _dragValue = null;
+    _drop = null;
     _autoScroll.stop();
     _feedback.dispose();
   }

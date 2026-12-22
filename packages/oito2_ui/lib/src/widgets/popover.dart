@@ -242,10 +242,13 @@ class _Oito2PopoverState extends State<Oito2Popover>
       Offset.zero & info.childSize,
     );
     // The panel lays out again whenever the anchor moves; the content is
-    // built once per build of the popover and reused in between.
+    // created once per build of the popover and reused in between. Its own
+    // context rebuilds it when the theme, locale or size it reads change.
     if (_contentBuild != _builds) {
       _contentBuild = _builds;
-      _content = widget.popoverBuilder(context, _controller);
+      _content = Builder(
+        builder: (context) => widget.popoverBuilder(context, _controller),
+      );
     }
     Widget content = Padding(
       padding:

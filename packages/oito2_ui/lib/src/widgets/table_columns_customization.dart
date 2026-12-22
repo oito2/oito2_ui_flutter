@@ -253,14 +253,13 @@ mixin TableColumnsCustomization<R, W extends StatefulWidget> on State<W> {
     return RowDrag(onUpdate: _dragColumnTo, onEnd: _endColumnDrag);
   }
 
-  /// Cancels the column drag on Escape, and keeps other keys from acting
-  /// during it.
+  /// Cancels the column drag on Escape, which it consumes; other keys go
+  /// on as usual during the drag.
   bool _dragKey(KeyEvent event) {
-    if (_dragColumn == null) return false;
-    if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.escape) {
-      stopColumnDrag();
+    if (_dragColumn == null || event.logicalKey != LogicalKeyboardKey.escape) {
+      return false;
     }
+    if (event is KeyDownEvent) stopColumnDrag();
     return true;
   }
 

@@ -47,8 +47,10 @@ enum Oito2SheetSide {
 /// A [modal] sheet dims the page and keeps the focus and assistive
 /// technologies inside it; a tap on the dimmed page closes it when
 /// [dismissible]. A non-modal sheet leaves the page usable beside it.
-/// Either closes on Escape and, when [dismissible], when dragged toward
-/// its edge.
+/// When [dismissible], either closes on Escape and when dragged toward its
+/// edge; otherwise only the sheet's own controls close it. A non-modal
+/// sheet doesn't take the focus, so Escape reaches it only once the focus
+/// is inside.
 ///
 /// A side sheet is [size] wide (360 by default). A bottom sheet is as
 /// tall as its content, up to 90% of the window, unless [snapPoints]
@@ -280,8 +282,8 @@ class _Oito2SheetRoute<T> extends PopupRoute<T> {
         if (!isActive) return;
         // The current route pops with its exit animation.
         isCurrent
-            ? navigator?.pop<T>(result as T?)
-            : navigator?.removeRoute(this, result as T?);
+            ? navigator?.pop<T>(_resultOf<T>(result))
+            : navigator?.removeRoute(this, _resultOf<T>(result));
       },
       child: _SheetFrame(
         config: config,
@@ -343,7 +345,7 @@ class _NonModalSheetHostState<T> extends State<_NonModalSheetHost<T>>
       return;
     }
     _closed = true;
-    widget.onClosed(result as T?);
+    widget.onClosed(_resultOf<T>(result));
   }
 
   @override
@@ -534,9 +536,15 @@ class _SheetFrameState extends State<_SheetFrame>
         bindings: {
           const SingleActivator(LogicalKeyboardKey.arrowUp): up,
           const SingleActivator(LogicalKeyboardKey.arrowDown): down,
-          const SingleActivator(LogicalKeyboardKey.enter): () =>
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): () =>
               _setSnap((_snap + 1) % snaps.length),
-          const SingleActivator(LogicalKeyboardKey.space): () =>
+          const SingleActivator(
+            LogicalKeyboardKey.space,
+            includeRepeats: false,
+          ): () =>
               _setSnap((_snap + 1) % snaps.length),
         },
         child: Focus(
@@ -667,7 +675,8 @@ class _SheetFrameState extends State<_SheetFrame>
     );
     sheet = CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): widget.onDismiss,
+        if (_config.dismissible)
+          const SingleActivator(LogicalKeyboardKey.escape): widget.onDismiss,
       },
       child: FocusScope(autofocus: _config.modal, child: sheet),
     );
@@ -698,4 +707,14 @@ class _SheetFrameState extends State<_SheetFrame>
       ),
     );
   }
+}
+
+/// Returns [result] as a [T], or null when it is another type, which
+/// asserts in debug mode.
+T? _resultOf<T>(Object? result) {
+  assert(
+    result == null || result is T,
+    'The sheet closed with a ${result.runtimeType}, not a $T.',
+  );
+  return result is T ? result : null;
 }

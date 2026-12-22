@@ -1348,7 +1348,9 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   ///
   /// A drop into a branch whose children [Oito2TreeView.onLoadChildren]
   /// hasn't loaded yet first opens it and waits for the load, then moves
-  /// the nodes after the loaded children.
+  /// the nodes after the loaded children, when the branch and the nodes
+  /// are still in the tree, the branch isn't one of them or below one, and
+  /// [Oito2TreeView.canDrop] still allows it.
   Future<void> _endDrag(bool dropped) async {
     final drag = _drag;
     if (drag == null) return;
@@ -1360,8 +1362,17 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     if (drop.placement == DropPlacement.inside &&
         parent != null &&
         _pendingLoad(parent)) {
-      if (!await _ensureLoaded(parent)) return;
-      index = widget.collection.childrenOf(parent).length;
+      if (!await _ensureLoaded(parent) || !mounted) return;
+      final collection = widget.collection;
+      final values = {for (final node in drag.nodes) node.value};
+      if (collection.find(parent) == null ||
+          drag.nodes.any((node) => collection.find(node.value) == null) ||
+          values.contains(parent) ||
+          collection.ancestorsOf(parent).any(values.contains)) {
+        return;
+      }
+      index = collection.childrenOf(parent).length;
+      if (!(widget.canDrop?.call(drag.nodes, parent, index) ?? true)) return;
     }
     widget.onMove?.call(drag.nodes, parent, index);
   }

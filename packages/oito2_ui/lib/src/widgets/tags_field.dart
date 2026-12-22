@@ -59,7 +59,8 @@ enum Oito2TagsFieldStyle {
 ///
 /// The error of [validator] or [required] shows under the field after
 /// it loses focus, or at once after its [Oito2Form] found errors. In a
-/// form, resetting it calls [onChanged] with the clean tags.
+/// form, resetting it calls [onChanged] with the clean tags and clears the
+/// text typed but not yet added as a tag.
 class Oito2TagsField extends StatefulWidget {
   /// Creates a tags field.
   const Oito2TagsField({
@@ -189,6 +190,7 @@ class _Oito2TagsFieldState extends State<Oito2TagsField>
 
   @override
   void resetFormField() {
+    _controller.clear();
     setState(() => _showError = false);
     if (isFormFieldDirty) widget.onChanged?.call([..._cleanTags]);
   }

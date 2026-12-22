@@ -13,6 +13,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:ui' show ColorSpace;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Color contrast helpers based on WCAG 2.2 relative luminance.
@@ -31,10 +33,16 @@ abstract final class Oito2Contrast {
   static const _white = Color(0xFFFFFFFF);
 
   /// Returns the WCAG contrast ratio between [a] and [b], from 1 (no
-  /// contrast) to 21 (black on white). The alpha channel is ignored.
+  /// contrast) to 21 (black on white). The alpha channel is ignored, and
+  /// colors of other color spaces, such as Display P3, are converted to
+  /// sRGB first.
   static double ratio(Color a, Color b) {
-    final la = a.withValues(alpha: 1).computeLuminance();
-    final lb = b.withValues(alpha: 1).computeLuminance();
+    final la = a
+        .withValues(alpha: 1, colorSpace: ColorSpace.sRGB)
+        .computeLuminance();
+    final lb = b
+        .withValues(alpha: 1, colorSpace: ColorSpace.sRGB)
+        .computeLuminance();
     final lighter = la > lb ? la : lb;
     final darker = la > lb ? lb : la;
     return (lighter + 0.05) / (darker + 0.05);

@@ -28,7 +28,8 @@ import 'widget_helpers.dart';
 import '../tokens/motion.dart';
 
 /// A password text field with a button that shows or hides the text and
-/// a warning while Caps Lock is on.
+/// a warning while Caps Lock is on. A shown password hides again when the
+/// app goes to the background.
 ///
 /// It fills from password managers through [autofillHints]; use
 /// [AutofillHints.newPassword] for a field that sets a new password.
@@ -141,6 +142,9 @@ class _Oito2PasswordFieldState extends State<Oito2PasswordField>
         Oito2FormFieldMixin,
         TextFormFieldStateMixin {
   bool _visible = false;
+
+  /// Hides the shown password when the app goes to the background.
+  late final AppLifecycleListener _lifecycle;
   bool _capsLock = false;
 
   @override
@@ -240,11 +244,17 @@ class _Oito2PasswordFieldState extends State<Oito2PasswordField>
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
+    _lifecycle = AppLifecycleListener(
+      onHide: () {
+        if (_visible && mounted) setState(() => _visible = false);
+      },
+    );
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
+    _lifecycle.dispose();
     super.dispose();
   }
 

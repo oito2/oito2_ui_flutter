@@ -233,6 +233,7 @@ class _Oito2AngleSliderState extends State<Oito2AngleSlider> {
               child: GestureDetector(
                 onTapDown: (d) => _pointAt(d.localPosition),
                 onTapUp: (_) => _end(),
+                onTapCancel: _end,
                 onPanStart: (d) => _pointAt(d.localPosition),
                 onPanUpdate: (d) => _pointAt(d.localPosition),
                 onPanEnd: (_) => _end(),

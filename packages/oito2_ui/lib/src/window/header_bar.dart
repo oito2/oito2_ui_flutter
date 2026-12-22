@@ -224,6 +224,9 @@ class _Oito2HeaderBarState extends State<Oito2HeaderBar> {
   final _searchButton = FocusNode(debugLabel: 'Oito2HeaderBar search');
   _HeaderBarLink? _link;
 
+  /// Whether the last build left the end widgets to a bottom bar.
+  bool _endBelow = false;
+
   bool get _active =>
       widget.search != null && (widget.searchActive ?? _searchActive);
 
@@ -350,6 +353,12 @@ class _Oito2HeaderBarState extends State<Oito2HeaderBar> {
     final link = _link;
     final endBelow =
         link != null && link.bottomBars.isNotEmpty && _compactTouch(context);
+    // The bottom bar builds the end widgets only once this bar left them
+    // out, so the two never hold the same widgets in one frame.
+    if (endBelow != _endBelow) {
+      _endBelow = endBelow;
+      link?.changed();
+    }
     return Oito2WindowTitleBar(
       title: _middle(context),
       // Tabs and the search field take clicks; a plain title lets the
@@ -440,7 +449,10 @@ class _Oito2HeaderBarBottomBarState extends State<Oito2HeaderBarBottomBar> {
   @override
   Widget build(BuildContext context) {
     final header = _link?.header;
-    if (header == null || !header.mounted || !_compactTouch(context)) {
+    if (header == null ||
+        !header.mounted ||
+        !header._endBelow ||
+        !_compactTouch(context)) {
       return const SizedBox.shrink();
     }
     final widgets = header._endWidgets(context);

@@ -262,6 +262,18 @@ class _Oito2SplitterState extends State<Oito2Splitter> {
       _available = 0;
       _collapsed = [for (final pane in widget.panes) pane.initiallyCollapsed];
       _restore = List.filled(widget.panes.length, null);
+    } else if (_sizes.isNotEmpty) {
+      // New limits on the same panes clamp the sizes and refill the space.
+      for (var i = 0; i < widget.panes.length; i++) {
+        final was = oldWidget.panes[i];
+        final now = widget.panes[i];
+        if (was.minSize != now.minSize ||
+            was.maxSize != now.maxSize ||
+            was.collapsedSize != now.collapsedSize) {
+          _balance();
+          break;
+        }
+      }
     }
   }
 

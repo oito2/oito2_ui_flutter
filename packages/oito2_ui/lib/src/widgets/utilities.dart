@@ -238,9 +238,13 @@ class _Oito2ScrollViewUndershootState extends State<Oito2ScrollViewUndershoot> {
   /// wheel event that the scroll view itself doesn't take.
   void _onPointerSignal(PointerSignalEvent event) {
     final position = _position;
+    // A scroll view replaced since its last notification has a position
+    // that no longer scrolls anything.
     if (!widget.pointerScrolling ||
         event is! PointerScrollEvent ||
         position == null ||
+        !position.context.storageContext.mounted ||
+        !position.hasPixels ||
         _axis != Axis.horizontal) {
       return;
     }

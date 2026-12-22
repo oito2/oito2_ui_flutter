@@ -32,7 +32,9 @@ import 'widget_helpers.dart';
 /// decimal places. Typed text is read when the field loses focus or on
 /// Enter, rounded, kept between [min] and [max], and reported through
 /// [onChanged]; text that isn't a number is replaced by the current
-/// value.
+/// value. A new [value] from the app doesn't replace text the user is
+/// typing; new [min] or [max] limits that leave the value outside report
+/// the value moved inside through [onChanged], after that frame.
 ///
 /// While the entry is enabled, the Up and Down arrow keys change the value
 /// by [step], Page Up and Page Down by [pageStep], and Home and End jump to
@@ -205,10 +207,19 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
     super.didUpdateWidget(oldWidget);
     final decimalsChanged = oldWidget.decimals != widget.decimals;
     if (decimalsChanged) _updateFormat();
-    if (decimalsChanged || oldWidget.value != widget.value) {
+    final editing = _focusNode.hasFocus && _edited;
+    if ((decimalsChanged || oldWidget.value != widget.value) && !editing) {
       _show(widget.value);
     }
     if (oldWidget.value != widget.value) notifyFormFieldChanged();
+    if (oldWidget.min != widget.min || oldWidget.max != widget.max) {
+      // The app is building, so the moved value is reported after it.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_enabled) return;
+        final inside = widget.value.clamp(widget.min, widget.max);
+        if (inside != widget.value) widget.onChanged?.call(inside);
+      });
+    }
   }
 
   @override
@@ -217,9 +228,13 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
     super.dispose();
   }
 
+  /// Whether the user changed the text since the value was last shown.
+  bool _edited = false;
+
   /// Shows [value] formatted in the field, keeping the text when it is
   /// already the same.
   void _show(double value) {
+    _edited = false;
     final text = _format!.format(value);
     if (_controller.text != text) {
       _controller.value = TextEditingValue(
@@ -395,7 +410,7 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
                 decimal: widget.decimals > 0,
               ),
               inputFormatters: [?_filter],
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(() => _edited = true),
               onSubmitted: (_) => _commit(),
               decoration: InputDecoration(
                 hintText: widget.hintText,

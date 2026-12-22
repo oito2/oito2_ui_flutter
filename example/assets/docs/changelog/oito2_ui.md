@@ -12,6 +12,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Motion`: the four animation durations of OITO2 UI (`fast` 100 ms, `normal` 160 ms, `slow` 240 ms, `emphasis` 360 ms) and the `standard` easing curve.
 - `Oito2PasswordStrength.maxEstimatedLength`: the 128 characters the estimate rates.
 - `Oito2WeekScheduleGrid.firstDayOfWeekIndexOf`: the first day of the week of a locale, from the `intl` week data, Monday for a locale without it, or null when the app hasn't loaded the data.
+- `Oito2CopyButton.clearAfter` empties the clipboard that long after a copy; `Oito2CopyField(obscure: true)` uses it with 60 seconds.
 
 ### Changed
 
@@ -27,6 +28,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Format`: without `strings`, a formatter takes the relative-time words of its own locale, so `Oito2Format(locale: 'pt-BR')` writes in Portuguese; the locale may be written `pt-BR` or `pt_BR`. `compactNumber` reads negative zero as `0`, and NaN, positive and negative infinity as `NaN`, `∞` and `-∞`.
 - `Oito2WeekScheduleGrid` takes the first day of the week from the `intl` week data of the locale when the app has loaded it, as `GlobalMaterialLocalizations` does, and from `MaterialLocalizations` otherwise; a locale without week data starts on Monday.
 - `Oito2SparklineStats.describe` and the sparkline summary read a value that rounds to zero, such as -0.0004, as `0`, without a sign.
+- `showOito2UnsavedChangesDialog` lists "Discard", "Keep editing" and "Save" in that order, as the OITO2 UI guidelines ask; "Keep editing" keeps the focus.
+- `Oito2PasswordField`: a shown password hides again when the app goes to the background.
+- `Oito2DateTimeEntry(required: true)` requires the time too, not only the date.
+- `Oito2EditableLabel` submits an empty text when the user clears it, instead of keeping the old one.
+- `Oito2NumberEntry`: a new `value` from the app no longer replaces text the user is typing, and new `min` or `max` limits that leave the value outside report the value moved inside.
+- `showOito2Sheet(dismissible: false)` no longer closes on Escape either; a non-modal sheet handles Escape once the focus is inside it.
+- `Oito2Tour`: the right arrow on the last step no longer finishes the tour; its button does.
+- `Oito2HoverCard`: Escape closes the card and still reaches the focused widget. A column drag of the data table consumes only Escape, which cancels it.
+- `Oito2TagsField`: resetting the form clears the text typed but not yet added as a tag.
 
 ### Fixed
 
@@ -48,6 +58,25 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2PasswordField` and `Oito2PinEntry` ask the keyboard not to learn what is typed.
 - `Oito2TimeEntry.parseTime` returns null for text longer than 32 characters, which no time is, without running the pattern over it.
 - `Oito2ContextMenuRegion` and `Oito2SegmentedEntry` dispose the focus nodes and controllers of removed items or segments after the frame, since the widgets of that frame may still hold them.
+- `Oito2ColorDisk`: the selection ring of a transparent color shows.
+- `Oito2AngleSlider` calls `onChangeEnd` when a tap is cancelled.
+- `Oito2DatePicker` shows the click cursor only while enabled.
+- `Oito2Calendar` drops a range half picked when the mode or the selected range changes.
+- `Oito2ExpansionPanel` with `collapseOnExpand` opens the lowest of `initiallyExpanded` at start, as it keeps on updates.
+- `oito2JsonTree` and `Oito2JsonTreeView` show a map or list that contains itself, or one nested more than 256 levels, as a leaf instead of overflowing the stack.
+- Holding Enter or Space on a pane or sheet handle toggles once instead of repeatedly.
+- `Oito2Popover`: content rebuilds when the theme, locale or size it reads change while open.
+- `Oito2Sidebar`: collapsible sections with the same title open and close on their own.
+- `showOito2Sheet` completes with null, asserting in debug mode, when closed with a value of another type, instead of throwing.
+- `Oito2WeekScheduleGrid`: the hour header follows the text scale; `minCellWidth` must be more than zero.
+- `Oito2TreeView`: a drop into a branch that loads its children checks again, after the load, that the branch and the nodes are still in the tree and that `canDrop` allows it.
+- `Oito2Tour`: switching its controller reports the result of the tour that showed.
+- `Oito2Splitter` rebalances the panes when their limits change.
+- `Oito2HeaderBar` on narrow touch windows never builds its end widgets in the header and the bottom bar in the same frame.
+- `Oito2ShortcutsHelpView` gives commands that share an id their own rows' focus, and disposes the focus of rows no longer shown.
+- `Oito2Contrast.ratio` converts colors of other color spaces, such as Display P3, to sRGB first.
+- `Oito2ScrollViewUndershoot` ignores the mouse wheel for a scroll view replaced since its last notification.
+- `Oito2Format.bytes` asserts that `fractionDigits` isn't negative.
 
 ### Removed
 

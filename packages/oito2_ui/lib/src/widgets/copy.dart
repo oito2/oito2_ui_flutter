@@ -33,6 +33,11 @@ import 'widget_helpers.dart';
 /// change. When the platform refuses the copy, such as a browser without
 /// clipboard permission, the button shows a cross and "Couldn't copy"
 /// instead, and [onError] receives the error.
+///
+/// With [clearAfter], the clipboard is emptied that long after a copy,
+/// even when the button left the tree meanwhile; a later copy from any
+/// such button starts the wait again. The clipboard isn't read first, so
+/// whatever it holds by then is emptied too.
 class Oito2CopyButton extends StatefulWidget {
   /// Creates a copy button.
   const Oito2CopyButton({
@@ -42,6 +47,7 @@ class Oito2CopyButton extends StatefulWidget {
     this.onCopied,
     this.onError,
     this.feedbackDuration = const Duration(milliseconds: 1500),
+    this.clearAfter,
   });
 
   /// The text copied.
@@ -60,8 +66,25 @@ class Oito2CopyButton extends StatefulWidget {
   /// show.
   final Duration feedbackDuration;
 
+  /// How long after a copy the clipboard is emptied; never when null.
+  final Duration? clearAfter;
+
   @override
   State<Oito2CopyButton> createState() => _Oito2CopyButtonState();
+}
+
+/// The pending emptying of the clipboard after a copy with
+/// [Oito2CopyButton.clearAfter], shared so the latest copy decides.
+Timer? _clearTimer;
+
+/// Empties the clipboard after [delay], replacing a pending emptying.
+void _clearClipboardAfter(Duration delay) {
+  _clearTimer?.cancel();
+  _clearTimer = Timer(delay, () {
+    _clearTimer = null;
+    // A refused write leaves the clipboard as it is.
+    Clipboard.setData(const ClipboardData(text: '')).ignore();
+  });
 }
 
 /// Tracks the copied state of [Oito2CopyButton] and the timer that
@@ -89,6 +112,8 @@ class _Oito2CopyButtonState extends State<Oito2CopyButton> {
     }
     if (!mounted) return;
     setState(() => _copied = error == null);
+    final clearAfter = widget.clearAfter;
+    if (error == null && clearAfter != null) _clearClipboardAfter(clearAfter);
     if (error == null) {
       widget.onCopied?.call();
     } else {
@@ -148,7 +173,8 @@ class Oito2CopyField extends StatefulWidget {
   /// The field label, shown above the field by [Oito2FieldLabel].
   final String? labelText;
 
-  /// Whether the value shows as dots, such as for a secret.
+  /// Whether the value shows as dots, such as for a secret; the clipboard
+  /// is then emptied 60 seconds after a copy.
   final bool obscure;
 
   /// Called after each copy.
@@ -193,6 +219,7 @@ class _Oito2CopyFieldState extends State<Oito2CopyField> {
             suffixIcon: FieldButtonSlot(
               child: Oito2CopyButton(
                 text: widget.value,
+                clearAfter: widget.obscure ? const Duration(seconds: 60) : null,
                 onCopied: widget.onCopied,
                 onError: widget.onError,
               ),

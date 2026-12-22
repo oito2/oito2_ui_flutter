@@ -36,7 +36,8 @@ enum Oito2UnsavedChangesAction {
 }
 
 /// Asks whether to leave unsaved changes, in a dialog with the localized
-/// "Keep editing" and "Discard" buttons and, when [canSave], "Save".
+/// "Discard" and "Keep editing" buttons and, when [canSave], "Save", in
+/// that order.
 ///
 /// "Keep editing" takes the focus, so Enter doesn't drop the changes.
 /// Returns the picked action, or [Oito2UnsavedChangesAction.keepEditing]
@@ -68,24 +69,15 @@ class _UnsavedChangesDialog extends StatelessWidget {
       title: Text(strings.unsavedChangesTitle),
       content: Text(strings.unsavedChangesMessage),
       actions: [
-        TextButton(
-          autofocus: true,
-          onPressed: () => pick(Oito2UnsavedChangesAction.keepEditing),
-          child: Text(strings.keepEditing),
-        ),
-        if (canSave) ...[
+        if (canSave)
           TextButton(
             style: TextButton.styleFrom(
               foregroundColor: semanticColorsOf(context).errorText,
             ),
             onPressed: () => pick(Oito2UnsavedChangesAction.discard),
             child: Text(strings.discardChanges),
-          ),
-          FilledButton(
-            onPressed: () => pick(Oito2UnsavedChangesAction.save),
-            child: Text(strings.saveChanges),
-          ),
-        ] else
+          )
+        else
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: scheme.error,
@@ -93,6 +85,16 @@ class _UnsavedChangesDialog extends StatelessWidget {
             ),
             onPressed: () => pick(Oito2UnsavedChangesAction.discard),
             child: Text(strings.discardChanges),
+          ),
+        TextButton(
+          autofocus: true,
+          onPressed: () => pick(Oito2UnsavedChangesAction.keepEditing),
+          child: Text(strings.keepEditing),
+        ),
+        if (canSave)
+          FilledButton(
+            onPressed: () => pick(Oito2UnsavedChangesAction.save),
+            child: Text(strings.saveChanges),
           ),
       ],
     );

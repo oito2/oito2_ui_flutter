@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -25,9 +26,15 @@ import 'tree_view.dart';
 /// A key and value of a node of an [Oito2JsonTreeView].
 typedef Oito2JsonEntry = ({String key, Object? value});
 
+/// How many maps and lists deep [oito2JsonTree] builds branches.
+const _maxDepth = 256;
+
 /// Returns the tree of decoded JSON [data]: objects and lists become
 /// branches, other values leaves, and the top node is labeled
 /// [rootLabel]. Node values are JSON paths, such as `$.items[0].name`.
+///
+/// A map or list that contains itself, or one nested more than 256
+/// levels deep, is a leaf.
 Oito2TreeCollection<Oito2JsonEntry> oito2JsonTree(
   Object? data, {
   String rootLabel = r'$',
@@ -38,29 +45,42 @@ Oito2TreeCollection<Oito2JsonEntry> oito2JsonTree(
       ? '$parent.$key'
       : '$parent[${jsonEncode(key)}]';
 
+  // The maps and lists on the path to the node being built, by identity.
+  final open = HashSet<Object>.identity();
+
   Oito2TreeNode<Oito2JsonEntry> build(String path, String key, Object? value) {
     final entry = (key: key, value: value);
+    // A map or list inside itself, or nested past the limit, shows as a
+    // leaf instead of recursing forever.
+    final nested = value is Map || value is List;
+    final expand = nested && open.length < _maxDepth && !open.contains(value);
     final label = switch (value) {
       Map() || List() => key,
       String() => '$key: ${jsonEncode(value)}',
       // Values JSON can't encode, such as NaN or a DateTime, use toString.
       _ => '$key: $value',
     };
+    if (!expand) {
+      return Oito2TreeNode(value: path, label: label, data: entry);
+    }
+    open.add(value!);
+    final children = switch (value) {
+      Map() => [
+        for (final MapEntry(:key, :value) in value.entries)
+          build(child(path, '$key'), '$key', value),
+      ],
+      List() => [
+        for (var i = 0; i < value.length; i++)
+          build(child(path, i), '$i', value[i]),
+      ],
+      _ => null,
+    };
+    open.remove(value);
     return Oito2TreeNode(
       value: path,
       label: label,
       data: entry,
-      children: switch (value) {
-        Map() => [
-          for (final MapEntry(:key, :value) in value.entries)
-            build(child(path, '$key'), '$key', value),
-        ],
-        List() => [
-          for (var i = 0; i < value.length; i++)
-            build(child(path, i), '$i', value[i]),
-        ],
-        _ => null,
-      },
+      children: children,
     );
   }
 

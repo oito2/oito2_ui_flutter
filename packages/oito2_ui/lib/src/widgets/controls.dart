@@ -495,9 +495,7 @@ class _Oito2ColorDiskState extends State<Oito2ColorDisk> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: ringColor.withValues(
-                    alpha: widget.color.a * ringAlpha,
-                  ),
+                  color: ringColor.withValues(alpha: ringAlpha),
                   width: ring,
                 ),
               ),

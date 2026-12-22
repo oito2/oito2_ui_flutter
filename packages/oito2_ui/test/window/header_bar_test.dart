@@ -165,6 +165,10 @@ void main() {
     testWidgets('on narrow touch windows the end widgets move to the bottom '
         'bar', (tester) async {
       await _pumpTouch(tester, const Size(400, 800));
+      // The end widgets are never on both bars in one frame.
+      expect(find.byTooltip('Share').evaluate().length, lessThanOrEqualTo(1));
+      await tester.pump();
+      expect(find.byTooltip('Share').evaluate().length, lessThanOrEqualTo(1));
       await tester.pump();
       final bar = tester.getRect(find.byType(AppBar));
       final bottom = tester.getRect(find.byType(Oito2HeaderBarBottomBar));

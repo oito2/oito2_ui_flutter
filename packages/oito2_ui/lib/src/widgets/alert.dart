@@ -318,6 +318,8 @@ class _Oito2AlertStackState extends State<Oito2AlertStack> {
   void initState() {
     super.initState();
     _sync();
+    // Alerts of the first frame show at once; later ones animate in.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _built = true);
   }
 
   @override
@@ -371,14 +373,20 @@ class _Oito2AlertStackState extends State<Oito2AlertStack> {
     );
     final shown = [for (final index in visible) entries[index]];
     final shownKeys = {for (final item in shown) item.key};
-    for (final item in entries) {
-      // A hidden alert that leaves has nothing to animate.
-      if (item.value.leaving && !shownKeys.contains(item.key)) {
-        _entries.remove(item.key);
-      }
+    // A hidden alert that leaves has nothing to animate, so it goes after
+    // this frame without a rebuild, since it doesn't show.
+    final gone = [
+      for (final item in entries)
+        if (item.value.leaving && !shownKeys.contains(item.key)) item.key,
+    ];
+    if (gone.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final key in gone) {
+          if (_entries[key]?.leaving ?? false) _entries.remove(key);
+        }
+      });
     }
     final animateIn = _built;
-    _built = true;
     final spacing = widget.spacing ?? Oito2SpacingTheme.of(context).sm;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

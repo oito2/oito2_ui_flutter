@@ -145,8 +145,8 @@ class Oito2TourController extends ChangeNotifier {
 ///
 /// The card takes the focus and is announced to assistive technologies;
 /// when the tour ends, the focus returns to where it was before. While the
-/// card has focus, the arrow keys move between steps and Escape skips the
-/// tour. Taps outside the spotlight are blocked; taps inside reach the
+/// card has focus, the arrow keys move between steps, without finishing
+/// the tour on the last step, and Escape skips the tour. Taps outside the spotlight are blocked; taps inside reach the
 /// target, which moves a [Oito2TourStep.waitForTap] step on.
 class Oito2Tour extends StatefulWidget {
   /// Creates a tour.
@@ -185,6 +185,10 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
   int? _shownIndex;
   FocusNode? _previousFocus;
 
+  /// The controller whose tour the layer shows, kept when the widget
+  /// moves to another controller so its result is the one reported.
+  Oito2TourController? _shownController;
+
   Oito2TourController get _controller => widget.controller;
 
   @override
@@ -214,6 +218,15 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  /// Moves to the next step; the last step only ends through its button,
+  /// so the arrow key doesn't finish the tour by accident.
+  void _forward() {
+    final index = _controller.index;
+    if (index != null && index + 1 < _controller.steps.length) {
+      _controller.next();
+    }
+  }
+
   /// Shows, moves or hides the tour layer to match the controller.
   void _sync() {
     if (!mounted) return;
@@ -228,7 +241,9 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
         final previous = _previousFocus;
         _previousFocus = null;
         if (previous?.context?.mounted ?? false) previous!.requestFocus();
-        widget.onFinished?.call(_controller.completed);
+        final shown = _shownController ?? _controller;
+        _shownController = null;
+        widget.onFinished?.call(shown.completed);
       }
       return;
     }
@@ -251,6 +266,7 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
       _previousFocus = FocusManager.instance.primaryFocus;
       _portal.show();
     }
+    _shownController = _controller;
     if (!_watching) {
       _watching = true;
       _watch(++_watchRun);
@@ -329,9 +345,9 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
           const SingleActivator(LogicalKeyboardKey.escape): _controller.skip,
           const SingleActivator(LogicalKeyboardKey.arrowRight): rtl
               ? _controller.previous
-              : _controller.next,
+              : _forward,
           const SingleActivator(LogicalKeyboardKey.arrowLeft): rtl
-              ? _controller.next
+              ? _forward
               : _controller.previous,
         },
         child: Semantics(

@@ -28,8 +28,8 @@ import 'widget_helpers.dart';
 ///
 /// A double click, Enter or F2 starts editing with the text selected.
 /// Enter or leaving the field keeps the change, calling [onSubmitted]
-/// with the trimmed text when it changed and isn't empty; Escape
-/// restores the text. [onSubmitted] null makes the label read-only.
+/// with the trimmed text when it changed, even to empty; Escape restores
+/// the text. [onSubmitted] null makes the label read-only.
 class Oito2EditableLabel extends StatefulWidget {
   /// Creates an editable label.
   const Oito2EditableLabel({
@@ -104,14 +104,13 @@ class _Oito2EditableLabelState extends State<Oito2EditableLabel>
   }
 
   /// Ends editing, submitting the trimmed text when [keep] is true and it
-  /// is a non-empty change, and returns the focus to the label when the
-  /// field had it.
+  /// changed, and returns the focus to the label when the field had it.
   void _finish({required bool keep}) {
     if (!_editing) return;
     final text = _controller.text.trim();
     final refocus = _fieldFocus.hasFocus;
     setState(() => _editing = false);
-    if (keep && text.isNotEmpty && text != widget.text) {
+    if (keep && text != widget.text) {
       widget.onSubmitted?.call(text);
     }
     if (refocus) {

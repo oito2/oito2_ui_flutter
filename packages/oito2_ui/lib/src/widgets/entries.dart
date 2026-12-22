@@ -644,8 +644,8 @@ class Oito2DateTimeEntry extends StatefulWidget {
   /// null to accept it.
   final String? Function(DateTime? dateTime)? validator;
 
-  /// Whether an empty date field shows the localized "This field is
-  /// required" error.
+  /// Whether an empty date field or an empty time field shows the
+  /// localized "This field is required" error.
   final bool required;
 
   /// The date field label; defaults to the localized "Enter Date".
@@ -754,6 +754,7 @@ class _Oito2DateTimeEntryState extends State<Oito2DateTimeEntry> {
           child: Oito2TimeEntry(
             initialTime: _time,
             labelText: widget.timeLabelText,
+            required: widget.required,
             participatesInForm: widget.participatesInForm,
             onChanged: (time) {
               // Rebuilds so the date field checks the new combination.
