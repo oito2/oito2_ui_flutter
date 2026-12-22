@@ -14,9 +14,6 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-env:
-  FLUTTER_VERSION: 3.50.1
-
 jobs:
   build:
     name: Build the web showcase
@@ -33,12 +30,7 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-      - run: flutter pub get --enforce-lockfile
+      - uses: ./.github/actions/setup-flutter
       - name: Build web
         working-directory: example
         run: flutter build web --release --no-web-resources-cdn --base-href /oito2_ui_flutter/

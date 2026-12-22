@@ -186,24 +186,19 @@ void main() {
       }, _markdownFiles('assets/docs/guides'));
     });
 
-    test('the CI test matrices list every package and the example', () {
-      final ci = File('../.github/workflows/ci.yml').readAsLinesSync();
-      final matrices = <Set<String>>[];
-      for (var i = 0; i < ci.length; i++) {
-        if (ci[i].trim() != 'package:') continue;
-        matrices.add({
-          for (final line
-              in ci
-                  .skip(i + 1)
-                  .takeWhile((line) => line.trimLeft().startsWith('- ')))
-            line.trim().substring(2),
-        });
-      }
-      final expected = _workspaceMembers().toSet();
-      expect(matrices, hasLength(2));
-      for (final matrix in matrices) {
-        expect(matrix, expected);
-      }
+    test('the CI test matrices follow the workspace members', () {
+      final ci = File('../.github/workflows/ci.yml').readAsStringSync();
+      expect(
+        ci,
+        contains(r"yq -o=json -I=0 '.workspace' pubspec.yaml"),
+        reason: 'the packages job lists the workspace members',
+      );
+      expect(
+        'package: \${{ fromJSON(needs.packages.outputs.list) }}'.allMatches(ci),
+        hasLength(2),
+        reason: 'both test matrices use the listed members',
+      );
+      expect(_workspaceMembers(), contains('example'));
     });
   });
 

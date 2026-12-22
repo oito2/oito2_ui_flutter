@@ -58,11 +58,12 @@ abstract class Oito2Localizations implements Oito2Strings {
   static Oito2Localizations of(BuildContext context) =>
       maybeOf(context) ?? const Oito2LocalizationsEn();
 
-  /// Returns the strings for [locale]: Portuguese for any `pt` locale,
-  /// English otherwise.
+  /// Returns the strings for [locale], picked by the fallback of
+  /// [Oito2Strings.forLocale]: Portuguese for any `pt` locale, English
+  /// otherwise.
   static Oito2Localizations forLocale(Locale locale) =>
-      switch (locale.languageCode) {
-        'pt' => const Oito2LocalizationsPtBr(),
+      switch (Oito2Strings.forLocale(locale.toLanguageTag())) {
+        Oito2StringsPtBr() => const Oito2LocalizationsPtBr(),
         _ => const Oito2LocalizationsEn(),
       };
 }

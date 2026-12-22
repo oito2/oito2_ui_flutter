@@ -123,7 +123,9 @@ class Oito2NavigationPage extends StatefulWidget {
 }
 
 class _Oito2NavigationPageState extends State<Oito2NavigationPage>
-    with OwnedControllerMixin<Oito2NavigationPage, Oito2PageController> {
+    with
+        OwnedControllerMixin<Oito2NavigationPage, Oito2PageController>,
+        GuardedPageSelectionMixin<Oito2NavigationPage> {
   @override
   Oito2PageController? get widgetController => widget.controller;
 
@@ -139,6 +141,12 @@ class _Oito2NavigationPageState extends State<Oito2NavigationPage>
   Oito2PageController get _controller => effectiveController;
 
   @override
+  Oito2PageController get pageController => _controller;
+
+  @override
+  ValueChanged<int>? get onPageSelected => widget.onSelected;
+
+  @override
   void didUpdateWidget(Oito2NavigationPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller == null) {
@@ -149,22 +157,6 @@ class _Oito2NavigationPageState extends State<Oito2NavigationPage>
   final _pageKey = GlobalKey();
 
   void _onChanged() => setState(() {});
-
-  /// Selects the destination at [index] and reports it to the `onSelected`
-  /// callback, once the closest [Oito2UnsavedChangesScope], if any,
-  /// confirms leaving the destination shown.
-  void _select(int index) => runGuardedSwitch(
-    context,
-    isCurrent: index == _controller.index,
-    apply: () => _apply(index),
-  );
-
-  /// Selects the destination at [index] and reports it to the `onSelected`
-  /// callback.
-  void _apply(int index) {
-    _controller.index = index;
-    widget.onSelected?.call(index);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +204,7 @@ class _Oito2NavigationPageState extends State<Oito2NavigationPage>
               ),
               NavigationBar(
                 selectedIndex: index,
-                onDestinationSelected: _select,
+                onDestinationSelected: selectPage,
                 destinations: [
                   for (final item in widget.items)
                     NavigationDestination(
@@ -239,7 +231,7 @@ class _Oito2NavigationPageState extends State<Oito2NavigationPage>
             Oito2NavigationRail(
               items: widget.items,
               selectedIndex: index,
-              onDestinationSelected: _select,
+              onDestinationSelected: selectPage,
               style: style,
               leading: widget.leading,
               trailing: widget.trailing,

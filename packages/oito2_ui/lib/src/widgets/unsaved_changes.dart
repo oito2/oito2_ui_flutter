@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/oito2_localizations.dart';
 import '../window/window_controller.dart';
 import 'form.dart';
+import 'page_controller.dart';
 import 'widget_helpers.dart';
 
 /// The answer to the dialog of [showOito2UnsavedChangesDialog].
@@ -354,5 +355,48 @@ class _Oito2UnsavedChangesGuardState extends State<Oito2UnsavedChangesGuard> {
     onPopInvokedWithResult: (didPop, result) =>
         unawaited(_onPop(didPop, result)),
     child: widget.child,
+  );
+}
+
+/// Calls [apply] at once when [isCurrent] is true or no unsaved changes
+/// are pending in the closest [Oito2UnsavedChangesScope] of [context], and
+/// otherwise once that scope confirms leaving, while [context] is still
+/// mounted.
+void runGuardedSwitch(
+  BuildContext context, {
+  required bool isCurrent,
+  required VoidCallback apply,
+}) {
+  final leave = Oito2UnsavedChangesScope.maybeOf(context, listen: false);
+  if (leave == null || !leave.hasUnsavedChanges || isCurrent) {
+    apply();
+    return;
+  }
+  unawaited(
+    leave.confirmLeave().then((confirmed) {
+      if (confirmed && context.mounted) apply();
+    }),
+  );
+}
+
+/// Selects pages of an [Oito2PageController] once the closest
+/// [Oito2UnsavedChangesScope], if any, confirms leaving the page shown.
+mixin GuardedPageSelectionMixin<W extends StatefulWidget> on State<W> {
+  /// The controller whose page is selected.
+  Oito2PageController get pageController;
+
+  /// Called with the index of a page once it is selected.
+  ValueChanged<int>? get onPageSelected;
+
+  /// Selects the page at [index] and reports it to [onPageSelected], once
+  /// the closest [Oito2UnsavedChangesScope], if any, confirms leaving the
+  /// page shown.
+  void selectPage(int index) => runGuardedSwitch(
+    context,
+    isCurrent: index == pageController.index,
+    apply: () {
+      pageController.index = index;
+      onPageSelected?.call(index);
+    },
   );
 }

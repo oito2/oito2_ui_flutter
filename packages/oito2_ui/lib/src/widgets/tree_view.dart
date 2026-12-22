@@ -27,9 +27,7 @@ import '../collections/selection_controller.dart';
 import '../collections/text_folding.dart';
 import '../collections/tree_collection.dart';
 import '../l10n/oito2_localizations.dart';
-import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
-import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'context_menu.dart';
@@ -41,165 +39,12 @@ import 'table_columns_customization.dart';
 import 'table_header.dart';
 import 'toggles.dart';
 import 'touch_target.dart';
+import 'tree_drop.dart';
 import 'type_ahead.dart';
 import 'widget_helpers.dart';
 
-/// The expanded, selected and checked nodes of an [Oito2TreeView], by
-/// node value.
-class Oito2TreeController extends ChangeNotifier {
-  /// Creates a tree controller with the given initial [expanded],
-  /// [selected] and [checked] node values.
-  ///
-  /// [selected] is ignored when [selectionMode] is
-  /// [Oito2SelectionMode.none].
-  Oito2TreeController({
-    this.selectionMode = Oito2SelectionMode.single,
-    Iterable<String> expanded = const [],
-    Iterable<String> selected = const [],
-    Iterable<String> checked = const [],
-  }) {
-    _expanded.addAll(expanded);
-    _selected.addAll(
-      selectionMode == Oito2SelectionMode.none ? const [] : selected,
-    );
-    _checked.addAll(checked);
-  }
-
-  /// How many nodes can be selected.
-  final Oito2SelectionMode selectionMode;
-
-  final Set<String> _expanded = {};
-  final Set<String> _selected = {};
-  final Set<String> _checked = {};
-
-  /// Grows each time [_checked] changes, so a tree view can tell whether
-  /// the check states it computed are still current.
-  int _checkedVersion = 0;
-
-  /// Grows each time [_expanded] changes, so a tree view can tell whether
-  /// the rows it computed are still current.
-  int _expandedVersion = 0;
-
-  /// For each branch [reloadChildren] asked to load again, the value of
-  /// [_reloadVersion] at that request, so every tree view listening to
-  /// this controller sees the requests made since it last looked.
-  final Map<String, int> _reloads = {};
-
-  /// Grows with each [reloadChildren] request.
-  int _reloadVersion = 0;
-
-  /// An unmodifiable copy of the values of the open branches.
-  Set<String> get expanded => Set.unmodifiable(_expanded);
-
-  /// An unmodifiable copy of the values of the selected nodes.
-  Set<String> get selected => Set.unmodifiable(_selected);
-
-  /// An unmodifiable copy of the values of the checked leaves.
-  Set<String> get checked => Set.unmodifiable(_checked);
-
-  /// Whether the branch [value] is open.
-  bool isExpanded(String value) => _expanded.contains(value);
-
-  /// Whether [value] is selected.
-  bool isSelected(String value) => _selected.contains(value);
-
-  /// Opens the branch [value] when [expanded] is true, or closes it.
-  void setExpanded(String value, bool expanded) {
-    final changed = expanded ? _expanded.add(value) : _expanded.remove(value);
-    if (!changed) return;
-    _expandedVersion++;
-    notifyListeners();
-  }
-
-  /// Opens exactly the branches in [values] and closes the others.
-  void setExpandedValues(Iterable<String> values) {
-    final next = values.toSet();
-    if (setEquals(next, _expanded)) return;
-    _expanded
-      ..clear()
-      ..addAll(next);
-    _expandedVersion++;
-    notifyListeners();
-  }
-
-  /// Opens every branch of [collection], keeping the branches already
-  /// open.
-  void expandAll(Oito2TreeCollection<Object?> collection) {
-    _expanded.addAll(collection.branchValues);
-    _expandedVersion++;
-    notifyListeners();
-  }
-
-  /// Makes the tree views of this controller call
-  /// [Oito2TreeView.onLoadChildren] for the branch [value] again, as if it
-  /// had never loaded: right away when the branch is open and empty, or
-  /// else the next time it opens empty.
-  ///
-  /// A tree loads an empty branch only the first time it opens; to
-  /// refresh a branch, the app empties its children in the collection and
-  /// calls this method.
-  void reloadChildren(String value) {
-    _reloads[value] = ++_reloadVersion;
-    notifyListeners();
-  }
-
-  /// Closes every branch.
-  void collapseAll() {
-    _expanded.clear();
-    _expandedVersion++;
-    notifyListeners();
-  }
-
-  /// Makes [values] the selection: only the first one in single mode, and
-  /// none in [Oito2SelectionMode.none].
-  void setSelected(Iterable<String> values) {
-    _selected.clear();
-    switch (selectionMode) {
-      case Oito2SelectionMode.none:
-        break;
-      case Oito2SelectionMode.single:
-        if (values.isNotEmpty) _selected.add(values.first);
-      case Oito2SelectionMode.multiple:
-        _selected.addAll(values);
-    }
-    notifyListeners();
-  }
-
-  /// Adds [value] to the selection or removes it, in multiple mode; in
-  /// the other modes it behaves as [setSelected] with [value] alone.
-  void toggleSelected(String value) {
-    if (selectionMode != Oito2SelectionMode.multiple) {
-      setSelected([value]);
-      return;
-    }
-    _selected.contains(value) ? _selected.remove(value) : _selected.add(value);
-    notifyListeners();
-  }
-
-  /// The check state of [value] in [collection]: true or false, or null
-  /// when only some of a branch's leaves are checked. A branch without
-  /// leaves is unchecked.
-  bool? checkStateOf(Oito2TreeCollection<Object?> collection, String value) {
-    final node = collection.find(value);
-    if (node == null || !node.isBranch) return _checked.contains(value);
-    final leaves = collection.leavesOf(value);
-    if (leaves.isEmpty) return false;
-    final count = leaves.where(_checked.contains).length;
-    return count == 0 ? false : (count == leaves.length ? true : null);
-  }
-
-  /// Checks [value], or every leaf of a branch, unless already fully
-  /// checked, in which case it unchecks them. Does nothing when
-  /// [collection] has no node [value].
-  void toggleChecked(Oito2TreeCollection<Object?> collection, String value) {
-    if (!collection.has(value)) return;
-    final leaves = collection.leavesOf(value);
-    final check = checkStateOf(collection, value) != true;
-    check ? _checked.addAll(leaves) : _checked.removeAll(leaves);
-    _checkedVersion++;
-    notifyListeners();
-  }
-}
+part 'tree_controller.dart';
+part 'tree_rename_field.dart';
 
 /// Builds the content of an [Oito2TreeView] row after its disclosure and
 /// check box.
@@ -520,7 +365,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   final _columnWidths = TableColumnWidths();
 
   /// The row drag in progress, or null.
-  _TreeDrag<T>? _drag;
+  TreeDrag<T>? _drag;
 
   /// The label that follows the pointer during a drag.
   final _feedback = DragFeedback();
@@ -766,21 +611,13 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   /// Scrolls the row at [index] fully into view, with the list padding
   /// around it.
   void _reveal(int index) {
-    if (!_scroll.hasClients || index < 0) return;
-    final top = _listPadding + index * _rowHeight;
-    final bottom = top + _rowHeight;
-    final position = _scroll.position;
-    if (top - _listPadding < position.pixels) {
-      _scroll.jumpTo(math.max(0.0, top - _listPadding));
-    } else if (bottom + _listPadding >
-        position.pixels + position.viewportDimension) {
-      _scroll.jumpTo(
-        math.min(
-          position.maxScrollExtent,
-          bottom + _listPadding - position.viewportDimension,
-        ),
-      );
-    }
+    if (index < 0) return;
+    revealFixedExtentRow(
+      _scroll,
+      top: _listPadding + index * _rowHeight,
+      extent: _rowHeight,
+      padding: _listPadding,
+    );
   }
 
   /// Makes the node [value] active and reveals it; a single-selection tree
@@ -1351,7 +1188,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     _focusNode.requestFocus();
     setState(() {
       _active = node.value;
-      _drag = _TreeDrag(nodes, global);
+      _drag = TreeDrag(nodes, global);
     });
     _feedback.show(
       context,
@@ -1469,7 +1306,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
 
   /// The drop for the pointer of [drag], or null when the pointer is
   /// outside the rows' area.
-  _TreeDrop? _dropAt(_TreeDrag<T> drag) {
+  TreeDrop? _dropAt(TreeDrag<T> drag) {
     final box = _listKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize || !_scroll.hasClients) return null;
     if (_entries.isEmpty) return null;
@@ -1480,82 +1317,13 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
         local.dy > box.size.height) {
       return null;
     }
-    final height = _rowHeight;
-    final y = local.dy + _scroll.offset - _listPadding;
-    final int row;
-    final double fraction;
-    if (y < 0) {
-      (row, fraction) = (0, 0);
-    } else if (y >= _entries.length * height) {
-      (row, fraction) = (_entries.length - 1, 1);
-    } else {
-      row = (y / height).floor();
-      fraction = (y - row * height) / height;
-    }
-    final entry = _entries[row];
-    final node = entry.node;
-    final collection = widget.collection;
-    final placement = node.isBranch
-        ? (fraction < 0.25
-              ? DropPlacement.before
-              : fraction > 0.75
-              ? DropPlacement.after
-              : DropPlacement.inside)
-        : (fraction < 0.5 ? DropPlacement.before : DropPlacement.after);
-    String? parent;
-    int gap;
-    var depth = entry.depth;
-    switch (placement) {
-      case DropPlacement.before:
-        parent = collection.parentOf(node.value);
-        gap = entry.indexPath.last;
-      case DropPlacement.inside:
-        parent = node.value;
-        gap = node.children?.length ?? 0;
-      case DropPlacement.after:
-        if (node.isBranch &&
-            row + 1 < _entries.length &&
-            _entries[row + 1].depth > entry.depth) {
-          parent = node.value;
-          gap = 0;
-          depth = entry.depth + 1;
-        } else {
-          parent = collection.parentOf(node.value);
-          gap = entry.indexPath.last + 1;
-        }
-    }
-    final values = drag.values;
-    final siblings = parent == null
-        ? collection.roots
-        : collection.childrenOf(parent);
-    var index = gap;
-    for (var k = 0; k < gap && k < siblings.length; k++) {
-      if (values.contains(siblings[k].value)) index--;
-    }
-    final intoMoved =
-        parent != null &&
-        (values.contains(parent) ||
-            collection.ancestorsOf(parent).any(values.contains));
-    var noop = false;
-    if (!intoMoved) {
-      final before = [for (final s in siblings) s.value];
-      final after = [
-        for (final s in siblings)
-          if (!values.contains(s.value)) s.value,
-      ]..insertAll(index, [for (final n in drag.nodes) n.value]);
-      noop = listEquals(before, after);
-    }
-    final valid =
-        !intoMoved &&
-        (noop || (widget.canDrop?.call(drag.nodes, parent, index) ?? true));
-    return (
-      row: node.value,
-      placement: placement,
-      depth: depth,
-      parent: parent,
-      index: index,
-      valid: valid,
-      noop: noop,
+    return computeTreeDrop(
+      entries: _entries,
+      collection: widget.collection,
+      offset: local.dy + _scroll.offset - _listPadding,
+      rowHeight: _rowHeight,
+      drag: drag,
+      canDrop: widget.canDrop,
     );
   }
 
@@ -1563,21 +1331,12 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   /// the rename field, followed by the cells of the other columns in a
   /// tree grid.
   Widget _row(BuildContext context, Oito2TreeEntry<T> entry) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final node = entry.node;
     final value = node.value;
     final open = _isOpen(node);
     final selected = _controller.isSelected(value);
     final active = _active == value && _focusNode.hasFocus;
-    final keyboard =
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     final loading = _loading.contains(value);
-    final foreground = node.disabled
-        ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)
-        : selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurface;
     final bool? checkState = widget.checkable ? _checkStateOf(node) : false;
     final pending = widget.isPending?.call(node) ?? false;
     final columns = _columns;
@@ -1722,30 +1481,13 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
         onLongPressStart: widget.onContextMenu == null
             ? null
             : (details) => _showContextMenu(node, details.globalPosition),
-        child: Container(
+        child: SelectableRowFrame(
+          selected: selected,
+          disabled: node.disabled,
+          focused: active,
           margin: EdgeInsets.symmetric(horizontal: _rowMargin),
           padding: padding,
-          decoration: BoxDecoration(
-            color: selected ? scheme.secondaryContainer : null,
-            borderRadius: Oito2ShapeTheme.of(context).sAll,
-          ),
-          // Drawn over the row so that it takes no room from the cells.
-          foregroundDecoration: BoxDecoration(
-            borderRadius: Oito2ShapeTheme.of(context).sAll,
-            border: active && keyboard
-                ? Border.all(
-                    color: semanticColorsOf(context).primaryText,
-                    width: Oito2Sizes.focusBorderWidth,
-                  )
-                : null,
-          ),
-          child: IconTheme.merge(
-            data: IconThemeData(color: foreground, size: 16),
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-              child: child,
-            ),
-          ),
+          child: child,
         ),
       ),
     );
@@ -1946,88 +1688,6 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   }
 }
 
-/// The inline field of a node being renamed: Enter or leaving it keeps
-/// the text, Escape cancels.
-class _RenameField extends StatefulWidget {
-  const _RenameField({
-    required this.initial,
-    required this.onDone,
-    required this.onDiscarded,
-  });
-
-  final String initial;
-
-  /// Called once with the new text, or null when cancelled; `byKey` is
-  /// true when Enter or Escape ended the edit, and false when the field
-  /// lost the focus.
-  final void Function(String? text, {required bool byKey}) onDone;
-
-  /// Called after the frame in which the field is removed without having
-  /// reported through [onDone], such as when its row is filtered out,
-  /// removed or scrolled away.
-  final VoidCallback onDiscarded;
-
-  @override
-  State<_RenameField> createState() => _RenameFieldState();
-}
-
-class _RenameFieldState extends State<_RenameField> {
-  late final _controller = TextEditingController(text: widget.initial)
-    ..selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: widget.initial.length,
-    );
-  final _focus = FocusNode();
-  bool _done = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(() {
-      if (!_focus.hasFocus) _finish(_controller.text.trim(), byKey: false);
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _focus.requestFocus();
-    });
-  }
-
-  @override
-  void dispose() {
-    if (!_done) {
-      _done = true;
-      // The tree may still be building, so it learns after the frame.
-      final discarded = widget.onDiscarded;
-      WidgetsBinding.instance.addPostFrameCallback((_) => discarded());
-    }
-    _focus.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// Reports [text] through [_RenameField.onDone] the first time only;
-  /// [byKey] tells whether a key ended the edit.
-  void _finish(String? text, {bool byKey = true}) {
-    if (_done) return;
-    _done = true;
-    widget.onDone(text, byKey: byKey);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): () => _finish(null),
-      },
-      child: TextField(
-        controller: _controller,
-        focusNode: _focus,
-        onSubmitted: (text) => _finish(text.trim()),
-        decoration: bareInputDecoration(),
-      ),
-    );
-  }
-}
-
 /// A way the keyboard or an accessibility action moves a tree node.
 enum _KeyMove {
   /// Before the previous sibling.
@@ -2041,37 +1701,4 @@ enum _KeyMove {
 
   /// Out of the parent, right after it.
   outdent,
-}
-
-/// Where a drag would drop: the row it marks, before, into or after it,
-/// with the depth of the line; the parent and the index the nodes would
-/// get; whether the drop is allowed; and whether it would leave the tree
-/// unchanged.
-typedef _TreeDrop = ({
-  String row,
-  DropPlacement placement,
-  int depth,
-  String? parent,
-  int index,
-  bool valid,
-  bool noop,
-});
-
-/// A drag of tree rows: the dragged [nodes], the pointer and the drop
-/// under it.
-class _TreeDrag<T> {
-  _TreeDrag(this.nodes, this.pointer)
-    : values = {for (final node in nodes) node.value};
-
-  /// The dragged nodes, the topmost ones in tree order.
-  final List<Oito2TreeNode<T>> nodes;
-
-  /// The values of [nodes].
-  final Set<String> values;
-
-  /// The global pointer position.
-  Offset pointer;
-
-  /// The drop under [pointer], or null when it is outside the rows.
-  _TreeDrop? drop;
 }

@@ -29,6 +29,10 @@ import '../../tokens/geometry.dart';
 /// following the COSMIC spacing scale. The 2-pixel [Oito2Spacing.xxs] and
 /// [Oito2Spacing.page] have no density steps.
 ///
+/// It also carries the [controlHeight] of buttons and single-line
+/// fields, which the controls inside a title bar lower to
+/// [Oito2Sizes.titleBarItemHeight] on pointer platforms.
+///
 /// The theme built by `Oito2Theme` carries it; read it with [of].
 @immutable
 class Oito2SpacingTheme extends ThemeExtension<Oito2SpacingTheme> {
@@ -42,6 +46,7 @@ class Oito2SpacingTheme extends ThemeExtension<Oito2SpacingTheme> {
     required this.xl,
     required this.xxl,
     required this.xxxl,
+    this.controlHeight = Oito2Sizes.buttonHeight,
   });
 
   /// The [Oito2Density.compact] scale: 4, 4, 8, 8, 16, 24 and 32.
@@ -118,6 +123,11 @@ class Oito2SpacingTheme extends ThemeExtension<Oito2SpacingTheme> {
   /// The largest spacing: 48 in the standard density.
   final double xxxl;
 
+  /// The height of buttons and single-line fields: 40, or
+  /// [Oito2Sizes.titleBarItemHeight] for the controls inside a title bar
+  /// on pointer platforms.
+  final double controlHeight;
+
   @override
   Oito2SpacingTheme copyWith({
     Oito2Density? density,
@@ -128,6 +138,7 @@ class Oito2SpacingTheme extends ThemeExtension<Oito2SpacingTheme> {
     double? xl,
     double? xxl,
     double? xxxl,
+    double? controlHeight,
   }) {
     return Oito2SpacingTheme(
       density: density ?? this.density,
@@ -138,6 +149,7 @@ class Oito2SpacingTheme extends ThemeExtension<Oito2SpacingTheme> {
       xl: xl ?? this.xl,
       xxl: xxl ?? this.xxl,
       xxxl: xxxl ?? this.xxxl,
+      controlHeight: controlHeight ?? this.controlHeight,
     );
   }
 
@@ -153,6 +165,7 @@ class Oito2SpacingTheme extends ThemeExtension<Oito2SpacingTheme> {
       xl: lerpDouble(xl, other.xl, t)!,
       xxl: lerpDouble(xxl, other.xxl, t)!,
       xxxl: lerpDouble(xxxl, other.xxxl, t)!,
+      controlHeight: lerpDouble(controlHeight, other.controlHeight, t)!,
     );
   }
 
@@ -166,8 +179,10 @@ class Oito2SpacingTheme extends ThemeExtension<Oito2SpacingTheme> {
       other.lg == lg &&
       other.xl == xl &&
       other.xxl == xxl &&
-      other.xxxl == xxxl;
+      other.xxxl == xxxl &&
+      other.controlHeight == controlHeight;
 
   @override
-  int get hashCode => Object.hash(density, xs, sm, md, lg, xl, xxl, xxxl);
+  int get hashCode =>
+      Object.hash(density, xs, sm, md, lg, xl, xxl, xxxl, controlHeight);
 }

@@ -19,9 +19,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
-import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
-import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'info.dart';
 import 'widget_helpers.dart';
@@ -79,28 +77,8 @@ class Oito2Alert extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final strings = Oito2Localizations.of(context);
-    final (background, foreground) = infoColorsOf(context, type, 0.08);
-    final title = this.title;
-    final message = this.message;
+    final spacing = Oito2SpacingTheme.of(context);
     final onDismiss = this.onDismiss;
-    final titleText = title == null
-        ? null
-        : DefaultTextStyle.merge(
-            style: theme.textTheme.titleSmall?.copyWith(color: foreground),
-            child: title,
-          );
-    final messageText = message == null
-        ? null
-        : DefaultTextStyle.merge(
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
-            child: message,
-          );
-    final iconWidget = IconTheme.merge(
-      data: IconThemeData(color: foreground, size: Oito2Sizes.iconSize),
-      child: icon ?? Icon(type.icon, semanticLabel: type.labelIn(strings)),
-    );
     // On touch platforms the button keeps the theme's padded 48-pixel tap
     // target; elsewhere it is compact and shrink-wrapped.
     final padded = padsTapTargets(context);
@@ -118,108 +96,98 @@ class Oito2Alert extends StatelessWidget {
             onPressed: onDismiss,
             icon: const Icon(LucideIcons.x, size: 16),
           );
-    final buttonStyle = theme.textButtonTheme.style;
-    final direction = Directionality.of(context);
     // Below the message the buttons shrink to their labels and shift
     // toward the start edge by their start padding, so the labels line up
     // with the message while the focus ring keeps its padding.
-    final buttonPadding =
-        buttonStyle?.padding?.resolve(const {})?.resolve(direction) ??
-        EdgeInsets.zero;
-    final startShift = direction == TextDirection.ltr
-        ? -buttonPadding.left
-        : buttonPadding.right;
-    final actionStyle = TextButton.styleFrom(
-      foregroundColor: foreground,
-      minimumSize: compact
-          ? null
-          : Size(0, buttonStyle?.minimumSize?.resolve(const {})?.height ?? 0),
-    );
-    Widget actionRow() => TextButtonTheme(
-      data: TextButtonThemeData(style: actionStyle.merge(buttonStyle)),
+    final startShift = textButtonStartShift(context);
+    final buttonStyle = theme.textButtonTheme.style;
+    Widget actionRow(Color foreground) => TextButtonTheme(
+      data: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: foreground,
+          minimumSize: compact
+              ? null
+              : Size(
+                  0,
+                  buttonStyle?.minimumSize?.resolve(const {})?.height ?? 0,
+                ),
+        ).merge(buttonStyle),
+      ),
       child: Wrap(
-        spacing: Oito2SpacingTheme.of(context).xs,
-        runSpacing: Oito2SpacingTheme.of(context).xs,
+        spacing: spacing.xs,
+        runSpacing: spacing.xs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: actions,
       ),
     );
 
-    final Widget body;
-    if (compact) {
-      body = Row(
-        spacing: Oito2SpacingTheme.of(context).sm,
-        children: [
-          iconWidget,
-          Expanded(
-            child: Wrap(
-              spacing: Oito2SpacingTheme.of(context).sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [?titleText, ?messageText],
+    return InfoFrame(
+      type: type,
+      padding: compact
+          ? EdgeInsetsDirectional.fromSTEB(
+              spacing.md,
+              spacing.xs,
+              spacing.xs,
+              spacing.xs,
+            )
+          : EdgeInsetsDirectional.fromSTEB(
+              spacing.md,
+              spacing.md,
+              dismiss == null ? spacing.md : spacing.sm,
+              spacing.md,
             ),
-          ),
-          if (actions.isNotEmpty) actionRow(),
-          ?dismiss,
-        ],
-      );
-    } else {
-      body = Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Oito2SpacingTheme.of(context).md,
-        children: [
-          Padding(padding: const EdgeInsets.only(top: 1), child: iconWidget),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              spacing: Oito2SpacingTheme.of(context).xs,
-              children: [
-                ?titleText,
-                ?messageText,
-                if (actions.isNotEmpty)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: Oito2SpacingTheme.of(context).xs,
-                    ),
-                    child: Transform.translate(
-                      offset: Offset(startShift, 0),
-                      child: actionRow(),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          ?dismiss,
-        ],
-      );
-    }
-    return Semantics(
-      container: true,
-      liveRegion: type == Oito2InfoType.danger || type == Oito2InfoType.warning,
-      child: Container(
-        padding: compact
-            ? EdgeInsetsDirectional.fromSTEB(
-                Oito2SpacingTheme.of(context).md,
-                Oito2SpacingTheme.of(context).xs,
-                Oito2SpacingTheme.of(context).xs,
-                Oito2SpacingTheme.of(context).xs,
-              )
-            : EdgeInsetsDirectional.fromSTEB(
-                Oito2SpacingTheme.of(context).md,
-                Oito2SpacingTheme.of(context).md,
-                dismiss == null
-                    ? Oito2SpacingTheme.of(context).md
-                    : Oito2SpacingTheme.of(context).sm,
-                Oito2SpacingTheme.of(context).md,
+      minHeight: compact ? 40 : 0,
+      builder: (context, frame) {
+        final titleText = frame.title(title);
+        final messageText = frame.message(message);
+        if (compact) {
+          return Row(
+            spacing: spacing.sm,
+            children: [
+              frame.icon(icon),
+              Expanded(
+                child: Wrap(
+                  spacing: spacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [?titleText, ?messageText],
+                ),
               ),
-        constraints: BoxConstraints(minHeight: compact ? 40 : 0),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: Oito2ShapeTheme.of(context).mAll,
-          border: Border.all(color: foreground.withValues(alpha: 0.5)),
-        ),
-        child: body,
-      ),
+              if (actions.isNotEmpty) actionRow(frame.foreground),
+              ?dismiss,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: spacing.md,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: frame.icon(icon),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: spacing.xs,
+                children: [
+                  ?titleText,
+                  ?messageText,
+                  if (actions.isNotEmpty)
+                    Padding(
+                      padding: EdgeInsets.only(top: spacing.xs),
+                      child: Transform.translate(
+                        offset: Offset(startShift, 0),
+                        child: actionRow(frame.foreground),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            ?dismiss,
+          ],
+        );
+      },
     );
   }
 }

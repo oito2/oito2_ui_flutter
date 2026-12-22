@@ -313,18 +313,6 @@ class _Oito2CodeBlockState extends State<Oito2CodeBlock> {
     return _span!;
   }
 
-  /// Returns the height of one line of code in [style] at [scaler].
-  static double _lineHeight(TextStyle style, TextScaler scaler) {
-    final painter = TextPainter(
-      text: TextSpan(text: ' ', style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-    )..layout();
-    final height = painter.preferredLineHeight;
-    painter.dispose();
-    return height;
-  }
-
   @override
   Widget build(BuildContext context) {
     final code = widget.code;
@@ -366,9 +354,9 @@ class _Oito2CodeBlockState extends State<Oito2CodeBlock> {
                   painter: FixedLineHighlightPainter(
                     lines: highlightedLines,
                     top: padding.resolve(direction).top,
-                    lineHeight: _lineHeight(
+                    lineHeight: oito2CodeLineHeight(
                       style,
-                      MediaQuery.textScalerOf(context),
+                      textScaler: MediaQuery.textScalerOf(context),
                     ),
                     colors: Oito2LineHighlight.of(context),
                     direction: direction,

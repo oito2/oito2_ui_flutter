@@ -89,8 +89,7 @@ class _Oito2FileDropZoneState extends State<Oito2FileDropZone> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final strings = Oito2Localizations.of(context);
-    final accent =
-        theme.extension<Oito2SemanticColors>()?.primaryText ?? scheme.primary;
+    final accent = Oito2SemanticColors.of(context).primaryText;
     final enabled = widget.enabled;
     final active = _dragging && enabled;
     final choose = widget.multiple ? strings.chooseFiles : strings.chooseFile;

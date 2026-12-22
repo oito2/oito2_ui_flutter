@@ -718,9 +718,7 @@ class _ErrorLink extends StatelessWidget {
     final padding = Theme.of(context).textButtonTheme.style?.padding
         ?.resolve(const {})
         ?.resolve(Directionality.of(context));
-    final startShift = Directionality.of(context) == TextDirection.ltr
-        ? -(padding?.left ?? 0)
-        : padding?.right ?? 0;
+    final startShift = textButtonStartShift(context);
     // The label lines up with the alert message while the focus ring
     // keeps the button padding.
     return Transform.translate(

@@ -167,17 +167,14 @@ const _overflowSlot = -1;
 /// The key of the focus node of the edit button.
 const _editSlot = -2;
 
-class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>> {
+class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>>
+    with InPlaceEditMixin {
   /// The focus nodes of the segment buttons by index, and of the "…" and
   /// edit buttons by [_overflowSlot] and [_editSlot].
   final Map<int, FocusNode> _nodes = {};
 
   /// The focus nodes of the shown buttons, in reading order.
   List<FocusNode> _order = const [];
-
-  final _text = TextEditingController();
-  final _field = FocusNode(debugLabel: 'Oito2Breadcrumb field');
-  bool _editing = false;
 
   /// The horizontal padding of a segment button.
   double get _padding => Oito2SpacingTheme.of(context).sm;
@@ -206,12 +203,6 @@ class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>> {
   double get _iconButtonWidth => math.max(_buttonWidth, _minButtonWidth);
 
   @override
-  void initState() {
-    super.initState();
-    _field.addListener(_onFieldFocus);
-  }
-
-  @override
   void didUpdateWidget(Oito2Breadcrumb<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     _pruneNodes();
@@ -238,8 +229,6 @@ class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>> {
     for (final node in _nodes.values) {
       node.dispose();
     }
-    _field.dispose();
-    _text.dispose();
     super.dispose();
   }
 
@@ -255,39 +244,25 @@ class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>> {
 
   /// Turns the bar into the edit field, with the whole path selected.
   void _startEditing() {
-    if (widget.onSubmitted == null || _editing) return;
-    final path = _path;
-    _text.value = TextEditingValue(
-      text: path,
-      selection: TextSelection(baseOffset: 0, extentOffset: path.length),
-    );
-    setState(() => _editing = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _editing) _field.requestFocus();
-    });
+    if (widget.onSubmitted == null || isEditing) return;
+    startEditing(_path);
   }
 
-  /// Leaves the edit mode, giving the focus back to the edit button when
-  /// [refocus].
-  void _stopEditing({bool refocus = true}) {
-    if (!_editing) return;
-    setState(() => _editing = false);
-    if (refocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _nodes[_editSlot]?.requestFocus();
-      });
-    }
-  }
+  /// The edit button takes the focus back when the edit mode ends.
+  @override
+  FocusNode? get editReturnFocus => _nodes[_editSlot];
+
+  /// Cancels the edit mode when the field loses the focus.
+  @override
+  void onEditFocusLost() => stopEditing(refocus: false);
+
+  /// Leaves the edit mode and gives the focus back to the edit button.
+  void _stopEditing() => stopEditing(refocus: true);
 
   /// Sends [text] to `onSubmitted` and leaves the edit mode.
   void _submit(String text) {
     _stopEditing();
     widget.onSubmitted?.call(text);
-  }
-
-  /// Cancels the edit mode when the field loses the focus.
-  void _onFieldFocus() {
-    if (!_field.hasFocus && _editing) _stopEditing(refocus: false);
   }
 
   /// Moves the focus to the shown button [step] places after the focused
@@ -401,7 +376,7 @@ class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final height = controlHeightOf(context);
-    if (_editing) {
+    if (isEditing) {
       return Oito2TouchTarget(
         child: SizedBox(
           height: height,
@@ -410,8 +385,8 @@ class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>> {
               const SingleActivator(LogicalKeyboardKey.escape): _stopEditing,
             },
             child: TextField(
-              controller: _text,
-              focusNode: _field,
+              controller: editController,
+              focusNode: editFocus,
               textInputAction: TextInputAction.go,
               onSubmitted: _submit,
               style: theme.textTheme.bodyMedium,

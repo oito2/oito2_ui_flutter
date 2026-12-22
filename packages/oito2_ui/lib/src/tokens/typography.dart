@@ -17,6 +17,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
     show Oito2TextStyleToken, Oito2TypographyTokens;
 
+/// Returns the height of one line of code in [style] scaled by
+/// [textScaler]: the preferred line height of its font, as code blocks
+/// and editors lay their lines out.
+double oito2CodeLineHeight(
+  TextStyle style, {
+  TextScaler textScaler = TextScaler.noScaling,
+}) {
+  final painter = TextPainter(
+    text: TextSpan(text: ' ', style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: textScaler,
+  )..layout();
+  final height = painter.preferredLineHeight;
+  painter.dispose();
+  return height;
+}
+
 /// Typography tokens: the bundled Inter font and the oito2 [TextTheme].
 abstract final class Oito2Typography {
   /// The font family name of Inter, as bundled by this package.

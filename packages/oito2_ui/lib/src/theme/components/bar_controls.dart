@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
 
 import '../../tokens/geometry.dart';
+import '../extensions/spacing_theme.dart';
 import 'buttons.dart';
 import 'component_context.dart';
 import 'inputs.dart';
@@ -38,7 +39,8 @@ class BarControlsTheme extends ThemeExtension<BarControlsTheme> {
       textButtonTheme = buildTextButtonTheme(c),
       segmentedButtonTheme = buildSegmentedButtonTheme(c),
       searchBarTheme = buildSearchBarTheme(c),
-      inputDecorationTheme = buildInputDecorationTheme(c);
+      inputDecorationTheme = buildInputDecorationTheme(c),
+      spacing = c.spacing.copyWith(controlHeight: c.controlHeight);
 
   /// The icon button theme.
   final IconButtonThemeData iconButtonTheme;
@@ -64,6 +66,9 @@ class BarControlsTheme extends ThemeExtension<BarControlsTheme> {
   /// The input decoration theme of text fields.
   final InputDecorationThemeData inputDecorationTheme;
 
+  /// The spacing of the bar, with the control height of its controls.
+  final Oito2SpacingTheme spacing;
+
   @override
   BarControlsTheme copyWith() => this;
 
@@ -88,6 +93,11 @@ class BarControlsTheme extends ThemeExtension<BarControlsTheme> {
       segmentedButtonTheme: bar.segmentedButtonTheme,
       searchBarTheme: bar.searchBarTheme,
       inputDecorationTheme: bar.inputDecorationTheme,
+      extensions: [
+        for (final extension in theme.extensions.values)
+          if (extension is! Oito2SpacingTheme) extension,
+        bar.spacing,
+      ],
     );
   }
 }

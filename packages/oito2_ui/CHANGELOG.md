@@ -17,6 +17,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Layout`: the widths and breakpoints of the layouts, from `oito2_ui_tokens`: the rail widths (64, 88 and 240), the sidebar widths (220 and 56), the master-detail breakpoint (620), the pane sizes (280, 180 and 320) and the 16-pixel keyboard step of the pane dividers.
 - `Oito2Sizes.iconSizeTouch` (24), `Oito2Typography.codeLineHeight` (18) and `Oito2Motion.tooltipDelay` (500 ms).
 
+- `Oito2SemanticColors.of(context)` returns the semantic colors of the theme, or colors derived from its `ColorScheme` when the theme wasn't built by `Oito2Theme`.
+- `Oito2SpacingTheme.controlHeight`, the height of buttons and single-line fields: 40, or 32 for the controls inside a title bar on pointer platforms.
+- `oito2CodeLineHeight(style)` returns the height of one line of code, as code blocks and editors lay out their lines.
+
 ### Changed
 
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.

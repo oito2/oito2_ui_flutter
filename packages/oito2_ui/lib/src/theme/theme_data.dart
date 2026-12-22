@@ -272,7 +272,7 @@ abstract final class Oito2Theme {
       pageTransitionsTheme: oito2PageTransitionsTheme(),
       extensions: [
         shape,
-        spacing,
+        spacing.copyWith(controlHeight: c.controlHeight),
         ?barControls,
         colors.semantic,
         colors.chrome,

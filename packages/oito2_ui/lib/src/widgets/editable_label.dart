@@ -63,72 +63,43 @@ class Oito2EditableLabel extends StatefulWidget {
 /// Switches [Oito2EditableLabel] between the label and the editing field
 /// and moves the focus between them.
 class _Oito2EditableLabelState extends State<Oito2EditableLabel>
-    with OwnedFocusNodeMixin {
-  final _controller = TextEditingController();
-  final _fieldFocus = FocusNode(debugLabel: 'Oito2EditableLabel field');
-  bool _editing = false;
-
+    with OwnedFocusNodeMixin, InPlaceEditMixin {
   @override
   FocusNode? get widgetFocusNode => widget.focusNode;
 
   FocusNode get _labelFocus => effectiveFocusNode;
 
-  @override
-  void initState() {
-    super.initState();
-    _fieldFocus.addListener(_onFieldFocus);
-  }
-
-  @override
-  void dispose() {
-    _fieldFocus
-      ..removeListener(_onFieldFocus)
-      ..dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
   /// Starts editing with the whole text selected and focuses the field
   /// after it is built; does nothing when read-only or already editing.
   void _start() {
-    if (widget.onSubmitted == null || _editing) return;
-    _controller.value = TextEditingValue(
-      text: widget.text,
-      selection: TextSelection(baseOffset: 0, extentOffset: widget.text.length),
-    );
-    setState(() => _editing = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _editing) _fieldFocus.requestFocus();
-    });
+    if (widget.onSubmitted == null || isEditing) return;
+    startEditing(widget.text);
   }
+
+  /// The label takes the focus back when editing ends.
+  @override
+  FocusNode? get editReturnFocus => _labelFocus;
+
+  /// Keeps the change when the field loses focus.
+  @override
+  void onEditFocusLost() => _finish(keep: true);
 
   /// Ends editing, submitting the trimmed text when [keep] is true and it
   /// changed, and returns the focus to the label when the field had it.
   void _finish({required bool keep}) {
-    if (!_editing) return;
-    final text = _controller.text.trim();
-    final refocus = _fieldFocus.hasFocus;
-    setState(() => _editing = false);
+    if (!isEditing) return;
+    final text = editController.text.trim();
+    stopEditing(refocus: editFocus.hasFocus);
     if (keep && text != widget.text) {
       widget.onSubmitted?.call(text);
     }
-    if (refocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _labelFocus.requestFocus();
-      });
-    }
-  }
-
-  /// Keeps the change when the field loses focus.
-  void _onFieldFocus() {
-    if (!_fieldFocus.hasFocus) _finish(keep: true);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final style = theme.textTheme.bodyLarge?.merge(widget.style);
-    if (_editing) {
+    if (isEditing) {
       return Oito2TouchTarget(
         child: CallbackShortcuts(
           bindings: {
@@ -136,8 +107,8 @@ class _Oito2EditableLabelState extends State<Oito2EditableLabel>
                 _finish(keep: false),
           },
           child: TextField(
-            controller: _controller,
-            focusNode: _fieldFocus,
+            controller: editController,
+            focusNode: editFocus,
             style: style,
             onSubmitted: (_) => _finish(keep: true),
             // Keeps the text where the label shows it: the outlined

@@ -309,3 +309,14 @@ class Oito2AvatarGroup extends StatelessWidget {
         : Semantics(container: true, label: label, child: group);
   }
 }
+
+/// Returns the localized name of [status].
+String avatarStatusLabel(
+  Oito2Localizations strings,
+  Oito2AvatarStatus status,
+) => switch (status) {
+  Oito2AvatarStatus.online => strings.statusOnline,
+  Oito2AvatarStatus.away => strings.statusAway,
+  Oito2AvatarStatus.busy => strings.statusBusy,
+  Oito2AvatarStatus.offline => strings.statusOffline,
+};

@@ -20,23 +20,6 @@ import 'package:oito2_ui/oito2_ui.dart';
 import 'package:oito2_ui_syntax/oito2_ui_syntax.dart';
 import 'package:re_editor/re_editor.dart';
 
-/// Returns the semantic colors of the closest theme, or colors derived
-/// from its `ColorScheme` and the status palette when the theme has none.
-Oito2SemanticColors _semanticColorsOf(BuildContext context) {
-  final extension = Oito2SemanticColors.maybeOf(context);
-  if (extension != null) return extension;
-  final theme = Theme.of(context);
-  final status = Oito2StatusPalette.of(theme.brightness);
-  return Oito2SemanticColors(
-    primaryText: theme.colorScheme.primary,
-    errorText: theme.colorScheme.error,
-    success: status.success,
-    warning: status.warning,
-    info: status.info,
-    link: status.link,
-  );
-}
-
 /// The kind of an [Oito2LineMarker], from the most to the least urgent.
 enum Oito2LineMarkerType {
   /// An error.
@@ -332,18 +315,7 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
   double _lineHeight(TextStyle style) {
     if (style == _lineHeightStyle) return _lineHeightValue;
     _lineHeightStyle = style;
-    return _lineHeightValue = _measureLineHeight(style);
-  }
-
-  /// Measures the height of one line of code in [style].
-  static double _measureLineHeight(TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: '0', style: style),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final height = painter.preferredLineHeight;
-    painter.dispose();
-    return height;
+    return _lineHeightValue = oito2CodeLineHeight(style);
   }
 
   @override
@@ -352,7 +324,7 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     final scheme = theme.colorScheme;
     final palette = Oito2SyntaxTheme.of(context);
     final strings = Oito2Localizations.of(context);
-    final indicator = _semanticColorsOf(context).primaryText;
+    final indicator = Oito2SemanticColors.of(context).primaryText;
     final base = Oito2CodeBlock.defaultTextStyle;
     final fontSize = MediaQuery.textScalerOf(context).scale(base.fontSize!);
     final style = base.copyWith(fontSize: fontSize);
@@ -635,7 +607,7 @@ class _Markers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Oito2Localizations.of(context);
-    final colors = _semanticColorsOf(context);
+    final colors = Oito2SemanticColors.of(context);
     final lines = markers.keys.toList()..sort();
     return Flow(
       delegate: _MarkerFlowDelegate(geometry: geometry, lines: lines),

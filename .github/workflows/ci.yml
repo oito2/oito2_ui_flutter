@@ -18,11 +18,22 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # Pinned Flutter release for push and pull request runs.
-  FLUTTER_VERSION: 3.50.1
-
 jobs:
+  packages:
+    name: List the workspace packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The test matrices follow the `workspace:` list of the root
+      # pubspec, read with the yq of the runner image.
+      - id: list
+        run: echo "list=$(yq -o=json -I=0 '.workspace' pubspec.yaml)" >> "$GITHUB_OUTPUT"
+
   checks:
     name: Format and analyze
     if: github.event_name != 'schedule'
@@ -32,12 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-      - run: flutter pub get --enforce-lockfile
+      - uses: ./.github/actions/setup-flutter
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       - name: Documentation data is up to date
@@ -46,42 +52,24 @@ jobs:
   test:
     name: Test ${{ matrix.package }}
     if: github.event_name != 'schedule'
+    needs: packages
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       # Every package reports its result, even when another one fails.
       fail-fast: false
       matrix:
-        package:
-          - packages/oito2_ui
-          - packages/oito2_ui_window
-          - packages/oito2_ui_settings
-          - packages/oito2_ui_syntax
-          - packages/oito2_ui_code_editor
-          - packages/oito2_ui_themes
-          - packages/oito2_ui_extras
-          - packages/oito2_ui_files
-          - packages/oito2_ui_test_utils
-          - example
-          - tools/conformance
+        package: ${{ fromJSON(needs.packages.outputs.list) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
       # window_manager's native library (cnativeapi) is compiled by a build
       # hook when oito2_ui_window or the example is tested; on Linux the hook
       # needs the GTK 3, X11 and Xi development files.
-      - name: Install native window build dependencies
-        if: matrix.package == 'packages/oito2_ui_window' || matrix.package == 'example'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libgtk-3-dev libx11-dev libxi-dev
-      - run: flutter pub get --enforce-lockfile
+      - uses: ./.github/actions/setup-flutter
+        with:
+          linux-packages: ${{ (matrix.package == 'packages/oito2_ui_window' || matrix.package == 'example') && 'window' || 'none' }}
       - name: Test
         working-directory: ${{ matrix.package }}
         run: flutter test
@@ -118,17 +106,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Install Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config \
-            libgtk-3-dev libx11-dev libxi-dev liblzma-dev libstdc++-12-dev
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - id: flutter
+        uses: ./.github/actions/setup-flutter
         with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-      - run: flutter pub get --enforce-lockfile
+          linux-packages: desktop
       # The same build as the published showcase: engine and fonts served
       # from the site itself, under the GitHub Pages project path.
       - name: Build web
@@ -196,9 +177,9 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('example/android/**/*.gradle*', 'example/android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ steps.flutter.outputs.version }}-${{ hashFiles('example/android/**/*.gradle*', 'example/android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
-            gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+            gradle-${{ runner.os }}-${{ steps.flutter.outputs.version }}-
       - name: Build Android
         working-directory: example
         # No daemon is left running, so the Gradle cache is saved from
@@ -216,12 +197,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-      - run: flutter pub get --enforce-lockfile
+      - uses: ./.github/actions/setup-flutter
       - name: Build macOS
         working-directory: example
         run: flutter build macos --debug
@@ -238,12 +214,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-      - run: flutter pub get --enforce-lockfile
+      - uses: ./.github/actions/setup-flutter
       - name: Build Windows
         working-directory: example
         run: flutter build windows --debug
@@ -251,41 +222,26 @@ jobs:
   latest-stable:
     name: Latest stable, ${{ matrix.package }}
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: packages
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - packages/oito2_ui
-          - packages/oito2_ui_window
-          - packages/oito2_ui_settings
-          - packages/oito2_ui_syntax
-          - packages/oito2_ui_code_editor
-          - packages/oito2_ui_themes
-          - packages/oito2_ui_extras
-          - packages/oito2_ui_files
-          - packages/oito2_ui_test_utils
-          - example
-          - tools/conformance
+        package: ${{ fromJSON(needs.packages.outputs.list) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Not cached: the job runs once a week, and a cache of the newest
-      # SDK would take space from the caches every push uses.
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      # SDK would take space from the caches every push uses. The window
+      # build hook needs the GTK 3, X11 and Xi files on Linux.
+      - uses: ./.github/actions/setup-flutter
         with:
-          channel: stable
-          cache: false
-      # window_manager's native library (cnativeapi) is compiled by a build
-      # hook when oito2_ui_window or the example is tested; on Linux the hook
-      # needs the GTK 3, X11 and Xi development files.
-      - name: Install native window build dependencies
-        if: matrix.package == 'packages/oito2_ui_window' || matrix.package == 'example'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libgtk-3-dev libx11-dev libxi-dev
+          flutter-version: ""
+          cache: "false"
+          pub-get: "false"
+          linux-packages: ${{ (matrix.package == 'packages/oito2_ui_window' || matrix.package == 'example') && 'window' || 'none' }}
       - run: flutter --version
       - name: Resolve the newest allowed dependencies
         run: flutter pub upgrade

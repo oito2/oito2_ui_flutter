@@ -623,15 +623,12 @@ class Oito2DatePicker extends StatefulWidget {
   State<Oito2DatePicker> createState() => _Oito2DatePickerState();
 }
 
-/// Keeps the field text in sync with the value and owns the popover
-/// controller of [Oito2DatePicker].
+/// Keeps the field text in sync with the value of [Oito2DatePicker].
 class _Oito2DatePickerState extends State<Oito2DatePicker> {
-  final _popover = Oito2PopoverController();
   final _text = TextEditingController();
 
   @override
   void dispose() {
-    _popover.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -676,12 +673,17 @@ class _Oito2DatePickerState extends State<Oito2DatePicker> {
   Widget build(BuildContext context) {
     final l10n = MaterialLocalizations.of(context);
     final enabled = widget.onChanged != null || widget.onRangeChanged != null;
-    return Oito2Popover(
-      controller: _popover,
-      focusOnOpen: false,
-      padding: EdgeInsets.all(Oito2SpacingTheme.of(context).sm),
+    return CalendarPopover(
       semanticLabel: widget.labelText ?? l10n.datePickerHelpText,
-      builder: (context, controller) => CallbackShortcuts(
+      firstDate: widget.firstDate,
+      lastDate: widget.lastDate,
+      selectedDate: widget.value,
+      selectedRange: widget.range,
+      selectableDayPredicate: widget.selectableDayPredicate,
+      showWeekNumbers: widget.showWeekNumbers,
+      onDateSelected: widget.onChanged,
+      onRangeSelected: widget.onRangeChanged,
+      fieldBuilder: (context, controller) => CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.enter): controller.open,
           const SingleActivator(LogicalKeyboardKey.space): controller.open,
@@ -704,24 +706,109 @@ class _Oito2DatePickerState extends State<Oito2DatePicker> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A date field whose popover shows an [Oito2Calendar] and closes once a
+/// day or a range is picked.
+///
+/// It owns the popover controller and hands it to [fieldBuilder], which
+/// builds the field that opens the popover.
+class CalendarPopover extends StatefulWidget {
+  /// Creates a calendar popover around the field built by [fieldBuilder].
+  const CalendarPopover({
+    super.key,
+    required this.semanticLabel,
+    required this.fieldBuilder,
+    required this.firstDate,
+    required this.lastDate,
+    this.selectedDate,
+    this.selectedRange,
+    this.currentDate,
+    this.selectableDayPredicate,
+    this.showWeekNumbers = false,
+    this.onDateSelected,
+    this.onRangeSelected,
+  });
+
+  /// The label assistive technologies read for the popover.
+  final String semanticLabel;
+
+  /// Builds the field with the controller that opens the popover.
+  final Widget Function(BuildContext context, Oito2PopoverController popover)
+  fieldBuilder;
+
+  /// See [Oito2Calendar.firstDate].
+  final DateTime firstDate;
+
+  /// See [Oito2Calendar.lastDate].
+  final DateTime lastDate;
+
+  /// See [Oito2Calendar.selectedDate].
+  final DateTime? selectedDate;
+
+  /// See [Oito2Calendar.selectedRange].
+  final DateTimeRange? selectedRange;
+
+  /// See [Oito2Calendar.currentDate].
+  final DateTime? currentDate;
+
+  /// See [Oito2Calendar.selectableDayPredicate].
+  final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// See [Oito2Calendar.showWeekNumbers].
+  final bool showWeekNumbers;
+
+  /// Called with a picked day, before the popover closes.
+  final ValueChanged<DateTime>? onDateSelected;
+
+  /// Called with a picked range, before the popover closes.
+  final ValueChanged<DateTimeRange>? onRangeSelected;
+
+  @override
+  State<CalendarPopover> createState() => _CalendarPopoverState();
+}
+
+/// Owns the popover controller of [CalendarPopover].
+class _CalendarPopoverState extends State<CalendarPopover> {
+  final _popover = Oito2PopoverController();
+
+  @override
+  void dispose() {
+    _popover.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onDateSelected = widget.onDateSelected;
+    final onRangeSelected = widget.onRangeSelected;
+    return Oito2Popover(
+      controller: _popover,
+      focusOnOpen: false,
+      padding: EdgeInsets.all(Oito2SpacingTheme.of(context).sm),
+      semanticLabel: widget.semanticLabel,
+      builder: widget.fieldBuilder,
       popoverBuilder: (context, controller) => Oito2Calendar(
         firstDate: widget.firstDate,
         lastDate: widget.lastDate,
-        selectedDate: widget.value,
-        selectedRange: widget.range,
+        selectedDate: widget.selectedDate,
+        selectedRange: widget.selectedRange,
+        currentDate: widget.currentDate,
         selectableDayPredicate: widget.selectableDayPredicate,
         showWeekNumbers: widget.showWeekNumbers,
         autofocus: true,
-        onDateSelected: widget.onChanged == null
+        onDateSelected: onDateSelected == null
             ? null
             : (day) {
-                widget.onChanged!(day);
+                onDateSelected(day);
                 controller.close();
               },
-        onRangeSelected: widget.onRangeChanged == null
+        onRangeSelected: onRangeSelected == null
             ? null
             : (range) {
-                widget.onRangeChanged!(range);
+                onRangeSelected(range);
                 controller.close();
               },
       ),

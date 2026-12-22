@@ -24,7 +24,6 @@ import '../tokens/geometry.dart';
 import 'avatar.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
-import 'widget_helpers.dart';
 
 /// An account of an [Oito2AccountSwitcher].
 @immutable

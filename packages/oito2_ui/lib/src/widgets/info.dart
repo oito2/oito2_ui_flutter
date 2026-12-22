@@ -16,6 +16,7 @@
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/contrast.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/semantic_colors.dart';
 import '../theme/extensions/shape_theme.dart';
@@ -111,67 +112,122 @@ class Oito2InfoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final (background, foreground) = infoColorsOf(context, type, 0.08);
-    final title = this.title;
-    final subtitle = this.subtitle;
     final child = this.child;
     final trailing = this.trailing;
+    return InfoFrame(
+      type: type,
+      padding: EdgeInsets.all(Oito2SpacingTheme.of(context).md),
+      builder: (context, frame) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          frame.icon(icon),
+          SizedBox(width: Oito2SpacingTheme.of(context).md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: Oito2SpacingTheme.of(context).xs,
+              children: [?frame.title(title), ?frame.message(subtitle), ?child],
+            ),
+          ),
+          if (trailing != null) ...[
+            SizedBox(width: Oito2SpacingTheme.of(context).sm),
+            trailing,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The tinted, bordered box of an [Oito2Info] or an alert, announced as a
+/// live region for urgent types.
+///
+/// [builder] lays out the content with the [InfoFrameParts] of [type],
+/// which style the icon, the title and the message alike in both.
+class InfoFrame extends StatelessWidget {
+  /// Creates the frame of a [type] message.
+  const InfoFrame({
+    super.key,
+    required this.type,
+    required this.padding,
+    this.minHeight = 0,
+    required this.builder,
+  });
+
+  /// The kind of message, which picks the colors and the icon.
+  final Oito2InfoType type;
+
+  /// The space between the border and the content.
+  final EdgeInsetsGeometry padding;
+
+  /// The smallest height of the box.
+  final double minHeight;
+
+  /// Builds the content with the parts styled for [type].
+  final Widget Function(BuildContext context, InfoFrameParts parts) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final (background, foreground) = infoColorsOf(context, type, 0.08);
     return Semantics(
       container: true,
       liveRegion: type == Oito2InfoType.danger || type == Oito2InfoType.warning,
       child: Container(
-        padding: EdgeInsets.all(Oito2SpacingTheme.of(context).md),
+        padding: padding,
+        constraints: BoxConstraints(minHeight: minHeight),
         decoration: BoxDecoration(
           color: background,
           borderRadius: Oito2ShapeTheme.of(context).mAll,
           border: Border.all(color: foreground.withValues(alpha: 0.5)),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            IconTheme.merge(
-              data: IconThemeData(color: foreground, size: Oito2Sizes.iconSize),
-              // The kind is read out, not only shown by color and icon.
-              child:
-                  icon ??
-                  Icon(
-                    type.icon,
-                    semanticLabel: type.labelIn(Oito2Localizations.of(context)),
-                  ),
-            ),
-            SizedBox(width: Oito2SpacingTheme.of(context).md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                spacing: Oito2SpacingTheme.of(context).xs,
-                children: [
-                  if (title != null)
-                    DefaultTextStyle.merge(
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: foreground,
-                      ),
-                      child: title,
-                    ),
-                  if (subtitle != null)
-                    DefaultTextStyle.merge(
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                      ),
-                      child: subtitle,
-                    ),
-                  ?child,
-                ],
-              ),
-            ),
-            if (trailing != null) ...[
-              SizedBox(width: Oito2SpacingTheme.of(context).sm),
-              trailing,
-            ],
-          ],
-        ),
+        child: builder(context, InfoFrameParts._(context, type, foreground)),
       ),
+    );
+  }
+}
+
+/// The icon, title and message of an [InfoFrame], styled for its type.
+class InfoFrameParts {
+  InfoFrameParts._(this._context, this._type, this.foreground);
+
+  final BuildContext _context;
+  final Oito2InfoType _type;
+
+  /// The type color, adjusted to reach 4.5:1 on the frame background.
+  final Color foreground;
+
+  /// Returns [icon], or the type icon labelled with the kind for assistive
+  /// technologies, in [foreground] at the control icon size.
+  Widget icon(Widget? icon) => IconTheme.merge(
+    data: IconThemeData(color: foreground, size: Oito2Sizes.iconSize),
+    // The kind is read out, not only shown by color and icon.
+    child:
+        icon ??
+        Icon(
+          _type.icon,
+          semanticLabel: _type.labelIn(Oito2Localizations.of(_context)),
+        ),
+  );
+
+  /// Returns [title] in the small title style and [foreground], or null.
+  Widget? title(Widget? title) => title == null
+      ? null
+      : DefaultTextStyle.merge(
+          style: Theme.of(_context).textTheme.titleSmall
+              ?.copyWith(color: foreground),
+          child: title,
+        );
+
+  /// Returns [message] in the medium body style on the surface, or null.
+  Widget? message(Widget? message) {
+    if (message == null) return null;
+    final theme = Theme.of(_context);
+    return DefaultTextStyle.merge(
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurface,
+      ),
+      child: message,
     );
   }
 }
@@ -207,4 +263,25 @@ class Oito2InfoBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Returns the tinted background and the readable foreground for [type]
+/// over the scheme surface: the type color at [tint] opacity for the
+/// background and the type color adjusted to reach 4.5:1 on it.
+(Color background, Color foreground) infoColorsOf(
+  BuildContext context,
+  Oito2InfoType type,
+  double tint,
+) {
+  final surface = Theme.of(context).colorScheme.surface;
+  final color = type.colorIn(semanticColorsOf(context));
+  // Rounds each channel to 8 bits, as the background is painted, so the
+  // contrast is checked against the color that reaches the screen.
+  final background = Color(
+    Color.alphaBlend(color.withValues(alpha: tint), surface).toARGB32(),
+  );
+  return (
+    background,
+    Oito2Contrast.ensure(color, [background], Oito2Contrast.textAA),
+  );
 }

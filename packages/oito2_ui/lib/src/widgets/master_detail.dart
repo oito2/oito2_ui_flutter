@@ -124,7 +124,9 @@ class Oito2MasterDetailPage extends StatefulWidget {
 }
 
 class _Oito2MasterDetailPageState extends State<Oito2MasterDetailPage>
-    with OwnedControllerMixin<Oito2MasterDetailPage, Oito2PageController> {
+    with
+        OwnedControllerMixin<Oito2MasterDetailPage, Oito2PageController>,
+        GuardedPageSelectionMixin<Oito2MasterDetailPage> {
   final _navigatorKey = GlobalKey<NavigatorState>();
 
   @override
@@ -140,6 +142,12 @@ class _Oito2MasterDetailPageState extends State<Oito2MasterDetailPage>
   void onControllerChange() => _onChanged();
 
   Oito2PageController get _controller => effectiveController;
+
+  @override
+  Oito2PageController get pageController => _controller;
+
+  @override
+  ValueChanged<int>? get onPageSelected => widget.onSelected;
 
   @override
   void didUpdateWidget(Oito2MasterDetailPage oldWidget) {
@@ -159,22 +167,6 @@ class _Oito2MasterDetailPageState extends State<Oito2MasterDetailPage>
         _controller.index = 0;
       }
     });
-  }
-
-  /// Selects the item at [index] and reports it to the `onSelected`
-  /// callback, once the closest [Oito2UnsavedChangesScope], if any,
-  /// confirms leaving the item shown.
-  void _select(int index) => runGuardedSwitch(
-    context,
-    isCurrent: index == _controller.index,
-    apply: () => _apply(index),
-  );
-
-  /// Selects the item at [index] and reports it to the `onSelected`
-  /// callback.
-  void _apply(int index) {
-    _controller.index = index;
-    widget.onSelected?.call(index);
   }
 
   /// Builds the master pane at [width] with the tile at [selected]
@@ -202,7 +194,7 @@ class _Oito2MasterDetailPageState extends State<Oito2MasterDetailPage>
                   availableWidth: width,
                   padding: theme?.listPadding,
                   tileSpacing: theme?.tileSpacing,
-                  onTap: _select,
+                  onTap: selectPage,
                   builder: widget.tileBuilder,
                 ),
           ),

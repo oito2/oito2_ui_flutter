@@ -29,7 +29,6 @@ import '../collections/selection_controller.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
-import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'list_box.dart';
 import 'list_reorder.dart';
@@ -369,24 +368,16 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
   void _reveal(String value) {
     final index = _collection.indexOf(value);
     if (!_scroll.hasClients || index < 0) return;
-    final position = _scroll.position;
     if (widget.variableHeight) {
       _revealVariable(value, 8);
       return;
     }
-    final top = _headerHeight + _padding + index * _extent;
-    final bottom = top + _extent;
-    if (top - _padding < position.pixels) {
-      _scroll.jumpTo(math.max(0.0, top - _padding));
-    } else if (bottom + _padding >
-        position.pixels + position.viewportDimension) {
-      _scroll.jumpTo(
-        math.min(
-          position.maxScrollExtent,
-          bottom + _padding - position.viewportDimension,
-        ),
-      );
-    }
+    revealFixedExtentRow(
+      _scroll,
+      top: _headerHeight + _padding + index * _extent,
+      extent: _extent,
+      padding: _padding,
+    );
   }
 
   /// Scrolls the row of [value], of variable height, fully into view:
@@ -569,18 +560,9 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
 
   /// Builds the frame and content of the row of [item].
   Widget _rowContent(BuildContext context, T item, String value) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final disabled = _collection.isDisabled(item);
     final selected = _selection.isSelected(value);
     final active = _focusNode.hasFocus && _active == value;
-    final keyboard =
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    final foreground = disabled
-        ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)
-        : selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurface;
     final content =
         widget.itemBuilder?.call(context, item, selected) ??
         Text(
@@ -628,7 +610,10 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
                 },
           canRequestFocus: false,
           borderRadius: Oito2ShapeTheme.of(context).sAll,
-          child: Container(
+          child: SelectableRowFrame(
+            selected: selected,
+            disabled: disabled,
+            focused: active,
             constraints: BoxConstraints(
               minHeight: padsTapTargets(context)
                   ? Oito2Sizes.minTouchTarget
@@ -638,37 +623,18 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
               horizontal: Oito2SpacingTheme.of(context).sm,
               vertical: Oito2Spacing.xxs,
             ),
-            decoration: BoxDecoration(
-              color: selected ? scheme.secondaryContainer : null,
-              borderRadius: Oito2ShapeTheme.of(context).sAll,
-            ),
-            foregroundDecoration: BoxDecoration(
-              borderRadius: Oito2ShapeTheme.of(context).sAll,
-              border: active && keyboard
-                  ? Border.all(
-                      color: semanticColorsOf(context).primaryText,
-                      width: Oito2Sizes.focusBorderWidth,
-                    )
-                  : null,
-            ),
-            child: IconTheme.merge(
-              data: IconThemeData(color: foreground, size: 16),
-              child: DefaultTextStyle.merge(
-                style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-                child: Row(
-                  spacing: Oito2SpacingTheme.of(context).sm,
-                  children: [
-                    if (handle)
-                      RowDragHandle(onStart: drag, dragging: reorderDragging),
-                    Expanded(child: content),
-                    if (_multiple && widget.showCheckmarks)
-                      Opacity(
-                        opacity: selected ? 1 : 0,
-                        child: const Icon(LucideIcons.check),
-                      ),
-                  ],
-                ),
-              ),
+            child: Row(
+              spacing: Oito2SpacingTheme.of(context).sm,
+              children: [
+                if (handle)
+                  RowDragHandle(onStart: drag, dragging: reorderDragging),
+                Expanded(child: content),
+                if (_multiple && widget.showCheckmarks)
+                  Opacity(
+                    opacity: selected ? 1 : 0,
+                    child: const Icon(LucideIcons.check),
+                  ),
+              ],
             ),
           ),
         ),

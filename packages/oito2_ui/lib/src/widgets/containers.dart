@@ -191,6 +191,10 @@ class Oito2Section extends StatelessWidget {
 ///
 /// With [onTap] the whole row is a button. Without it, the tile is read
 /// as one element with its trailing control, such as a switch.
+///
+/// It is made for the rows of an [Oito2TileList] or a bordered group:
+/// unlike [Oito2ListTile], it has the larger group padding, no minimum
+/// height, no rounded selection fill and no selected state.
 class Oito2Tile extends StatelessWidget {
   /// Creates a tile.
   const Oito2Tile({

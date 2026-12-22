@@ -21,7 +21,6 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'info.dart';
 import 'progress.dart';
-import 'widget_helpers.dart';
 
 /// A compact rounded label for the state of an item, such as "Synced" or
 /// "Offline", with a dot or an icon before the text.

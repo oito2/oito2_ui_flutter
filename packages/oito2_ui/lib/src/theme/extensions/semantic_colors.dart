@@ -15,6 +15,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/colors.dart';
+
 /// Text-safe accent and status colors of an oito2 scheme.
 ///
 /// Every color reaches at least a 4.5:1 contrast ratio (7:1 in a
@@ -38,6 +40,24 @@ class Oito2SemanticColors extends ThemeExtension<Oito2SemanticColors> {
   /// theme has none.
   static Oito2SemanticColors? maybeOf(BuildContext context) =>
       Theme.of(context).extension<Oito2SemanticColors>();
+
+  /// Returns the semantic colors of the closest [Theme], or colors derived
+  /// from its `ColorScheme` and the [Oito2StatusPalette] of its brightness
+  /// when the theme wasn't built by `Oito2Theme`.
+  static Oito2SemanticColors of(BuildContext context) {
+    final extension = maybeOf(context);
+    if (extension != null) return extension;
+    final theme = Theme.of(context);
+    final status = Oito2StatusPalette.of(theme.brightness);
+    return Oito2SemanticColors(
+      primaryText: theme.colorScheme.primary,
+      errorText: theme.colorScheme.error,
+      success: status.success,
+      warning: status.warning,
+      info: status.info,
+      link: status.link,
+    );
+  }
 
   /// The primary accent hue, adjusted for text on surfaces.
   final Color primaryText;

@@ -22,7 +22,6 @@ import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/spacing_theme.dart';
 import 'calendar.dart';
 import 'form.dart';
-import 'popover.dart';
 import 'touch_target.dart';
 import 'widget_helpers.dart';
 
@@ -335,23 +334,18 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
     return (date, null);
   }
 
-  final _popover = Oito2PopoverController();
-
-  @override
-  void dispose() {
-    _popover.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final (current, _) = parse(controller.text);
-    return Oito2Popover(
-      controller: _popover,
-      focusOnOpen: false,
-      padding: EdgeInsets.all(Oito2SpacingTheme.of(context).sm),
+    return CalendarPopover(
       semanticLabel: _l10n.datePickerHelpText,
-      builder: (context, popover) => Oito2FieldLabel(
+      firstDate: widget.firstDate,
+      lastDate: widget.lastDate,
+      selectedDate: current,
+      currentDate: widget.currentDate,
+      selectableDayPredicate: widget.selectableDayPredicate,
+      onDateSelected: setValue,
+      fieldBuilder: (context, popover) => Oito2FieldLabel(
         label: widget.labelText ?? _l10n.dateInputLabel,
         child: Oito2TouchTarget(
           child: TextField(
@@ -376,18 +370,6 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
             ),
           ),
         ),
-      ),
-      popoverBuilder: (context, popover) => Oito2Calendar(
-        firstDate: widget.firstDate,
-        lastDate: widget.lastDate,
-        selectedDate: current,
-        currentDate: widget.currentDate,
-        selectableDayPredicate: widget.selectableDayPredicate,
-        autofocus: true,
-        onDateSelected: (day) {
-          setValue(day);
-          popover.close();
-        },
       ),
     );
   }

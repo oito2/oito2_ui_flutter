@@ -21,7 +21,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
 import 'package:oito2_ui/src/collections/text_folding.dart';
+import 'package:oito2_ui/src/widgets/avatar.dart' show avatarStatusLabel;
+import 'package:oito2_ui/src/widgets/info.dart' show infoColorsOf;
 import 'package:oito2_ui/src/widgets/type_ahead.dart';
+import 'package:oito2_ui/src/widgets/unsaved_changes.dart'
+    show runGuardedSwitch;
 import 'package:oito2_ui/src/widgets/widget_helpers.dart';
 
 /// Shows whether its node has focus and counts its controller's changes.
