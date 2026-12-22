@@ -13,26 +13,43 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// Prints the release notes of a repository release: the section of
-// [version] from the CHANGELOG of every package under packages/, in the
-// order of the workspace, each under the package name and its pub.dev link.
-//
-// Usage: dart run tool/release_notes.dart <version>
-//
-// Exits with code 64 on wrong arguments and 1 when no package has a
-// section for the version.
+/// Prints the release notes of a repository release: the section of
+/// the version from the CHANGELOG of every package under packages/, in the
+/// order of the workspace, each under the package name and its pub.dev
+/// link.
+///
+/// Usage: `dart run tool/release_notes.dart <version>`
+///
+/// Exits with code 64 on wrong arguments and 1 when no package has a
+/// section for the version.
+library;
 
 import 'dart:io';
 
 void main(List<String> args) {
   if (args.length != 1 || !RegExp(r'^\d+\.\d+\.\d+$').hasMatch(args[0])) {
     stderr.writeln('Usage: release_notes.dart <version>, such as 0.3.0');
-    exit(64);
+    exitCode = 64;
+    return;
   }
   final version = args[0];
+  final notes = releaseNotes(version);
+  if (notes == null) {
+    stderr.writeln('No CHANGELOG under packages/ has a [$version] section.');
+    exitCode = 1;
+    return;
+  }
+  stdout.writeln(notes);
+}
+
+/// Returns the release notes of [version] for the workspace at [root], or
+/// null when no package under packages/ has a section for it.
+String? releaseNotes(String version, {String root = '.'}) {
   final notes = StringBuffer();
-  for (final package in _packages()) {
-    final file = File('packages/$package/CHANGELOG.md');
+  for (final package in workspacePackages(
+    File('$root/pubspec.yaml').readAsStringSync(),
+  )) {
+    final file = File('$root/packages/$package/CHANGELOG.md');
     if (!file.existsSync()) continue;
     final section = changelogSection(file.readAsStringSync(), version);
     if (section == null) continue;
@@ -44,21 +61,16 @@ void main(List<String> args) {
       ..writeln(section)
       ..writeln();
   }
-  if (notes.isEmpty) {
-    stderr.writeln('No CHANGELOG under packages/ has a [$version] section.');
-    exit(1);
-  }
-  stdout.write(notes.toString().trimRight());
-  stdout.writeln();
+  return notes.isEmpty ? null : notes.toString().trimRight();
 }
 
-/// The packages of the workspace under packages/, in the order the root
-/// pubspec.yaml lists them.
-List<String> _packages() => [
+/// Returns the packages under packages/ that the workspace [pubspec] lists,
+/// in its order.
+List<String> workspacePackages(String pubspec) => [
   for (final match in RegExp(
     r'^\s*-\s*packages/(\S+)\s*$',
     multiLine: true,
-  ).allMatches(File('pubspec.yaml').readAsStringSync()))
+  ).allMatches(pubspec))
     match.group(1)!,
 ];
 

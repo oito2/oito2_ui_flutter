@@ -13,15 +13,24 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// Checks the showcase's web build: the base path, the content security
-// policy, that every file index.html links to exists, and that the engine
-// and fonts come from the site itself.
-//
-// Usage: dart run tool/check_web_build.dart <build/web> <base href>
-//
-// Exits with code 64 on wrong arguments and 1 when a check fails.
+/// Checks the showcase's web build: the base path, the content security
+/// policy, that every file index.html links to exists, and that the engine
+/// and fonts come from the site itself.
+///
+/// Usage: `dart run tool/check_web_build.dart <build/web> <base href>`
+///
+/// Exits with code 64 on wrong arguments and 1 when a check fails.
+library;
 
 import 'dart:io';
+
+/// The directives the content security policy must contain, each with the
+/// sources it must list.
+const requiredPolicy = {
+  'default-src': ["'self'"],
+  'object-src': ["'none'"],
+  'base-uri': ["'self'"],
+};
 
 void main(List<String> args) {
   if (args.length != 2) {
@@ -29,24 +38,37 @@ void main(List<String> args) {
     exit(64);
   }
   final root = Directory(args[0]);
-  final base = args[1];
+  final problems = checkWebBuild(root, args[1]);
+  if (problems.isEmpty) {
+    stdout.writeln('The web build in ${root.path} is complete.');
+    return;
+  }
+  problems.forEach(stderr.writeln);
+  exit(1);
+}
+
+/// Returns the problems of the web build in [root] served under [base],
+/// or an empty list when there are none.
+List<String> checkWebBuild(Directory root, String base) {
   final problems = <String>[];
 
   // Resolves a path relative to the build folder.
   File file(String path) => File('${root.path}/$path');
 
   final index = file('index.html');
-  if (!index.existsSync()) {
-    stderr.writeln('${index.path} is missing.');
-    exit(1);
-  }
+  if (!index.existsSync()) return ['${index.path} is missing.'];
   final html = index.readAsStringSync();
 
   if (!html.contains('<base href="$base">')) {
     problems.add('index.html does not set <base href="$base">.');
   }
-  if (!html.contains('http-equiv="Content-Security-Policy"')) {
+  final policy = RegExp(
+    r'http-equiv="Content-Security-Policy"\s+content="([^"]*)"',
+  ).firstMatch(html)?.group(1);
+  if (policy == null) {
     problems.add('index.html has no Content-Security-Policy.');
+  } else {
+    problems.addAll(checkContentSecurityPolicy(policy));
   }
 
   // Links resolve against the base path, which maps to the build folder.
@@ -75,11 +97,30 @@ void main(List<String> args) {
       'CanvasKit is not bundled; build with --no-web-resources-cdn.',
     );
   }
+  return problems;
+}
 
-  if (problems.isEmpty) {
-    stdout.writeln('The web build in ${root.path} is complete.');
-    return;
+/// Returns the problems of the content security [policy]: a directive of
+/// [requiredPolicy] that is missing or lacks its sources, `'unsafe-eval'`,
+/// or a source on another origin (any `http:` or `https:` source). Returns
+/// an empty list when there are none.
+List<String> checkContentSecurityPolicy(String policy) {
+  final directives = <String, List<String>>{};
+  for (final directive in policy.split(';')) {
+    final words = directive.trim().split(RegExp(r'\s+'));
+    if (words.first.isEmpty) continue;
+    directives[words.first.toLowerCase()] = words.sublist(1);
   }
-  problems.forEach(stderr.writeln);
-  exit(1);
+  return [
+    for (final MapEntry(key: name, value: sources) in requiredPolicy.entries)
+      for (final source in sources)
+        if (!(directives[name]?.contains(source) ?? false))
+          'The Content-Security-Policy does not set $name $source.',
+    for (final MapEntry(key: name, value: sources) in directives.entries)
+      for (final source in sources)
+        if (source == "'unsafe-eval'")
+          'The Content-Security-Policy allows $source in $name.'
+        else if (source.startsWith('http:') || source.startsWith('https:'))
+          'The Content-Security-Policy allows the origin $source in $name.',
+  ];
 }

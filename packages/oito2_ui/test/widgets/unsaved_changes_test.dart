@@ -383,4 +383,52 @@ void main() {
       expect(await Oito2UnsavedChangesController().confirmLeave(), isTrue);
     });
   });
+
+  group('Oito2UnsavedChangesGuard with a scope', () {
+    testWidgets('registers with the scope only while there are changes', (
+      tester,
+    ) async {
+      final controller = Oito2UnsavedChangesController();
+      final first = ValueNotifier(false);
+      final second = ValueNotifier(true);
+      addTearDown(first.dispose);
+      addTearDown(second.dispose);
+      Future<void> pumpGuard(ValueNotifier<bool>? dirty) => pumpOito2(
+        tester,
+        Oito2UnsavedChangesScope(
+          controller: controller,
+          child: dirty == null
+              ? const SizedBox()
+              : Oito2UnsavedChangesGuard(
+                  isDirty: dirty,
+                  child: const Text('Page'),
+                ),
+        ),
+      );
+
+      await pumpGuard(first);
+      expect(controller.hasUnsavedChanges, isFalse);
+      first.value = true;
+      await tester.pump();
+      expect(controller.hasUnsavedChanges, isTrue);
+
+      // A new listenable replaces the old one.
+      first.value = false;
+      await pumpGuard(second);
+      expect(controller.hasUnsavedChanges, isTrue);
+      second.value = false;
+      await tester.pump();
+      expect(controller.hasUnsavedChanges, isFalse);
+      first.value = true;
+      await tester.pump();
+      expect(controller.hasUnsavedChanges, isFalse);
+
+      // A guard taken out of the tree leaves the scope.
+      second.value = true;
+      await tester.pump();
+      expect(controller.hasUnsavedChanges, isTrue);
+      await pumpGuard(null);
+      expect(controller.hasUnsavedChanges, isFalse);
+    });
+  });
 }

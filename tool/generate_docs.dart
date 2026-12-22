@@ -32,6 +32,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 
+import 'src/dart_literal.dart';
+
 /// The packages whose public libraries are documented, in display order.
 const _packages = [
   'oito2_ui',
@@ -66,7 +68,12 @@ const _skippedMembers = {
 };
 
 Future<void> main(List<String> args) async {
-  final check = args.contains('--check');
+  if (args.length > 1 || (args.isNotEmpty && args.single != '--check')) {
+    stderr.writeln('Usage: dart run tool/generate_docs.dart [--check]');
+    exitCode = 64;
+    return;
+  }
+  final check = args.isNotEmpty;
   final root = Directory.current.absolute.path;
   final libraries = [
     for (final package in _packages)
@@ -104,7 +111,7 @@ Future<void> main(List<String> args) async {
         continue;
       }
       final entry = _entry(element, _packages[i]);
-      if (entry != null) buffer.writeln('  ${_literal(name)}: $entry,');
+      if (entry != null) buffer.writeln('  ${dartLiteral(name)}: $entry,');
     }
   }
   buffer.writeln('};');
@@ -148,8 +155,8 @@ String? _entry(Element element, String package) {
     List<String> values = const [],
     String signature = '',
   }) =>
-      'ApiEntry(kind: ${_literal(kind)}, package: ${_literal(package)}, '
-      'doc: ${_literal(doc)}, signature: ${_literal(signature)}, '
+      'ApiEntry(kind: ${dartLiteral(kind)}, package: ${dartLiteral(package)}, '
+      'doc: ${dartLiteral(doc)}, signature: ${dartLiteral(signature)}, '
       'constructors: [${constructors.join(', ')}], '
       'properties: [${properties.join(', ')}], '
       'methods: [${methods.join(', ')}], '
@@ -186,8 +193,8 @@ String? _entry(Element element, String package) {
             ? interface.name!
             : '${interface.name}.$name';
         constructors.add(
-          'ApiConstructor(name: ${_literal(title)}, '
-          'doc: ${_literal(_doc(constructor))}, '
+          'ApiConstructor(name: ${dartLiteral(title)}, '
+          'doc: ${dartLiteral(_doc(constructor))}, '
           'isConst: ${constructor.isConst}, '
           'isFactory: ${constructor.isFactory}, '
           'parameters: [${parameters.join(', ')}])',
@@ -231,12 +238,12 @@ String _parameter(FormalParameterElement parameter) {
     final field = parameter.field;
     if (field != null) doc = _doc(field);
   }
-  return 'ApiParameter(name: ${_literal(parameter.name ?? '')}, '
-      'type: ${_literal(_type(parameter.type))}, '
+  return 'ApiParameter(name: ${dartLiteral(parameter.name ?? '')}, '
+      'type: ${dartLiteral(_type(parameter.type))}, '
       'isRequired: ${parameter.isRequired}, '
       'isNamed: ${parameter.isNamed}, '
-      'defaultValue: ${_literal(_defaultValue(parameter))}, '
-      'doc: ${_literal(doc)})';
+      'defaultValue: ${dartLiteral(_defaultValue(parameter))}, '
+      'doc: ${dartLiteral(doc)})';
 }
 
 /// Returns the source of the default value of [parameter], or its value
@@ -310,8 +317,8 @@ List<String> _methods(InstanceElement element) {
 
 /// Returns the `ApiMember(...)` source of [element] named [name].
 String _member(String name, String signature, Element element, {String? doc}) =>
-    'ApiMember(name: ${_literal(name)}, signature: ${_literal(signature)}, '
-    'doc: ${_literal(doc ?? _doc(element))})';
+    'ApiMember(name: ${dartLiteral(name)}, signature: ${dartLiteral(signature)}, '
+    'doc: ${dartLiteral(doc ?? _doc(element))})';
 
 /// Returns `name(parameters) → return type` for [function].
 String _functionSignature(ExecutableElement function) {
@@ -349,14 +356,4 @@ String _doc(Element element) {
       .map((line) => line.trimLeft().replaceFirst(RegExp(r'^/// ?'), ''))
       .join('\n')
       .trim();
-}
-
-/// Returns [text] as a single-quoted Dart string literal.
-String _literal(String text) {
-  final escaped = text
-      .replaceAll(r'\', r'\\')
-      .replaceAll("'", r"\'")
-      .replaceAll(r'$', r'\$')
-      .replaceAll('\n', r'\n');
-  return "'$escaped'";
 }

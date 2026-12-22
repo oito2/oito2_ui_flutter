@@ -6,7 +6,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `goldenMediumDelta` and `goldenMediumTolerance`: a third limit of the golden comparator, which fails a comparison when more than 0.1% of the pixels change by more than 8 out of 255 in some channel, such as a border recolored to a neighboring token (`#E4E4E7` to `#D4D4D8`), which passed before.
+
 ### Changed
+
+- **Breaking:** the `GoldenDiff` record of `measureGoldenDiff` gains a `medium` field, the number of pixels that change by more than `goldenMediumDelta`.
 
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 

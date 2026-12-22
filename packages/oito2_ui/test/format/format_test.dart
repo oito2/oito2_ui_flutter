@@ -263,6 +263,37 @@ void main() {
       expect(find.byIcon(LucideIcons.copy), findsNothing);
     });
 
+    for (final (effect, transition) in [
+      (Oito2SwapEffect.fade, FadeTransition),
+      (Oito2SwapEffect.scale, ScaleTransition),
+      (Oito2SwapEffect.rotate, RotationTransition),
+      (Oito2SwapEffect.flip, Transform),
+    ]) {
+      testWidgets('the ${effect.name} effect animates with its transition', (
+        tester,
+      ) async {
+        for (final swapped in [false, true]) {
+          await pumpOito2(
+            tester,
+            Oito2Swap(
+              swapped: swapped,
+              effect: effect,
+              off: const Text('off'),
+              on: const Text('on'),
+            ),
+          );
+        }
+        await tester.pump(Oito2Motion.normal ~/ 2);
+        expect(
+          find.ancestor(of: find.text('on'), matching: find.byType(transition)),
+          findsWidgets,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('on'), findsOneWidget);
+        expect(find.text('off'), findsNothing);
+      });
+    }
+
     testWidgets('changes instantly when animations are disabled', (
       tester,
     ) async {

@@ -105,6 +105,11 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
     super.initState();
     widget.location.addListener(_onLocation);
     widget.controller.addListener(_onOptionsChanged);
+    if (widget.location.value != _selected.slug) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.location.value = _selected.slug;
+      });
+    }
   }
 
   @override
@@ -134,10 +139,16 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
   void _onOptionsChanged() => setState(() {});
 
   /// Follows an address change: shows the page it names, or the first
-  /// page when it names none.
+  /// page when it names none, and rewrites an address that names no page
+  /// to the slug of the page shown.
   void _onLocation() {
-    final page = _pageAt(widget.location.value);
-    if (page != _selected) _goTo(page, publish: false);
+    final slug = widget.location.value;
+    final page = _pageAt(slug);
+    if (page != _selected) {
+      _goTo(page, publish: page.slug != slug);
+    } else if (page.slug != slug) {
+      widget.location.value = page.slug;
+    }
   }
 
   /// Filters the sidebar pages by [query].
@@ -865,6 +876,10 @@ class _ShowcaseSettings extends StatelessWidget {
         ),
         Oito2PreferencesRow(
           title: const Text('Language'),
+          subtitle: const Text(
+            'Translates the texts of the components; the showcase itself '
+            'stays in English',
+          ),
           control: SegmentedButton<String>(
             showSelectedIcon: false,
             segments: const [

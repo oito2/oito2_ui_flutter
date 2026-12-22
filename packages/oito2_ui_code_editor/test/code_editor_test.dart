@@ -134,6 +134,44 @@ void main() {
     await _dispose(tester);
   }, variant: _linux);
 
+  testWidgets('a new controller replaces the old one', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final first = CodeLineEditingController.fromText('one');
+    final second = CodeLineEditingController.fromText('two\nthree');
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    final changes = <String>[];
+    Future<void> pumpWith(CodeLineEditingController? controller) => _pump(
+      tester,
+      Oito2CodeEditor(controller: controller, onChanged: changes.add),
+    );
+    String value() => tester.getSemantics(find.byType(Oito2CodeEditor)).value;
+
+    await pumpWith(first);
+    expect(value(), 'one');
+    await pumpWith(second);
+    expect(value(), 'two\nthree');
+
+    // The old controller is no longer followed; the new one is.
+    first.text = 'changed';
+    await tester.pump();
+    expect(value(), 'two\nthree');
+    expect(changes, isEmpty);
+    second.text = 'four';
+    await tester.pump();
+    expect(value(), 'four');
+    expect(changes, ['four']);
+
+    // Without a controller the editor owns an empty one.
+    await pumpWith(null);
+    expect(value(), '');
+    second.text = 'five';
+    await tester.pump();
+    expect(value(), '');
+    semantics.dispose();
+    await _dispose(tester);
+  }, variant: _linux);
+
   testWidgets('readOnly blocks edits', (tester) async {
     final controller = CodeLineEditingController.fromText('a\nb');
     addTearDown(controller.dispose);

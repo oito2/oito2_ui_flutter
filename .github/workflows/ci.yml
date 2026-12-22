@@ -125,7 +125,7 @@ jobs:
           key: vnu-jar-26.10.2
       - name: Install the HTML validator
         if: steps.vnu-cache.outputs.cache-hit != 'true'
-        run: npm install --no-save --prefix ~/.cache/vnu vnu-jar@26.10.2
+        run: npm install --no-save --ignore-scripts --prefix ~/.cache/vnu vnu-jar@26.10.2
       - name: Validate the web HTML
         run: |
           java -jar ~/.cache/vnu/node_modules/vnu-jar/build/dist/vnu.jar \

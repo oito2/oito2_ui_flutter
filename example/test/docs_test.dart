@@ -104,6 +104,15 @@ class _MemoryBundle extends CachingAssetBundle {
 
   final Map<String, String> assets;
 
+  /// The number of calls to [loadString].
+  int loads = 0;
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) {
+    loads++;
+    return super.loadString(key, cache: false);
+  }
+
   @override
   Future<ByteData> load(String key) async {
     final text = assets[key];
@@ -283,6 +292,42 @@ final x = 1;
       expect([for (var i = 0; i < 5; i++) list.depthOf(i)], [0, 1, 2, 0, 1]);
     });
 
+    test('nests indented items of the other list kind', () {
+      final bullets =
+          parseMarkdown('- a\n  1. b\n  2. c\n- d').single as MdList;
+      expect(bullets.items, ['a', 'b', 'c', 'd']);
+      expect([for (var i = 0; i < 4; i++) bullets.depthOf(i)], [0, 1, 1, 0]);
+
+      final numbers = parseMarkdown('1. a\n   - b\n2. c').single as MdList;
+      expect(numbers.items, ['a', 'b', 'c']);
+      expect(numbers.ordered, isTrue);
+    });
+
+    test('keeps the first row of a table without a separator row', () {
+      final table = parseMarkdown('| A | B |\n| a --- b | 2 |\n| 3 | 4 |')
+          .single;
+      expect((table as MdTable).header, ['A', 'B']);
+      expect(table.rows, [
+        ['a --- b', '2'],
+        ['3', '4'],
+      ]);
+      final aligned = parseMarkdown('| A |\n| :--- |\n| 1 |').single;
+      expect((aligned as MdTable).rows, [
+        ['1'],
+      ]);
+    });
+
+    test('keeps balanced parentheses in a link target', () {
+      final runs = parseInline(
+        'See [the page](https://en.wikipedia.org/wiki/Foo_(bar)) now.',
+      );
+      expect(
+        runs.singleWhere((r) => r.link != null).link,
+        'https://en.wikipedia.org/wiki/Foo_(bar)',
+      );
+      expect(runs.last.text, ' now.');
+    });
+
     test('splits inline code, bold, links and symbol references', () {
       final runs = parseInline(
         'Use `x`, **bold**, [docs](https://a.b) and [Foo].',
@@ -365,6 +410,28 @@ final x = 1;
       expect(disposed, containsAll(links));
     });
 
+    testWidgets('a Markdown page loads its file once across rebuilds', (
+      tester,
+    ) async {
+      final bundle = _MemoryBundle({'a.md': '# A\n\nText a.'});
+      Widget page(String description) => _app(
+        DefaultAssetBundle(
+          bundle: bundle,
+          child: MarkdownDocPage(
+            title: 'A',
+            description: description,
+            asset: 'a.md',
+          ),
+        ),
+      );
+      await tester.pumpWidget(page('First'));
+      await tester.pump();
+      await tester.pumpWidget(page('Second'));
+      await tester.pump();
+      expect(find.text('Text a.', findRichText: true), findsOneWidget);
+      expect(bundle.loads, 1);
+    });
+
     testWidgets('the changelog page builds a version only when opened', (
       tester,
     ) async {
@@ -382,12 +449,16 @@ final x = 1;
       );
       await tester.pump();
       await tester.pump();
-      expect(find.text('Unreleased'), findsNWidgets(changelogPackages.length));
+      expect(
+        find.text(unreleasedTitle),
+        findsNWidgets(changelogPackages.length),
+      );
       expect(find.text('new in oito2_ui', findRichText: true), findsNothing);
       expect(find.text('old in oito2_ui', findRichText: true), findsNothing);
-      await tester.tap(find.text('Unreleased').first);
+      await tester.tap(find.text(unreleasedTitle).first);
       await tester.pumpAndSettle();
       expect(find.text('new in oito2_ui', findRichText: true), findsOneWidget);
+      expect(find.text(unreleasedNote, findRichText: true), findsOneWidget);
       expect(find.text('old in oito2_ui', findRichText: true), findsNothing);
     });
   });

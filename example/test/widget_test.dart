@@ -221,6 +221,24 @@ void main() {
     expect(find.text('Text scale (applied)'), findsOneWidget);
   });
 
+  for (final (address, slug) in [
+    ('foundation/', 'foundation'),
+    ('no-such-page', null),
+  ]) {
+    testWidgets('the address $address is rewritten to the page shown', (
+      tester,
+    ) async {
+      await pumpShowcase(tester, slug: address);
+      final router = Router.of(
+        tester.element(find.byType(shell.ShowcaseShell)),
+      );
+      expect(
+        router.routeInformationProvider!.value.uri.path,
+        '/${slug ?? showcasePages.first.slug}',
+      );
+    });
+  }
+
   testWidgets('selecting a page in the list shows it', (tester) async {
     await pumpShowcase(tester);
     await _scrollToPage(tester, 'Oito2CheckButton');

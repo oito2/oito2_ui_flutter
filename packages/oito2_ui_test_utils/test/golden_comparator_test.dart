@@ -70,8 +70,8 @@ void main() {
   test('many pixels with a small change pass and are not written', () async {
     await writeGolden();
     final modified = file().lastModifiedSync();
-    // 7 x 7 = 49 pixels, 0.49% of the image, each channel off by 40.
-    final image = await _png(7, color: const ui.Color(0xFFD7D7D7));
+    // 7 x 7 = 49 pixels, 0.49% of the image, each channel off by 6.
+    final image = await _png(7, color: const ui.Color(0xFFF9F9F9));
     for (final enabled in [false, true]) {
       expect(await comparator(enabled: enabled).compare(image, uri), isTrue);
       expect(file().readAsBytesSync(), golden);
@@ -106,6 +106,23 @@ void main() {
     expect(file().readAsBytesSync(), golden);
   });
 
+  test('a surface recolored to a neighboring token fails', () async {
+    await writeGolden();
+    // 5 x 5 = 25 pixels, 0.25% of the image, each channel off by 16, as a
+    // border changed from #E4E4E7 to #D4D4D8.
+    await expectLater(
+      comparator(enabled: false)
+          .compare(await _png(5, color: const ui.Color(0xFFEFEFEF)), uri),
+      throwsA(
+        isA<FlutterError>().having(
+          (error) => error.message,
+          'message',
+          contains('by more than $goldenMediumDelta'),
+        ),
+      ),
+    );
+  });
+
   test('too many pixels with a small change fail', () async {
     await writeGolden();
     // 8 x 8 = 64 pixels, 0.64% of the image, each channel off by 40.
@@ -122,10 +139,22 @@ void main() {
       await _png(3, color: const ui.Color(0xFFD7D7D7)),
       golden,
     );
-    expect(faint, (pixels: 10000, differing: 9, strong: 0, maxDelta: 40));
+    expect(faint, (
+      pixels: 10000,
+      differing: 9,
+      medium: 9,
+      strong: 0,
+      maxDelta: 40,
+    ));
     expect(isWithinGoldenTolerance(faint!), isTrue);
     final dark = await measureGoldenDiff(await _png(3), golden);
-    expect(dark, (pixels: 10000, differing: 9, strong: 9, maxDelta: 255));
+    expect(dark, (
+      pixels: 10000,
+      differing: 9,
+      medium: 9,
+      strong: 9,
+      maxDelta: 255,
+    ));
     expect(isWithinGoldenTolerance(dark!), isFalse);
   });
 

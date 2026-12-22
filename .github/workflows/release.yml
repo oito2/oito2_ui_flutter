@@ -23,9 +23,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Only a commit of main whose CI passed is released.
+  verify:
+    name: Check the tag and its CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # Reads the CI runs of the tagged commit.
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Check the tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a vX.Y.Z tag."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: ./.github/actions/require-ci
+        with:
+          tag: ${{ env.TAG }}
+
   build-linux:
     name: Build the Linux showcase
     if: github.event_name == 'push'
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -65,6 +91,7 @@ jobs:
 
   build-windows:
     name: Build the Windows showcase
+    needs: verify
     runs-on: windows-latest
     timeout-minutes: 45
     permissions:
@@ -72,13 +99,6 @@ jobs:
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - name: Check the tag
-        shell: bash
-        run: |
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::'$TAG' is not a vX.Y.Z tag."
-            exit 1
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ env.TAG }}
@@ -117,6 +137,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write # Creates the release and uploads its assets.
+      id-token: write # Signs the provenance attestation.
+      attestations: write # Stores the provenance attestation.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -129,6 +151,11 @@ jobs:
           path: dist
       - name: Write the checksums
         run: cat dist/linux.sha256 dist/windows.sha256 > dist/SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.zip
       - name: Write the release notes
         env:
           TAG: ${{ github.ref_name }}
@@ -147,7 +174,9 @@ jobs:
             echo "\`oito2_ui_example-${TAG#v}-windows-x64.zip\` is the showcase app for x86-64 Windows 10 and later."
             echo "Extract it and run \`oito2_ui_example.exe\` from its folder."
             echo
-            echo "\`SHA256SUMS\` has the checksums of both archives."
+            echo "\`SHA256SUMS\` has the checksums of both archives. Each archive also has a build"
+            echo "provenance attestation, checked with"
+            echo "\`gh attestation verify <archive> --repo ${GITHUB_REPOSITORY}\`."
           } > release-notes.md
       - name: Create the release
         env:
@@ -165,6 +194,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write # Uploads assets and edits the release notes.
+      id-token: write # Signs the provenance attestation.
+      attestations: write # Stores the provenance attestation.
     env:
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
@@ -181,6 +212,9 @@ jobs:
           zip="$(cd dist && ls ./*.zip)"
           grep -v -- "${zip#./}\$" old/SHA256SUMS > dist/SHA256SUMS || true
           cat dist/windows.sha256 >> dist/SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.zip
       - name: Write the release notes
         run: |
           gh release view "$TAG" --json body --jq .body > release-notes.md
@@ -190,7 +224,8 @@ jobs:
               echo "## Showcase for Windows"
               echo
               echo "\`oito2_ui_example-${TAG#v}-windows-x64.zip\` is the showcase app for x86-64 Windows 10 and later."
-              echo "Extract it and run \`oito2_ui_example.exe\` from its folder. \`SHA256SUMS\` has its checksum."
+              echo "Extract it and run \`oito2_ui_example.exe\` from its folder. \`SHA256SUMS\` has its checksum,"
+              echo "and \`gh attestation verify <archive> --repo ${GITHUB_REPOSITORY}\` checks its build provenance."
             } >> release-notes.md
           fi
       - name: Update the release

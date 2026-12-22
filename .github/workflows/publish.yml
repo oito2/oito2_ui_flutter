@@ -24,12 +24,17 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      actions: read # Reads the CI runs of the tagged commit.
     outputs:
       directory: ${{ steps.tag.outputs.directory }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Only a commit of main whose CI passed is published.
+      - uses: ./.github/actions/require-ci
+        with:
+          tag: ${{ github.ref_name }}
       # The tag must name a package of packages/ and the version in its
       # pubspec.yaml, which its CHANGELOG must have a section for.
       - name: Check the tag against the pubspec and the CHANGELOG

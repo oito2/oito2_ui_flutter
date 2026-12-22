@@ -102,7 +102,9 @@ int _indent(String line) => line.length - line.trimLeft().length;
 
 /// Parses the Markdown subset the showcase documents use: headings,
 /// paragraphs, bulleted and numbered lists (nested by indenting items two
-/// spaces per level), fenced code, pipe tables and quotes. Inline formatting is left in the texts for the renderer.
+/// spaces per level, with items of the other kind allowed in a nested
+/// level), fenced code, pipe tables (with or without a separator row) and
+/// quotes. Inline formatting is left in the texts for the renderer.
 List<MdBlock> parseMarkdown(String source) {
   final lines = source.replaceAll('\r\n', '\n').split('\n');
   final blocks = <MdBlock>[];
@@ -117,6 +119,7 @@ List<MdBlock> parseMarkdown(String source) {
   final heading = RegExp(r'^(#{1,4})\s+(.*)$');
   final bullet = RegExp(r'^\s*[-*]\s+(.*)$');
   final numbered = RegExp(r'^\s*\d+\.\s+(.*)$');
+  final separator = RegExp(r'^\s*\|?\s*:?-{3,}');
   var i = 0;
   while (i < lines.length) {
     final line = lines[i];
@@ -157,8 +160,8 @@ List<MdBlock> parseMarkdown(String source) {
       final header = cells(trimmed);
       final rows = <List<String>>[];
       i++;
-      // The separator row under the header.
-      if (i < lines.length && lines[i].contains('---')) i++;
+      // The separator row under the header, when there is one.
+      if (i < lines.length && separator.hasMatch(lines[i])) i++;
       while (i < lines.length && lines[i].trim().startsWith('|')) {
         rows.add(cells(lines[i]));
         i++;
@@ -180,12 +183,17 @@ List<MdBlock> parseMarkdown(String source) {
     if (isBullet || numbered.hasMatch(line)) {
       flushParagraph();
       final pattern = isBullet ? bullet : numbered;
+      final other = isBullet ? numbered : bullet;
       final items = <String>[];
       final depths = <int>[];
       final baseIndent = _indent(line);
       while (i < lines.length) {
         final current = lines[i];
-        if (pattern.firstMatch(current) case final match?) {
+        // An indented item of the other kind nests inside the list.
+        final item =
+            pattern.firstMatch(current) ??
+            (_indent(current) > baseIndent ? other.firstMatch(current) : null);
+        if (item case final match?) {
           items.add(match.group(1)!.trim());
           // Every two spaces of indentation past the first item nest one
           // level deeper, at most one level below the previous item.
@@ -241,11 +249,12 @@ class MdInline {
 }
 
 /// Splits inline Markdown into runs: `` `code` ``, `**bold**`, `*italic*`,
-/// `[text](url)` links, and `[Symbol]` references of doc comments, which
+/// `[text](url)` links (whose URL may hold one level of balanced
+/// parentheses), and `[Symbol]` references of doc comments, which
 /// show as code.
 List<MdInline> parseInline(String text) {
   final pattern = RegExp(
-    r'`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)]+)\)|\[([A-Za-z_][\w.<>?, ]*)\]',
+    r'`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\[([A-Za-z_][\w.<>?, ]*)\]',
   );
   final runs = <MdInline>[];
   var position = 0;

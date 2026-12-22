@@ -27,7 +27,8 @@ class ShowcaseLocation extends ValueNotifier<String> {
   ShowcaseLocation([super.slug = '']);
 }
 
-/// Reads the page slug from the address path, as in `#/check-button`.
+/// Reads the page slug from the address path, as in `#/check-button`,
+/// without leading or trailing slashes.
 class ShowcaseRouteParser extends RouteInformationParser<String> {
   /// Creates the parser.
   const ShowcaseRouteParser();
@@ -35,7 +36,7 @@ class ShowcaseRouteParser extends RouteInformationParser<String> {
   @override
   Future<String> parseRouteInformation(RouteInformation routeInformation) =>
       SynchronousFuture(
-        routeInformation.uri.path.replaceFirst(RegExp('^/+'), ''),
+        routeInformation.uri.path.replaceAll(RegExp(r'^/+|/+$'), ''),
       );
 
   @override

@@ -15,12 +15,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build the web showcase
+  # A CI run that finishes after a newer one would publish an older commit
+  # over a newer one: only main's head is published.
+  check:
+    name: Check the commit is main's head
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      current: ${{ steps.head.outputs.current }}
+    steps:
+      - name: Compare the commit with main's head
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          head="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          if [[ "$head" == "$SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$SHA is no longer main's head ($head); its showcase is not published."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: Build the web showcase
+    needs: check
+    if: needs.check.outputs.current == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

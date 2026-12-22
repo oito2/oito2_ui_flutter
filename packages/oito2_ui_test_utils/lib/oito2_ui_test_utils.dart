@@ -22,9 +22,11 @@
 /// ## Updating goldens
 ///
 /// The comparator accepts anti-aliasing noise: up to [goldenTolerance] of
-/// the pixels may differ, and up to [goldenStrongTolerance] may differ by
-/// more than [goldenStrongDelta] in some channel. A few pixels that change
-/// strongly, such as a moved dot or a recolored icon, fail the test.
+/// the pixels may differ, up to [goldenMediumTolerance] may differ by more
+/// than [goldenMediumDelta] in some channel, and up to
+/// [goldenStrongTolerance] by more than [goldenStrongDelta]. A few pixels
+/// that change strongly, such as a moved dot or a recolored icon, and a
+/// line or surface recolored to a neighboring token fail the test.
 ///
 /// `flutter test --update-goldens` rewrites every golden, including the
 /// ones that only differ by anti-aliasing noise. To rewrite only the

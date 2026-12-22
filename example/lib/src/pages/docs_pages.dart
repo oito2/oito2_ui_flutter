@@ -32,7 +32,7 @@ const changelogPackages = [
 ];
 
 /// A documentation page built from the Markdown file at [asset].
-class MarkdownDocPage extends StatelessWidget {
+class MarkdownDocPage extends StatefulWidget {
   /// Creates a page for the Markdown [asset].
   const MarkdownDocPage({
     super.key,
@@ -51,12 +51,34 @@ class MarkdownDocPage extends StatelessWidget {
   final String asset;
 
   @override
+  State<MarkdownDocPage> createState() => _MarkdownDocPageState();
+}
+
+/// Loads the Markdown file once, and again only when the asset changes.
+class _MarkdownDocPageState extends State<MarkdownDocPage> {
+  Future<String>? _source;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _source ??= DefaultAssetBundle.of(context).loadString(widget.asset);
+  }
+
+  @override
+  void didUpdateWidget(MarkdownDocPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.asset != widget.asset) {
+      _source = DefaultAssetBundle.of(context).loadString(widget.asset);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FutureBuilder<String>(
-      future: DefaultAssetBundle.of(context).loadString(asset),
+      future: _source,
       builder: (context, snapshot) => DocPage(
-        title: title,
-        description: description,
+        title: widget.title,
+        description: widget.description,
         children: [
           if (snapshot.data case final source?)
             ...markdownWidgets(source)
@@ -135,13 +157,30 @@ class _ChangelogPageState extends State<ChangelogPage> {
 /// under it.
 typedef _ChangelogVersion = ({String title, List<MdBlock> blocks});
 
+/// The title of the `[Unreleased]` section of a changelog.
+const unreleasedTitle = 'Unreleased (in development)';
+
+/// The note at the top of the `[Unreleased]` section of a changelog.
+const unreleasedNote =
+    'These changes are on the main branch, which this showcase runs, but '
+    'not yet on pub.dev: they ship in the next release.';
+
 /// Returns the versions of the changelog [source], in order; the blocks
-/// before the first `##` heading are left out.
+/// before the first `##` heading are left out. The `[Unreleased]` section
+/// gets [unreleasedTitle] and starts with [unreleasedNote].
 List<_ChangelogVersion> _changelogVersions(String source) {
   final versions = <_ChangelogVersion>[];
   for (final block in parseMarkdown(source)) {
     if (block case MdHeading(level: 2, :final text)) {
-      versions.add((title: headingText(text), blocks: []));
+      final title = headingText(text);
+      versions.add(
+        title.toLowerCase() == 'unreleased'
+            ? (
+                title: unreleasedTitle,
+                blocks: [const MdParagraph('*$unreleasedNote*')],
+              )
+            : (title: title, blocks: []),
+      );
     } else if (versions.isNotEmpty) {
       versions.last.blocks.add(block);
     }

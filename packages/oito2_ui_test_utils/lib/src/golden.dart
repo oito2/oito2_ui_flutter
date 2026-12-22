@@ -25,9 +25,20 @@ import 'package:flutter_test/flutter_test.dart';
 /// absorbing anti-aliasing differences between machines.
 ///
 /// A pixel differs when any of its RGBA channels changes. The comparison
-/// also limits the pixels that differ strongly: see [goldenStrongDelta] and
+/// also limits the pixels that differ visibly and strongly: see
+/// [goldenMediumDelta], [goldenMediumTolerance], [goldenStrongDelta] and
 /// [goldenStrongTolerance].
 const double goldenTolerance = 0.005;
+
+/// The change of one RGBA channel, out of 255, above which a pixel differs
+/// visibly: anti-aliasing noise between machines moves channels by a few
+/// steps, while a design token changed to a neighboring color, such as a
+/// border from `#E4E4E7` to `#D4D4D8`, moves them by more.
+const int goldenMediumDelta = 8;
+
+/// The largest share of visibly differing pixels a golden comparison
+/// accepts: a recolored line or surface, even a thin one, goes beyond it.
+const double goldenMediumTolerance = 0.001;
 
 /// The change of one RGBA channel, out of 255, above which a pixel differs
 /// strongly: anti-aliasing noise moves channels by less, while a recolored
@@ -163,6 +174,10 @@ typedef GoldenDiff = ({
   int differing,
 
   /// The number of pixels where some RGBA channel differs by more than
+  /// [goldenMediumDelta].
+  int medium,
+
+  /// The number of pixels where some RGBA channel differs by more than
   /// [goldenStrongDelta].
   int strong,
 
@@ -171,10 +186,12 @@ typedef GoldenDiff = ({
 });
 
 /// Returns whether [diff] is within the tolerance of a golden comparison:
-/// at most [goldenTolerance] of the pixels differ and at most
+/// at most [goldenTolerance] of the pixels differ, at most
+/// [goldenMediumTolerance] differ visibly and at most
 /// [goldenStrongTolerance] differ strongly.
 bool isWithinGoldenTolerance(GoldenDiff diff) =>
     diff.differing <= diff.pixels * goldenTolerance &&
+    diff.medium <= diff.pixels * goldenMediumTolerance &&
     diff.strong <= diff.pixels * goldenStrongTolerance;
 
 /// Returns how the PNG image [test] differs from the PNG image [master],
@@ -187,6 +204,7 @@ Future<GoldenDiff?> measureGoldenDiff(Uint8List test, Uint8List master) async {
     final pa = (await a.toByteData())!.buffer.asUint8List();
     final pb = (await b.toByteData())!.buffer.asUint8List();
     var differing = 0;
+    var medium = 0;
     var strong = 0;
     var maxDelta = 0;
     for (var i = 0; i < pa.length; i += 4) {
@@ -197,12 +215,14 @@ Future<GoldenDiff?> measureGoldenDiff(Uint8List test, Uint8List master) async {
       }
       if (delta == 0) continue;
       differing++;
+      if (delta > goldenMediumDelta) medium++;
       if (delta > goldenStrongDelta) strong++;
       if (delta > maxDelta) maxDelta = delta;
     }
     return (
       pixels: a.width * a.height,
       differing: differing,
+      medium: medium,
       strong: strong,
       maxDelta: maxDelta,
     );
@@ -228,6 +248,9 @@ String _describe(GoldenDiff diff) {
       '${(count / diff.pixels * 100).toStringAsFixed(3)}%';
   return '${diff.differing} pixels differ (${percent(diff.differing)}, '
       'limit ${(goldenTolerance * 100).toStringAsFixed(3)}%), '
+      '${diff.medium} by more than $goldenMediumDelta '
+      '(${percent(diff.medium)}, limit '
+      '${(goldenMediumTolerance * 100).toStringAsFixed(3)}%), '
       '${diff.strong} by more than $goldenStrongDelta '
       '(${percent(diff.strong)}, limit '
       '${(goldenStrongTolerance * 100).toStringAsFixed(3)}%); '
@@ -235,8 +258,9 @@ String _describe(GoldenDiff diff) {
 }
 
 /// A [LocalFileComparator] that passes when at most [goldenTolerance] of
-/// the pixels differ and at most [goldenStrongTolerance] differ strongly,
-/// as [isWithinGoldenTolerance] tells.
+/// the pixels differ, at most [goldenMediumTolerance] differ visibly and
+/// at most [goldenStrongTolerance] differ strongly, as
+/// [isWithinGoldenTolerance] tells.
 ///
 /// A comparison beyond the tolerance throws a [FlutterError] with the
 /// failure output and the measured difference, and one against a missing
