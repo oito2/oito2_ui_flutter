@@ -85,7 +85,7 @@ class _Oito2RatingState extends State<Oito2Rating> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final locale = Localizations.maybeLocaleOf(context)?.toString();
+    final locale = numberLocaleOf(context);
     _wholeFormat = NumberFormat.decimalPatternDigits(
       locale: locale,
       decimalDigits: 0,

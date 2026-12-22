@@ -181,7 +181,7 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
   void _updateFormat() {
     _formatLocale = Localizations.maybeLocaleOf(context);
     final format = _format = NumberFormat.decimalPatternDigits(
-      locale: _formatLocale?.toString(),
+      locale: numberLocaleOf(context),
       decimalDigits: widget.decimals,
     );
     _filter = _filterOf(format);

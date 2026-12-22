@@ -426,7 +426,7 @@ class _SidebarEntry extends StatelessWidget {
     final iconColor = selected ? accent : scheme.onSurfaceVariant;
     final height = padsTapTargets(context) ? Oito2Sizes.minTouchTarget : 36.0;
     final count = item.count ?? 0;
-    final countText = count > 0 ? '$count' : null;
+    final countText = count > 0 ? formatInteger(context, count) : null;
 
     Widget icon = IconTheme.merge(
       data: IconThemeData(color: iconColor, size: Oito2Sizes.iconSizeLarge),

@@ -267,7 +267,7 @@ class _PageButton extends StatelessWidget {
           foregroundColor: current ? fill.onFill : scheme.onSurface,
         ),
         child: Text(
-          '$page',
+          formatInteger(context, page),
           style: const TextStyle(fontFeatures: Oito2Typography.tabularFigures),
         ),
       ),

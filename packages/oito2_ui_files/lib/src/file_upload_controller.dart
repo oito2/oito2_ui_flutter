@@ -54,16 +54,21 @@ class Oito2RejectedFile {
 /// Whether [file] is one of the [accept]ed types.
 ///
 /// A type group matches when the file name ends with one of its
-/// `extensions` (ignoring case and a leading dot), or when the file's MIME
-/// type is one of its `mimeTypes` or `webWildCards`, where `image/*`
-/// matches every image type. No groups, or a group with none of those
-/// lists, accept every file.
+/// `extensions` (ignoring case and a leading dot), such as `gz` or
+/// `tar.gz`, or when the file's MIME type is one of its `mimeTypes` or
+/// `webWildCards`, where `image/*` matches every image type. No groups,
+/// or a group with none of those lists and no `uniformTypeIdentifiers`,
+/// accept every file. A group with only `uniformTypeIdentifiers`, the
+/// Apple type names, accepts every file on macOS, whose own file dialog
+/// filters by them, and no file elsewhere.
+///
+/// These checks help the user pick the right files; a server that
+/// receives the files must validate them again.
 bool oito2FileMatchesTypes(XFile file, List<XTypeGroup> accept) {
   if (accept.isEmpty) return true;
   final name = file.name.toLowerCase();
-  final dot = name.lastIndexOf('.');
-  final extension = dot < 0 ? null : name.substring(dot + 1);
   final mime = file.mimeType?.toLowerCase();
+  final macOS = !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
   bool mimeMatches(String pattern) {
     final wanted = pattern.toLowerCase();
     if (mime == null) return false;
@@ -76,10 +81,14 @@ bool oito2FileMatchesTypes(XFile file, List<XTypeGroup> accept) {
   for (final group in accept) {
     final extensions = group.extensions ?? const [];
     final mimeTypes = [...?group.mimeTypes, ...?group.webWildCards];
-    if (extensions.isEmpty && mimeTypes.isEmpty) return true;
+    if (extensions.isEmpty && mimeTypes.isEmpty) {
+      final appleOnly = group.uniformTypeIdentifiers?.isNotEmpty ?? false;
+      if (!appleOnly || macOS) return true;
+      continue;
+    }
     for (final wanted in extensions) {
       final clean = wanted.toLowerCase().replaceFirst(RegExp(r'^\.'), '');
-      if (clean == extension) return true;
+      if (clean.isNotEmpty && name.endsWith('.$clean')) return true;
     }
     if (mimeTypes.any(mimeMatches)) return true;
   }
@@ -96,6 +105,9 @@ bool oito2FileMatchesTypes(XFile file, List<XTypeGroup> accept) {
 ///
 /// [add] keeps the files that pass the checks and lists the others in
 /// [rejected], which holds the refusals of the last [add] only.
+///
+/// These checks help the user; a server that receives the files must
+/// validate them again.
 class Oito2FileUploadController extends ChangeNotifier {
   /// Creates a controller holding [files] at first, unchecked.
   ///

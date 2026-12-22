@@ -492,10 +492,18 @@ class TableHeader<R> extends StatelessWidget {
                             semanticLabel: strings.resizeColumn(
                               columns[i].label,
                             ),
-                            value: '${widths[i].round()}',
-                            increasedValue: '${(widths[i] + step).round()}',
-                            decreasedValue:
-                                '${math.max(columns[i].width.resizeMin, widths[i] - step).round()}',
+                            value: formatInteger(context, widths[i]),
+                            increasedValue: formatInteger(
+                              context,
+                              widths[i] + step,
+                            ),
+                            decreasedValue: formatInteger(
+                              context,
+                              math.max(
+                                columns[i].width.resizeMin,
+                                widths[i] - step,
+                              ),
+                            ),
                             onIncrease: () {
                               onResize(i, rtl ? -step : step);
                               onResizeEnd(i);

@@ -189,7 +189,7 @@ class _Oito2FileUploadState extends State<Oito2FileUpload> {
             ),
             trailing: IconButton(
               onPressed: controller.clearRejected,
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              tooltip: Oito2Localizations.of(context).close,
               icon: const Icon(LucideIcons.x),
             ),
           ),

@@ -420,6 +420,11 @@ void main() {
   });
 
   group('Oito2TimeEntry', () {
+    test('parseTime refuses text longer than 32 characters', () {
+      expect(Oito2TimeEntry.parseTime('${' ' * 40}9:30'), isNull);
+      expect(Oito2TimeEntry.parseTime('9:30${' ' * 20}'), isNotNull);
+    });
+
     test('parseTime reads a day period before the time', () {
       expect(
         Oito2TimeEntry.parseTime('오후 9:30', am: '오전', pm: '오후'),

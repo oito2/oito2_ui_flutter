@@ -163,7 +163,7 @@ class _Oito2ColorPickerState extends State<Oito2ColorPicker> {
           _ChannelSlider(
             label: strings.hue,
             value: _hsv.hue / 360,
-            format: (v) => '${(v * 360).round()}°',
+            format: (v) => '${formatInteger(context, v * 360)}°',
             colors: [
               for (var h = 0; h <= 360; h += 60)
                 HSVColor.fromAHSV(1, h.toDouble(), 1, 1).toColor(),
@@ -175,7 +175,7 @@ class _Oito2ColorPickerState extends State<Oito2ColorPicker> {
             _ChannelSlider(
               label: strings.opacity,
               value: _hsv.alpha,
-              format: (v) => '${(v * 100).round()}%',
+              format: (v) => formatPercent(context, v),
               colors: [opaque.withValues(alpha: 0), opaque],
               checkerboard: true,
               thumb: color,

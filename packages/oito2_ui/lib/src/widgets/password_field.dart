@@ -316,6 +316,7 @@ class _Oito2PasswordFieldState extends State<Oito2PasswordField>
           enabled: widget.enabled,
           obscureText: !_visible,
           enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
           autocorrect: false,
           keyboardType: TextInputType.visiblePassword,
           autofillHints: widget.autofillHints,

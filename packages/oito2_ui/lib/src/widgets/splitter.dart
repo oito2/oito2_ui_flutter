@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
 import 'resize_handle.dart';
+import 'widget_helpers.dart';
 
 /// One pane of an [Oito2Splitter].
 @immutable
@@ -234,7 +235,7 @@ class _Oito2SplitterState extends State<Oito2Splitter> {
   Widget _handle(BuildContext context, int i, bool rtl) {
     final strings = Oito2Localizations.of(context);
     String label(double size) =>
-        '${(_available <= 0 ? 0 : size / _available * 100).round()}%';
+        formatPercent(context, _available <= 0 ? 0 : size / _available);
     final step = widget.keyboardStep;
     return ResizeHandle(
       axis: widget.axis,

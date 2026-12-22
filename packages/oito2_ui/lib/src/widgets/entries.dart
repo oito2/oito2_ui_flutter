@@ -463,12 +463,14 @@ class Oito2TimeEntry extends StatefulWidget {
   /// (case-insensitive), `am`/`pm`, or the letters a/p.
   ///
   /// Without a marker the hour must be 0 to 23; with one, 1 to 12. Returns
-  /// null for anything else.
+  /// null for anything else, including text longer than 32 characters.
   static TimeOfDay? parseTime(
     String text, {
     String am = 'AM',
     String pm = 'PM',
   }) {
+    // No time is that long, and the pattern would backtrack over it.
+    if (text.length > 32) return null;
     final match = _timePattern.firstMatch(text);
     if (match == null) return null;
     final prefix = match.group(1)!.toLowerCase();

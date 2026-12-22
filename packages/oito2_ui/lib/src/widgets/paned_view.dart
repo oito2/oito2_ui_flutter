@@ -301,13 +301,17 @@ class _Oito2PanedViewState extends State<Oito2PanedView>
             onToggle: collapsible ? () => _setCollapsed(!collapsed) : null,
             semanticLabel:
                 widget.resizeLabel ?? Oito2Localizations.of(context).resizePane,
-            value: collapsed ? '0' : '${fullSize.round()}',
-            increasedValue: collapsed
-                ? '${fullSize.round()}'
-                : '${_clamp(fullSize + step).round()}',
-            decreasedValue: collapsed || (collapsible && atMinimum)
-                ? '0'
-                : '${_clamp(fullSize - step).round()}',
+            value: formatInteger(context, collapsed ? 0 : fullSize),
+            increasedValue: formatInteger(
+              context,
+              collapsed ? fullSize : _clamp(fullSize + step),
+            ),
+            decreasedValue: formatInteger(
+              context,
+              collapsed || (collapsible && atMinimum)
+                  ? 0
+                  : _clamp(fullSize - step),
+            ),
             onIncrease: _increase,
             onDecrease: _decrease,
           );

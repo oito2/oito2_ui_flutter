@@ -518,7 +518,7 @@ class _SheetFrameState extends State<_SheetFrame>
         child: Center(child: ExcludeSemantics(child: pill)),
       );
     }
-    String percent(int index) => '${(snaps[index] * 100).round()}%';
+    String percent(int index) => formatPercent(context, snaps[index]);
     void up() => _setSnap(_snap + 1);
     void down() => _setSnap(_snap - 1);
     return Semantics(

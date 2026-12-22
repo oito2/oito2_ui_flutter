@@ -17,10 +17,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oito2_ui/oito2_ui.dart' show LucideIcons;
+import 'package:oito2_ui/oito2_ui.dart' show LucideIcons, Oito2Localizations;
 import 'package:oito2_ui_files/oito2_ui_files.dart';
 import 'package:oito2_ui_files/src/drop_hit_test.dart';
 import 'package:oito2_ui_files/src/drop_target_io.dart' show dropExistingFiles;
@@ -198,6 +200,22 @@ void main() {
         ]),
         isTrue,
       );
+    });
+
+    test('extensions with a dot match the end of the name', () {
+      const archives = XTypeGroup(extensions: ['tar.gz', '.TGZ']);
+      expect(oito2FileMatchesTypes(_file('a.tar.gz', 1), [archives]), isTrue);
+      expect(oito2FileMatchesTypes(_file('b.tgz', 1), [archives]), isTrue);
+      expect(oito2FileMatchesTypes(_file('c.gz', 1), [archives]), isFalse);
+      expect(oito2FileMatchesTypes(_file('tar.gz', 1), [archives]), isFalse);
+    });
+
+    test('a group with only Apple type names matches only on macOS', () {
+      const apple = XTypeGroup(uniformTypeIdentifiers: ['public.image']);
+      expect(oito2FileMatchesTypes(_file('a.pdf', 1), [apple]), isFalse);
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      expect(oito2FileMatchesTypes(_file('a.pdf', 1), [apple]), isTrue);
     });
 
     test('no groups, or a group without filters, accept every file', () {
@@ -683,4 +701,63 @@ void main() {
       expect(saves, [true]);
     });
   });
+
+  testWidgets('the close button of the refused files uses the kit texts', (
+    tester,
+  ) async {
+    final controller = Oito2FileUploadController(accept: const [_images]);
+    addTearDown(controller.dispose);
+    await pumpOito2(
+      tester,
+      Builder(
+        builder: (context) => Localizations.override(
+          context: context,
+          locale: const Locale('pt', 'BR'),
+          delegates: const [
+            Oito2Localizations.delegate,
+            _EnglishMaterial(),
+            _EnglishWidgets(),
+          ],
+          child: SizedBox(
+            width: 400,
+            child: Oito2FileUpload(controller: controller),
+          ),
+        ),
+      ),
+    );
+    await tester.runAsync(() => controller.add([_file('notes.pdf', 10)]));
+    await tester.pump();
+    expect(find.byTooltip('Fechar'), findsOneWidget);
+  });
+}
+
+/// Loads the English Material texts for any locale, so the app's own
+/// locale reaches only the kit texts.
+class _EnglishMaterial extends LocalizationsDelegate<MaterialLocalizations> {
+  const _EnglishMaterial();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      DefaultMaterialLocalizations.load(locale);
+
+  @override
+  bool shouldReload(_EnglishMaterial old) => false;
+}
+
+/// Loads the English widget texts for any locale.
+class _EnglishWidgets extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _EnglishWidgets();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      DefaultWidgetsLocalizations.load(locale);
+
+  @override
+  bool shouldReload(_EnglishWidgets old) => false;
 }

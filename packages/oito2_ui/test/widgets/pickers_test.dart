@@ -288,6 +288,12 @@ void main() {
   });
 
   group('Oito2PasswordField', () {
+    testWidgets('the keyboard does not learn the password', (tester) async {
+      await pumpOito2(tester, const Oito2PasswordField(labelText: 'Password'));
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.enableIMEPersonalizedLearning, isFalse);
+    });
+
     testWidgets('the eye button shows and hides the text', (tester) async {
       await pumpOito2(tester, const Oito2PasswordField(labelText: 'Password'));
       bool obscured() =>
@@ -333,6 +339,42 @@ void main() {
   });
 
   group('Oito2PinEntry', () {
+    testWidgets('Ctrl+V pastes the code on the clipboard', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async => call.method == 'Clipboard.getData'
+            ? <String, Object?>{'text': ' 12-34 56'}
+            : null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final completed = <String>[];
+      await pumpOito2(
+        tester,
+        Center(child: Oito2PinEntry(length: 4, onCompleted: completed.add)),
+      );
+      await tester.tap(find.byType(Oito2PinEntry));
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      expect(completed, ['1234']);
+      for (final digit in ['1', '2', '3', '4']) {
+        expect(find.text(digit), findsOneWidget);
+      }
+    });
+
+    testWidgets('the keyboard does not learn the code', (tester) async {
+      await pumpOito2(tester, const Center(child: Oito2PinEntry(length: 4)));
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.enableIMEPersonalizedLearning, isFalse);
+    });
+
     testWidgets('fills the cells, completes and gives up the focus', (
       tester,
     ) async {

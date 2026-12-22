@@ -42,6 +42,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2UnsavedChangesGuard`: an error thrown by `onSave` is reported through `FlutterError.reportError` and keeps the user on the page, as a failed save does, instead of escaping as an unhandled error.
 - `Oito2Toaster`: a toast whose exit animation was cut short, such as when `maxVisible` dropped meanwhile, no longer holds its place forever once it shows again.
 - `Oito2WindowScope`: turning the resize edges on or off, such as when the window controller arrives after the first frame, keeps the state of the app below; a failure to set the decoration mode is reported through `FlutterError.reportError`.
+- `Oito2PinEntry`: Ctrl+V (Cmd+V on macOS) pastes the code on the clipboard, as the docs say; before, the shortcut did nothing because the field offers no text selection.
+- `Oito2NumberEntry` and `Oito2Rating` build in a locale `intl` has no number data for, with English number formats, instead of throwing.
+- Numbers shown by the kit follow the locale: page numbers of `Oito2Pagination`, the sidebar counts, the hue and opacity of `Oito2ColorPicker`, and the accessibility values of `Oito2Splitter`, `Oito2PanedView`, the table column resize handles and the bottom sheet snap points (such as `1.000` and `50 %`).
+- `Oito2PasswordField` and `Oito2PinEntry` ask the keyboard not to learn what is typed.
+- `Oito2TimeEntry.parseTime` returns null for text longer than 32 characters, which no time is, without running the pattern over it.
 - `Oito2ContextMenuRegion` and `Oito2SegmentedEntry` dispose the focus nodes and controllers of removed items or segments after the frame, since the widgets of that frame may still hold them.
 
 ### Removed

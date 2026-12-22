@@ -15,6 +15,8 @@
 
 import '../theme/extensions/shape_theme.dart';
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -190,6 +192,26 @@ class _Oito2PinEntryState extends State<Oito2PinEntry>
     }
   }
 
+  /// Fills the cells with the code on the clipboard: its digits for a
+  /// numeric entry, or else its characters without spaces, up to
+  /// [Oito2PinEntry.length]. The field doesn't offer text selection, so
+  /// the paste shortcut lands here instead of in the field.
+  Future<void> _paste() async {
+    if (!widget.enabled) return;
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    if (text == null || !mounted || !widget.enabled) return;
+    final filtered = widget.numeric
+        ? text.replaceAll(RegExp(r'\D'), '')
+        : text.replaceAll(RegExp(r'\s'), '');
+    final code = filtered.characters.take(widget.length).toString();
+    if (code.isEmpty) return;
+    _controller.value = TextEditingValue(
+      text: code,
+      selection: TextSelection.collapsed(offset: code.length),
+    );
+    _onChanged(code);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -248,31 +270,42 @@ class _Oito2PinEntryState extends State<Oito2PinEntry>
       label:
           widget.semanticLabel ??
           Oito2Localizations.of(context).codeEntry(widget.length),
-      child: TextField(
-        controller: _controller,
-        focusNode: _focusNode,
-        autofocus: widget.autofocus,
-        enabled: widget.enabled,
-        obscureText: widget.obscure,
-        showCursor: false,
-        enableInteractiveSelection: false,
-        enableSuggestions: false,
-        autocorrect: false,
-        autofillHints: const [AutofillHints.oneTimeCode],
-        keyboardType: widget.numeric
-            ? TextInputType.number
-            : TextInputType.visiblePassword,
-        inputFormatters: [
-          if (widget.numeric)
-            FilteringTextInputFormatter.digitsOnly
-          else
-            FilteringTextInputFormatter.deny(RegExp(r'\s')),
-          LengthLimitingTextInputFormatter(widget.length),
-        ],
-        onChanged: _onChanged,
-        style: const TextStyle(color: clear, fontSize: 1),
-        cursorColor: clear,
-        decoration: bareInputDecoration(),
+      child: Actions(
+        actions: {
+          PasteTextIntent: CallbackAction<PasteTextIntent>(
+            onInvoke: (_) {
+              unawaited(_paste());
+              return null;
+            },
+          ),
+        },
+        child: TextField(
+          controller: _controller,
+          focusNode: _focusNode,
+          autofocus: widget.autofocus,
+          enabled: widget.enabled,
+          obscureText: widget.obscure,
+          showCursor: false,
+          enableInteractiveSelection: false,
+          enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
+          autocorrect: false,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          keyboardType: widget.numeric
+              ? TextInputType.number
+              : TextInputType.visiblePassword,
+          inputFormatters: [
+            if (widget.numeric)
+              FilteringTextInputFormatter.digitsOnly
+            else
+              FilteringTextInputFormatter.deny(RegExp(r'\s')),
+            LengthLimitingTextInputFormatter(widget.length),
+          ],
+          onChanged: _onChanged,
+          style: const TextStyle(color: clear, fontSize: 1),
+          cursorColor: clear,
+          decoration: bareInputDecoration(),
+        ),
       ),
     );
     final entry = Oito2TouchTarget(

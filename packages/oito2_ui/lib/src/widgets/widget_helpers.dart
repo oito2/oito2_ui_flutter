@@ -22,6 +22,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:intl/intl.dart' show NumberFormat;
+
+import '../format/format.dart';
 import '../foundation/contrast.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/chrome_colors.dart';
@@ -460,6 +463,32 @@ void activateRadio<T>(
   } else if (toggleable) {
     onChanged(null);
   }
+}
+
+/// Returns the locale of [context] as `intl` number formats take it,
+/// English when `intl` has no number data for it.
+String numberLocaleOf(BuildContext context) => Oito2Format.of(context).locale;
+
+/// The integer and percent formats built so far, by locale.
+final Map<String, NumberFormat> _integerFormats = {};
+final Map<String, NumberFormat> _percentFormats = {};
+
+/// Returns [value] rounded to a whole number and written as the locale of
+/// [context] writes numbers, such as `1,200` in English.
+String formatInteger(BuildContext context, num value) {
+  final locale = numberLocaleOf(context);
+  return _integerFormats
+      .putIfAbsent(locale, () => NumberFormat.decimalPattern(locale))
+      .format(value.round());
+}
+
+/// Returns [fraction] as a whole percentage written as the locale of
+/// [context] writes it, such as `50%` in English and `50 %` in German.
+String formatPercent(BuildContext context, double fraction) {
+  final locale = numberLocaleOf(context);
+  return _percentFormats
+      .putIfAbsent(locale, () => NumberFormat.percentPattern(locale))
+      .format(fraction);
 }
 
 /// Disposes [notifiers], such as focus nodes and text controllers, after
