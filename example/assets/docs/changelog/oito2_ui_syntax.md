@@ -10,6 +10,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 - `Oito2GitignoreMatcher` with `ignoreCase` folds ASCII letters only, as git does: `café` no longer matches `CAFÉ`, and `k*` no longer matches the Kelvin sign `K`.
+- `Oito2CodeBlock` with the shared highlighter no longer copies every grammar to the isolate that highlights long code.
 
 ## [0.3.1] - 2026-12-16
 

@@ -621,6 +621,36 @@ void main() {
       expect(small.bytesReads, 1);
     });
 
+    testWidgets('a preview keeps only the decoded thumbnail', (tester) async {
+      final controller = Oito2FileUploadController();
+      addTearDown(controller.dispose);
+      await pumpOito2(
+        tester,
+        SizedBox(width: 400, child: Oito2FileUpload(controller: controller)),
+      );
+      final file = _CountingFile('dot.png', _png.length);
+      Future<void> settle() async {
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+      }
+
+      await tester.runAsync(() => controller.add([file]));
+      await settle();
+      expect(file.bytesReads, 1);
+      controller.remove(file);
+      await tester.pump();
+      await tester.runAsync(() => controller.add([file]));
+      await settle();
+      // The thumbnail comes back from the image cache, without reading the
+      // file again.
+      expect(file.bytesReads, 1);
+      expect(find.byType(RawImage), findsOneWidget);
+    });
+
     testWidgets('the zone is disabled once the upload is full', (tester) async {
       final controller = Oito2FileUploadController(maxFiles: 1);
       addTearDown(controller.dispose);

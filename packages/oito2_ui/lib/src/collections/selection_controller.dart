@@ -53,6 +53,7 @@ class Oito2SelectionController extends ChangeNotifier {
       _selected
         ..clear()
         ..add(first);
+      _sorted = null;
     }
   }
 
@@ -80,6 +81,7 @@ class Oito2SelectionController extends ChangeNotifier {
 
   set collection(Oito2ListCollection<Object?> value) {
     _collection = value;
+    _sorted = null;
     final before = _selected.length;
     if (resetOnCollectionChange) {
       _selected.clear();
@@ -92,11 +94,22 @@ class Oito2SelectionController extends ChangeNotifier {
     }
   }
 
+  /// [selectedValues] as last sorted, until the selection or the
+  /// collection changes.
+  List<String>? _sorted;
+
   /// The selected values, in collection order.
-  List<String> get selectedValues {
-    final list = _selected.toList()
-      ..sort((a, b) => _collection.indexOf(a) - _collection.indexOf(b));
-    return List.unmodifiable(list);
+  List<String> get selectedValues => _sorted ??= List.unmodifiable(
+    _selected.toList()
+      ..sort((a, b) => _collection.indexOf(a) - _collection.indexOf(b)),
+  );
+
+  /// Forgets the sorted [selectedValues] before telling the listeners
+  /// that the selection changed.
+  @override
+  void notifyListeners() {
+    _sorted = null;
+    super.notifyListeners();
   }
 
   /// Whether nothing is selected.

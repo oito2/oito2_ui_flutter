@@ -199,6 +199,14 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
   late CodeLines _lines;
   bool _focused = false;
 
+  /// Grows with each edit, so only the accessibility node rebuilds for the
+  /// new text.
+  final ValueNotifier<int> _edits = ValueNotifier(0);
+
+  /// The line count of the last build, which sets the height when
+  /// [Oito2CodeEditor.minLines] or [Oito2CodeEditor.maxLines] is given.
+  int _builtLineCount = 0;
+
   CodeLineEditingController get _controller =>
       widget.controller ?? (_ownedController ??= CodeLineEditingController());
 
@@ -238,6 +246,7 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     _ownedController?.dispose();
     _ownedFocusNode?.dispose();
     _geometry.dispose();
+    _edits.dispose();
     super.dispose();
   }
 
@@ -268,8 +277,9 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     return _semanticsText;
   }
 
-  /// Reports text changes to [Oito2CodeEditor.onChanged] and rebuilds for
-  /// the line count and the semantics value.
+  /// Reports text changes to [Oito2CodeEditor.onChanged], updates the
+  /// semantics value, and rebuilds the editor only when the line count
+  /// sets its height and changed.
   ///
   /// The editor replaces its lines on every edit and keeps them on a
   /// selection change, so comparing them by identity tells edits apart
@@ -279,7 +289,10 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     if (identical(lines, _lines)) return;
     _lines = lines;
     widget.onChanged?.call(_controller.text);
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    _edits.value++;
+    final sized = widget.minLines != null || widget.maxLines != null;
+    if (sized && _controller.lineCount != _builtLineCount) setState(() {});
   }
 
   void _onFocus() {
@@ -287,8 +300,43 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     setState(() => _focused = _focusNode.hasFocus);
   }
 
-  /// Returns the height of one line of code in [style].
-  static double _lineHeight(TextStyle style) {
+  /// The language, grammar and palette [_codeThemeValue] was built for.
+  Object? _codeThemeKey;
+  CodeHighlightTheme? _codeThemeValue;
+
+  /// Returns the highlight theme of [language] in [palette], with the
+  /// [themeMode] of its grammar [mode], built again only when the
+  /// language, the grammar or the palette changes.
+  CodeHighlightTheme _codeTheme(
+    String language,
+    Object mode,
+    CodeHighlightThemeMode Function() themeMode,
+    Oito2SyntaxPalette palette,
+  ) {
+    final key = (language, mode, palette);
+    final cached = _codeThemeValue;
+    if (cached != null && key == _codeThemeKey) return cached;
+    _codeThemeKey = key;
+    return _codeThemeValue = CodeHighlightTheme(
+      languages: {language: themeMode()},
+      theme: Oito2HighlighterTheme.fromPalette(palette),
+    );
+  }
+
+  /// The style [_lineHeightValue] was measured in.
+  TextStyle? _lineHeightStyle;
+  double _lineHeightValue = 0;
+
+  /// Returns the height of one line of code in [style], measured again
+  /// only when the style changes.
+  double _lineHeight(TextStyle style) {
+    if (style == _lineHeightStyle) return _lineHeightValue;
+    _lineHeightStyle = style;
+    return _lineHeightValue = _measureLineHeight(style);
+  }
+
+  /// Measures the height of one line of code in [style].
+  static double _measureLineHeight(TextStyle style) {
     final painter = TextPainter(
       text: TextSpan(text: '0', style: style),
       textDirection: TextDirection.ltr,
@@ -321,7 +369,7 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     final minLines = widget.minLines;
     final maxLines = widget.maxLines;
     if (minLines != null || maxLines != null) {
-      var lines = _controller.lineCount;
+      var lines = _builtLineCount = _controller.lineCount;
       if (minLines != null && lines < minLines) lines = minLines;
       if (maxLines != null && lines > maxLines) lines = maxLines;
       height = lines * _lineHeight(style) + padding.vertical;
@@ -348,9 +396,11 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
         chunkIndicatorColor: palette.comment,
         codeTheme: mode == null
             ? null
-            : CodeHighlightTheme(
-                languages: {language!.toLowerCase(): mode.themeMode},
-                theme: Oito2HighlighterTheme.fromPalette(palette),
+            : _codeTheme(
+                language!.toLowerCase(),
+                mode,
+                () => mode.themeMode,
+                palette,
               ),
       ),
       shortcutsActivatorsBuilder: const _Oito2CodeShortcutsActivatorsBuilder(),
@@ -398,14 +448,18 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
             strokeAlign: BorderSide.strokeAlignOutside,
           )
         : Border.all(color: scheme.outline);
-    return Semantics(
-      container: true,
-      textField: true,
-      multiline: true,
-      readOnly: readOnly,
-      focused: _focused,
-      label: widget.semanticLabel ?? strings.codeEditor,
-      value: _semanticsValue,
+    return ListenableBuilder(
+      listenable: _edits,
+      builder: (context, child) => Semantics(
+        container: true,
+        textField: true,
+        multiline: true,
+        readOnly: readOnly,
+        focused: _focused,
+        label: widget.semanticLabel ?? strings.codeEditor,
+        value: _semanticsValue,
+        child: child,
+      ),
       // Tab indents inside the editor, so Ctrl+Tab and Ctrl+Shift+Tab move
       // the focus out of it.
       child: Shortcuts(

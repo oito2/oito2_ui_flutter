@@ -37,6 +37,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2JsonTreeView.rootLabel` is nullable and defaults to the localized root label (`root`, `raiz`).
 - The page counter of `Oito2PageIndicator`, the overflow count of `Oito2AvatarGroup`, the entries of `Oito2FormErrorSummary`, the label of `Oito2CommandSearch` and the format and channel labels of `Oito2ColorPicker` come from the text catalog; the texts are unchanged.
 - `ComponentThemeContext`, `BarControlsTheme` and `Oito2WindowResizeEdges`, public in their files but not exported, are marked `@internal`.
+- `Oito2TreeView` lays out its rows again only when the collection, the open branches or the query change, and finds a row by value without scanning the list.
+- `Oito2VirtualList` forgets a row's context as soon as the row leaves the tree.
+- The skeletons inside an `Oito2SkeletonSwitcher` pulse with one shared animation.
+- `Oito2SelectionController.selectedValues` sorts the selection once and returns the same list until the selection or the collection changes.
+- `Oito2Format.bytes` and `Oito2Format.compactNumber` reuse their number formats.
+- A bottom sheet moves during a drag and while it settles without rebuilding its content.
+- `Oito2SegmentGroup` measures its marker only when the selection, the segments, the orientation or a segment's size change.
+- `Oito2HeaderBar` rebuilds its bottom bar only when the end widgets, the search or the menu change.
+- Popovers and other anchored panels repaint without a new layout when only their colors change.
 - Password strength follows the OITO2 UI specification 0.6: only the first 128 characters are rated, so a long password gets the level of its first 128 and pasting one no longer slows down typing; the length and the kinds of characters behind the hints are those of the whole password; a total no more than 10^-9 below a level limit reaches it.
 - Keyboard shortcuts: while a text field has focus, a shortcut whose first chord holds only Alt, or Control and Alt, with or without Shift, no longer runs unless its key is a function key, since Option types characters on Apple keyboards and AltGr reaches Windows as Control and Alt. With Shift held, a digit key is read as its digit on every layout, so `Shift+1` matches on Linux too. Meta is labelled `Win` on Windows.
 - `Oito2Format`: without `strings`, a formatter takes the relative-time words of its own locale, so `Oito2Format(locale: 'pt-BR')` writes in Portuguese; the locale may be written `pt-BR` or `pt_BR`. `compactNumber` reads negative zero as `0`, and NaN, positive and negative infinity as `NaN`, `∞` and `-∞`.

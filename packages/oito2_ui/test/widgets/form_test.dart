@@ -587,6 +587,26 @@ void main() {
       expect(form.errors, isEmpty);
     });
 
+    testWidgets('an adapter follows a field that replaces its own', (
+      tester,
+    ) async {
+      final form = _controller();
+      Widget field(String error) => Oito2FormFieldAdapter(
+        label: 'Code',
+        child: TextFormField(
+          key: ValueKey(error),
+          decoration: const InputDecoration(labelText: 'Code'),
+          validator: (_) => error,
+        ),
+      );
+      await _pumpForm(tester, form, [field('First rule')]);
+      expect(form.validate(), isFalse);
+      expect(form.errors.single.message, 'First rule');
+      await _pumpForm(tester, form, [field('Second rule')]);
+      expect(form.validate(), isFalse);
+      expect(form.errors.single.message, 'Second rule');
+    });
+
     // Each builder returns a text-based field on the given controller.
     final textFields = <String, Widget Function(TextEditingController)>{
       'password': (controller) =>

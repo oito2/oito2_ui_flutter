@@ -384,13 +384,17 @@ class _SheetFrameState extends State<_SheetFrame>
     with SingleTickerProviderStateMixin {
   late int _snap = widget.config.initialSnap;
 
-  /// The drag distance toward the sheet's edge, in pixels.
-  double _drag = 0;
+  /// The drag distance toward the sheet's edge, in pixels; a change moves
+  /// the sheet without rebuilding its content.
+  final ValueNotifier<double> _dragOffset = ValueNotifier(0);
+  double get _drag => _dragOffset.value;
+  set _drag(double value) => _dragOffset.value = value;
+
   double _extent = 0;
   late CurvedAnimation _entrance = _curve(widget.entrance);
   late final AnimationController _settle = AnimationController.unbounded(
     vsync: this,
-  )..addListener(() => setState(() => _drag = _settle.value));
+  )..addListener(() => _drag = _settle.value);
 
   _SheetConfig get _config => widget.config;
   bool get _bottom => _config.side == Oito2SheetSide.bottom;
@@ -412,6 +416,7 @@ class _SheetFrameState extends State<_SheetFrame>
   void dispose() {
     _entrance.dispose();
     _settle.dispose();
+    _dragOffset.dispose();
     super.dispose();
   }
 
@@ -420,7 +425,7 @@ class _SheetFrameState extends State<_SheetFrame>
   void _animateDrag(double to) {
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (reduced) {
-      setState(() => _drag = to);
+      _drag = to;
       return;
     }
     _settle
@@ -453,7 +458,7 @@ class _SheetFrameState extends State<_SheetFrame>
         ? details.delta.dy
         : details.delta.dx * (forward ? 1 : -1);
     final floor = -_snapOffset(MediaQuery.sizeOf(context).height);
-    setState(() => _drag = math.max(floor, _drag + delta));
+    _drag = math.max(floor, _drag + delta);
   }
 
   /// Settles the sheet after a drag: on the nearest snap point, or back in
@@ -488,7 +493,7 @@ class _SheetFrameState extends State<_SheetFrame>
         }
         best = 0;
       }
-      _snap = best.clamp(0, snaps.length - 1);
+      setState(() => _snap = best.clamp(0, snaps.length - 1));
       _drag = top - _snapOffset(windowHeight);
       _animateDrag(0);
       return;
@@ -683,7 +688,7 @@ class _SheetFrameState extends State<_SheetFrame>
     return Align(
       alignment: alignment,
       child: AnimatedBuilder(
-        animation: _entrance,
+        animation: Listenable.merge([_entrance, _dragOffset]),
         builder: (context, child) {
           // The entrance moves by a fraction of the sheet's own size, which
           // needs no measured extent, so the first frame is already hidden.

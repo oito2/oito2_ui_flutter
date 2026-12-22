@@ -70,6 +70,13 @@ class Oito2Format {
   /// The relative-time strings.
   final Oito2Localizations strings;
 
+  /// The decimal formats [bytes] built, by locale and maximum number of
+  /// decimals, reused since building one parses the locale's patterns.
+  static final Map<(String, int), NumberFormat> _decimalFormats = {};
+
+  /// The compact formats [compactNumber] built, by locale.
+  static final Map<String, NumberFormat> _compactFormats = {};
+
   static const _siUnits = ['B', 'kB', 'MB', 'GB', 'TB', 'PB'];
   static const _iecUnits = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
 
@@ -107,8 +114,11 @@ class Oito2Format {
       value /= base;
       unit++;
     }
-    final format = NumberFormat.decimalPattern(locale)
-      ..maximumFractionDigits = unit == 0 ? 0 : fractionDigits;
+    final digits = unit == 0 ? 0 : fractionDigits;
+    final format = _decimalFormats.putIfAbsent(
+      (locale, digits),
+      () => NumberFormat.decimalPattern(locale)..maximumFractionDigits = digits,
+    );
     return '$sign${format.format(value)} ${names[unit]}';
   }
 
@@ -120,7 +130,11 @@ class Oito2Format {
   String compactNumber(num value) {
     if (value.isNaN) return 'NaN';
     if (value.isInfinite) return value > 0 ? '∞' : '-∞';
-    return NumberFormat.compact(locale: locale).format(value == 0 ? 0 : value);
+    final format = _compactFormats.putIfAbsent(
+      locale,
+      () => NumberFormat.compact(locale: locale),
+    );
+    return format.format(value == 0 ? 0 : value);
   }
 
   /// Describes [time] relative to [now] (the current time by default),

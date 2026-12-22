@@ -32,6 +32,23 @@ class _CountingTreeController extends Oito2TreeController {
   }
 }
 
+/// A tree collection that counts the calls to [visible].
+class _CountingCollection extends Oito2TreeCollection<Object?> {
+  _CountingCollection(super.roots);
+
+  /// Holds the call count; collections are immutable, so the count lives
+  /// in a final list.
+  final List<int> _calls = [0];
+
+  int get visibleCalls => _calls.first;
+
+  @override
+  List<Oito2TreeEntry<Object?>> visible(Set<String> expanded) {
+    _calls[0]++;
+    return super.visible(expanded);
+  }
+}
+
 /// A global key that counts the reads of [currentContext].
 class _CountingKey extends LabeledGlobalKey<State<StatefulWidget>> {
   _CountingKey(super.label);
@@ -142,6 +159,87 @@ void main() {
     await tester.pump();
     expect(controller.checkStateCalls, greaterThan(afterFirstBuild));
     expect(controller.checkStateOf(_tree, 'src'), isNull);
+  });
+
+  testWidgets('a tree view lays out its rows again only when the open '
+      'branches or the collection change', (tester) async {
+    final collection = _CountingCollection(_tree.roots);
+    final controller = Oito2TreeController(expanded: ['src']);
+    addTearDown(controller.dispose);
+    await pumpOito2(
+      tester,
+      Oito2TreeView(collection: collection, controller: controller),
+    );
+    final afterFirstBuild = collection.visibleCalls;
+    expect(afterFirstBuild, 1);
+
+    controller.setSelected(['README.md']);
+    await tester.pump();
+    expect(collection.visibleCalls, afterFirstBuild);
+
+    controller.setExpanded('src/widgets', true);
+    await tester.pump();
+    expect(collection.visibleCalls, afterFirstBuild + 1);
+    expect(find.text('a.dart'), findsOneWidget);
+  });
+
+  testWidgets('a virtual list keeps only the contexts of built rows', (
+    tester,
+  ) async {
+    final items = Oito2ListCollection([for (var i = 0; i < 600; i++) 'Row $i']);
+    final controller = Oito2SelectionController(collection: items);
+    addTearDown(controller.dispose);
+    await pumpOito2(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 240,
+          height: 300,
+          child: Oito2VirtualList(
+            collection: items,
+            controller: controller,
+            variableHeight: true,
+          ),
+        ),
+      ),
+    );
+    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
+    for (var i = 0; i < 40; i++) {
+      scrollable.position.jumpTo(scrollable.position.pixels + 250);
+      await tester.pump();
+    }
+    final state = tester.state(find.byType(Oito2VirtualList<String>));
+    final rows =
+        (state as dynamic).builtRows
+            as Iterable<MapEntry<String, BuildContext>>;
+    expect(rows, isNotEmpty);
+    expect(rows.every((row) => row.value.mounted), isTrue);
+  });
+
+  testWidgets('the skeletons of a switcher share one pulse', (tester) async {
+    await pumpOito2(
+      tester,
+      Oito2SkeletonSwitcher(
+        loading: true,
+        skeleton: Column(
+          children: [for (var i = 0; i < 20; i++) const Oito2Skeleton.text()],
+        ),
+        child: const Text('Loaded'),
+      ),
+    );
+    final pulses = tester
+        .widgetList<FadeTransition>(
+          find.descendant(
+            of: find.byType(Oito2Skeleton),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .map((fade) => fade.opacity)
+        .toSet();
+    expect(pulses, hasLength(1));
+    // Each skeleton outside a switcher still pulses on its own.
+    await pumpOito2(tester, const Oito2Skeleton.circle());
+    expect(tester.hasRunningAnimations, isTrue);
   });
 
   testWidgets('a breadcrumb releases the focus nodes of removed segments', (

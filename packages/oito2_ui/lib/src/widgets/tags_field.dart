@@ -300,11 +300,28 @@ class _Oito2TagsFieldState extends State<Oito2TagsField>
     _input.requestFocus();
   }
 
+  /// The delimiters [_pattern] was built for.
+  List<String>? _patternDelimiters;
+  RegExp? _pattern;
+
+  /// The pattern that matches any of the delimiters, built again only
+  /// when they change.
+  RegExp _delimiterPattern() {
+    final delimiters = widget.delimiters;
+    final cached = _pattern;
+    if (cached != null && listEquals(_patternDelimiters, delimiters)) {
+      return cached;
+    }
+    _patternDelimiters = delimiters;
+    return _pattern = RegExp(delimiters.map(RegExp.escape).join('|'));
+  }
+
   /// Turns every delimited part of [text] into a tag, keeping the text
   /// after the last delimiter in the input.
   void _onTextChanged(String text) {
-    final pattern = RegExp(widget.delimiters.map(RegExp.escape).join('|'));
-    if (widget.delimiters.isEmpty || !text.contains(pattern)) return;
+    if (widget.delimiters.isEmpty) return;
+    final pattern = _delimiterPattern();
+    if (!text.contains(pattern)) return;
     final parts = text.split(pattern);
     final refused = _add(parts.take(parts.length - 1));
     // A single tag refused as its delimiter is typed at the end stays to

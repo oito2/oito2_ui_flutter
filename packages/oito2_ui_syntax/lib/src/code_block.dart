@@ -468,18 +468,26 @@ class _HighlightingNotice extends StatelessWidget {
 }
 
 /// Returns the tokens of `message.$2` as language `message.$3` with the
-/// highlighter `message.$1`; runs in another isolate through `compute`.
-Oito2HighlightTokens? _tokenize((Oito2Highlighter, String, String) message) =>
-    message.$1.tokenize(message.$2, language: message.$3);
+/// highlighter `message.$1`, or the shared [Oito2Highlighter.instance] of
+/// the running isolate when it is null; runs in another isolate through
+/// `compute`.
+Oito2HighlightTokens? _tokenize((Oito2Highlighter?, String, String) message) =>
+    (message.$1 ?? Oito2Highlighter.instance).tokenize(
+      message.$2,
+      language: message.$3,
+    );
 
 /// Tokenizes [code] as [language] with [highlighter] in another isolate,
 /// or on the UI thread after the current frame on the web.
+///
+/// The shared [Oito2Highlighter.instance] isn't sent: the other isolate
+/// uses its own, so its grammars aren't copied on every call.
 Future<Oito2HighlightTokens?> _tokenizeInBackground(
   Oito2Highlighter highlighter,
   String code,
   String language,
 ) => compute(_tokenize, (
-  highlighter,
+  identical(highlighter, Oito2Highlighter.instance) ? null : highlighter,
   code,
   language,
 ), debugLabel: 'Oito2CodeBlock highlight');

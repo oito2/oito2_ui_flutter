@@ -197,9 +197,9 @@ class Oito2TreeCollection<T> {
   List<String> ancestorsOf(String value) {
     final result = <String>[];
     for (var p = parentOf(value); p != null; p = parentOf(p)) {
-      result.insert(0, p);
+      result.add(p);
     }
-    return result;
+    return result.reversed.toList();
   }
 
   /// Returns the depth of [value]: 0 at the top level, and also 0 for an

@@ -91,6 +91,26 @@ class _Oito2SegmentGroupState<T> extends State<Oito2SegmentGroup<T>> {
   Rect? _marker;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The reading direction or the text scale may move the segments.
+    _scheduleMeasure();
+  }
+
+  @override
+  void didUpdateWidget(Oito2SegmentGroup<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A segment that changes size reports it itself; the marker moves
+    // without a size change only when the selection or the layout of the
+    // group changes.
+    if (widget.selected != oldWidget.selected ||
+        widget.segments.length != oldWidget.segments.length ||
+        widget.orientation != oldWidget.orientation) {
+      _scheduleMeasure();
+    }
+  }
+
+  @override
   void dispose() {
     for (final node in _nodes) {
       node.dispose();
@@ -297,7 +317,6 @@ class _Oito2SegmentGroupState<T> extends State<Oito2SegmentGroup<T>> {
   @override
   Widget build(BuildContext context) {
     _syncSegments();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     final scheme = Theme.of(context).colorScheme;
     final selectedIndex = _selectedIndex;
     // The selected segment, or the first enabled one, is the group's stop

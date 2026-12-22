@@ -13,6 +13,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:ui' as ui;
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,23 +73,6 @@ class Oito2FileUpload extends StatefulWidget {
 
 class _Oito2FileUploadState extends State<Oito2FileUpload> {
   final Map<XFile, Future<int>> _sizes = {};
-  final Map<XFile, Future<Uint8List?>> _previews = {};
-
-  /// The largest image file, in bytes, that is read for its thumbnail;
-  /// larger images show the file icon.
-  static const _maxPreviewBytes = 20 * 1024 * 1024;
-
-  /// Reads [file] for its thumbnail, or returns null when it is larger
-  /// than [_maxPreviewBytes] or its size can't be read.
-  static Future<Uint8List?> _preview(XFile file) async {
-    final int length;
-    try {
-      length = await file.length();
-    } on Object {
-      return null;
-    }
-    return length <= _maxPreviewBytes ? file.readAsBytes() : null;
-  }
 
   @override
   void initState() {
@@ -111,11 +96,10 @@ class _Oito2FileUploadState extends State<Oito2FileUpload> {
     super.dispose();
   }
 
-  /// Rebuilds and forgets the sizes and previews of removed files.
+  /// Rebuilds and forgets the sizes of removed files.
   void _onChange() {
     final files = widget.controller.files.toSet();
     _sizes.removeWhere((file, _) => !files.contains(file));
-    _previews.removeWhere((file, _) => !files.contains(file));
     setState(() {});
   }
 
@@ -202,14 +186,58 @@ class _Oito2FileUploadState extends State<Oito2FileUpload> {
                 ? null
                 : _sizes.putIfAbsent(file, file.length),
             preview:
-                widget.showPreviews && !oito2IsDirectory(file) && _isImage(file)
-                ? _previews.putIfAbsent(file, () => _preview(file))
-                : null,
+                widget.showPreviews &&
+                !oito2IsDirectory(file) &&
+                _isImage(file),
             onRemove: widget.enabled ? () => controller.remove(file) : null,
           ),
       ],
     );
   }
+}
+
+/// The largest image file, in bytes, that is read for its thumbnail;
+/// larger images show the file icon.
+const _maxPreviewBytes = 20 * 1024 * 1024;
+
+/// An image read from [file] when it is decoded, so the file's bytes are
+/// dropped once the thumbnail is made and only the decoded thumbnail stays
+/// in the image cache.
+///
+/// Fails, and so shows the error widget, when the file is larger than
+/// [_maxPreviewBytes] or can't be read.
+@immutable
+class _FileImage extends ImageProvider<_FileImage> {
+  const _FileImage(this.file);
+
+  final XFile file;
+
+  @override
+  Future<_FileImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_FileImage key, ImageDecoderCallback decode) =>
+      MultiFrameImageStreamCompleter(
+        codec: _load(decode),
+        scale: 1,
+        debugLabel: file.name,
+      );
+
+  Future<ui.Codec> _load(ImageDecoderCallback decode) async {
+    if (await file.length() > _maxPreviewBytes) {
+      throw StateError('${file.name} is too large for a preview.');
+    }
+    final bytes = await file.readAsBytes();
+    return decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _FileImage && identical(other.file, file);
+
+  @override
+  int get hashCode => identityHashCode(file);
 }
 
 /// The file extensions of the image formats that get a preview.
@@ -240,7 +268,10 @@ class _FileRow extends StatelessWidget {
   final XFile file;
   final bool directory;
   final Future<int>? size;
-  final Future<Uint8List?>? preview;
+
+  /// Whether the row shows a thumbnail of the image instead of the file
+  /// icon.
+  final bool preview;
   final VoidCallback? onRemove;
 
   static const _thumbnail = 40.0;
@@ -258,7 +289,6 @@ class _FileRow extends StatelessWidget {
       color: scheme.onSurfaceVariant,
     );
     final size = this.size;
-    final preview = this.preview;
     final thumbnail = ClipRRect(
       borderRadius: Oito2ShapeTheme.of(context).sAll,
       child: Container(
@@ -266,25 +296,22 @@ class _FileRow extends StatelessWidget {
         height: _thumbnail,
         color: scheme.surfaceContainerHighest,
         alignment: Alignment.center,
-        child: preview == null
+        child: !preview
             ? icon
-            : FutureBuilder<Uint8List?>(
-                future: preview,
-                builder: (context, snapshot) {
-                  final bytes = snapshot.data;
-                  if (bytes == null) return icon;
-                  return Image.memory(
-                    bytes,
-                    width: _thumbnail,
-                    height: _thumbnail,
-                    fit: BoxFit.cover,
-                    cacheWidth:
-                        (_thumbnail * MediaQuery.devicePixelRatioOf(context))
-                            .round(),
-                    excludeFromSemantics: true,
-                    errorBuilder: (_, _, _) => icon,
-                  );
-                },
+            : Image(
+                image: ResizeImage(
+                  _FileImage(file),
+                  width: (_thumbnail * MediaQuery.devicePixelRatioOf(context))
+                      .round(),
+                ),
+                width: _thumbnail,
+                height: _thumbnail,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                // The file icon shows until the thumbnail is decoded.
+                frameBuilder: (_, child, frame, sync) =>
+                    frame == null && !sync ? icon : child,
+                errorBuilder: (_, _, _) => icon,
               ),
       ),
     );

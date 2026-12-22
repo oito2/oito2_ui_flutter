@@ -165,6 +165,34 @@ void main() {
   });
 
   group('Oito2SelectionController', () {
+    test('sorts the selection once until it changes', () {
+      final selection = Oito2SelectionController(
+        collection: _fruits,
+        mode: Oito2SelectionMode.multiple,
+        initialValues: ['plum', 'apple', 'cherry'],
+      );
+      final first = selection.selectedValues;
+      expect(first, ['apple', 'cherry', 'plum']);
+      expect(identical(selection.selectedValues, first), isTrue);
+      selection.deselect('cherry');
+      expect(selection.selectedValues, ['apple', 'plum']);
+      selection.collection = Oito2ListCollection<_Fruit>(
+        _fruits.items.reversed.toList(),
+        valueOf: (f) => f.id,
+        labelOf: (f) => f.name,
+        isDisabled: (f) => f.disabled,
+      );
+      expect(selection.selectedValues, ['plum', 'apple']);
+    });
+
+    test('keeps the first value in single mode after sorting', () {
+      final selection = Oito2SelectionController(
+        collection: _fruits,
+        initialValues: ['plum', 'cherry'],
+      );
+      expect(selection.selectedValues, ['cherry']);
+    });
+
     test('single mode replaces and toggles with forceToggle', () {
       final selection = Oito2SelectionController(collection: _fruits);
       selection.select('apple');

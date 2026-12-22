@@ -30,6 +30,9 @@ typedef Oito2JsonEntry = ({String key, Object? value});
 /// How many maps and lists deep [oito2JsonTree] builds branches.
 const _maxDepth = 256;
 
+/// A key a JSON path writes after a dot instead of in brackets.
+final _identifier = RegExp(r'^[A-Za-z_$][A-Za-z0-9_$]*$');
+
 /// Returns the tree of decoded JSON [data]: objects and lists become
 /// branches, other values leaves, and the top node is labeled
 /// [rootLabel]. Node values are JSON paths, such as `$.items[0].name`.
@@ -42,7 +45,7 @@ Oito2TreeCollection<Oito2JsonEntry> oito2JsonTree(
 }) {
   String child(String parent, Object key) => key is int
       ? '$parent[$key]'
-      : RegExp(r'^[A-Za-z_$][A-Za-z0-9_$]*$').hasMatch('$key')
+      : _identifier.hasMatch('$key')
       ? '$parent.$key'
       : '$parent[${jsonEncode(key)}]';
 

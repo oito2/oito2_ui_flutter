@@ -26,6 +26,74 @@ enum _SkeletonShape { text, circle, rect }
 /// The width a skeleton takes when its width is unbounded.
 const double _unboundedWidth = 200;
 
+/// How long one fade of the pulse takes.
+const Duration _pulseDuration = Duration(milliseconds: 900);
+
+/// The opacity of the pulse over the controller's value.
+final Animatable<double> _pulse = Tween<double>(
+  begin: 0.45,
+  end: 1,
+).chain(CurveTween(curve: Curves.easeInOut));
+
+/// Runs [controller] back and forth, or holds it fully opaque when the
+/// app or the system asks to disable animations.
+void _runPulse(BuildContext context, AnimationController controller) {
+  final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  if (still) {
+    controller.value = 1;
+  } else if (!controller.isAnimating) {
+    controller.repeat(reverse: true);
+  }
+}
+
+/// Gives the skeletons below the [opacity] of one shared pulse.
+class _PulseScope extends InheritedWidget {
+  const _PulseScope({required this.opacity, required super.child});
+
+  final Animation<double> opacity;
+
+  @override
+  bool updateShouldNotify(_PulseScope oldWidget) =>
+      opacity != oldWidget.opacity;
+}
+
+/// Runs one pulse for every skeleton in [child], so they fade together
+/// with a single ticker.
+class _SharedPulse extends StatefulWidget {
+  const _SharedPulse({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SharedPulse> createState() => _SharedPulseState();
+}
+
+class _SharedPulseState extends State<_SharedPulse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _pulseDuration,
+    value: 1,
+  );
+  late final Animation<double> _opacity = _controller.drive(_pulse);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _runPulse(context, _controller);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _PulseScope(opacity: _opacity, child: widget.child);
+}
+
 /// A placeholder shape shown while content loads: lines of text, a
 /// circle such as an avatar, or a rectangle such as an image.
 ///
@@ -100,33 +168,39 @@ class Oito2Skeleton extends StatefulWidget {
 }
 
 class _Oito2SkeletonState extends State<Oito2Skeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-    value: 1,
-  );
-  late final Animation<double> _opacity = _controller.drive(
-    Tween<double>(
-      begin: 0.45,
-      end: 1,
-    ).chain(CurveTween(curve: Curves.easeInOut)),
-  );
+    with TickerProviderStateMixin {
+  /// The pulse of this skeleton alone, used outside an
+  /// [Oito2SkeletonSwitcher].
+  AnimationController? _own;
+
+  /// The opacity the skeleton fades with: the shared pulse of the closest
+  /// [Oito2SkeletonSwitcher], or else the one of [_own].
+  late Animation<double> _opacity;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (still) {
-      _controller.value = 1;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
+    final shared = context
+        .dependOnInheritedWidgetOfExactType<_PulseScope>()
+        ?.opacity;
+    if (shared != null) {
+      _own?.dispose();
+      _own = null;
+      _opacity = shared;
+      return;
     }
+    final own = _own ??= AnimationController(
+      vsync: this,
+      duration: _pulseDuration,
+      value: 1,
+    );
+    _opacity = own.drive(_pulse);
+    _runPulse(context, own);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _own?.dispose();
     super.dispose();
   }
 
@@ -199,7 +273,8 @@ class _Oito2SkeletonState extends State<Oito2Skeleton>
 ///
 /// While loading, assistive technologies read the group once as
 /// [semanticLabel], "Loading" by default, instead of the placeholder
-/// shapes.
+/// shapes, and every [Oito2Skeleton] in [skeleton] pulses with one shared
+/// animation.
 class Oito2SkeletonSwitcher extends StatelessWidget {
   /// Creates a skeleton switcher.
   const Oito2SkeletonSwitcher({
@@ -239,7 +314,7 @@ class Oito2SkeletonSwitcher extends StatelessWidget {
               key: const ValueKey(true),
               container: true,
               label: semanticLabel ?? Oito2Localizations.of(context).loading,
-              child: ExcludeSemantics(child: skeleton),
+              child: ExcludeSemantics(child: _SharedPulse(child: skeleton)),
             )
           : KeyedSubtree(key: const ValueKey(false), child: child),
     );

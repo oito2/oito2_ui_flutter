@@ -116,6 +116,24 @@ void main() {
     await _dispose(tester);
   }, variant: _linux);
 
+  testWidgets('an edit updates the semantics value without rebuilding the '
+      'editor', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final controller = CodeLineEditingController.fromText('a');
+    addTearDown(controller.dispose);
+    await _pump(tester, Oito2CodeEditor(controller: controller));
+    final editor = find.byWidgetPredicate(
+      (widget) => widget.runtimeType.toString() == 'CodeEditor',
+    );
+    final before = tester.widget(editor);
+    controller.text = 'ab';
+    await tester.pump();
+    expect(identical(tester.widget(editor), before), isTrue);
+    expect(tester.getSemantics(find.byType(Oito2CodeEditor)).value, 'ab');
+    semantics.dispose();
+    await _dispose(tester);
+  }, variant: _linux);
+
   testWidgets('readOnly blocks edits', (tester) async {
     final controller = CodeLineEditingController.fromText('a\nb');
     addTearDown(controller.dispose);

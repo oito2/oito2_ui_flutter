@@ -111,6 +111,42 @@ void main() {
     expect(_panel(tester).left, greaterThan(anchor.right));
   });
 
+  testWidgets('repaints without a new layout when only colors change', (
+    tester,
+  ) async {
+    const anchor = Rect.fromLTWH(150, 100, 100, 30);
+    await _pump(tester, anchor: anchor);
+    final finder = find.byType(AnchoredPanel);
+    final render = tester.renderObject<RenderAnchoredPanel>(finder);
+    AnchoredPanel config({Color color = const Color(0xFFFFFFFF)}) =>
+        AnchoredPanel(
+          anchor: anchor,
+          placement: Oito2PopoverPlacement.bottom,
+          alignment: Oito2PopoverAlignment.center,
+          textDirection: TextDirection.ltr,
+          color: color,
+          borderColor: const Color(0xFF888888),
+          shadowColor: const Color(0xFF000000),
+          arrowSize: const Size(14, 7),
+        );
+    final element = tester.element(finder);
+    config(color: const Color(0xFFEEEEEE)).updateRenderObject(element, render);
+    expect(render.debugNeedsLayout, isFalse);
+    expect(render.debugNeedsPaint, isTrue);
+    await tester.pump();
+    AnchoredPanel(
+      anchor: anchor.translate(0, 40),
+      placement: Oito2PopoverPlacement.bottom,
+      alignment: Oito2PopoverAlignment.center,
+      textDirection: TextDirection.ltr,
+      color: const Color(0xFFEEEEEE),
+      borderColor: const Color(0xFF888888),
+      shadowColor: const Color(0xFF000000),
+      arrowSize: const Size(14, 7),
+    ).updateRenderObject(element, render);
+    expect(render.debugNeedsLayout, isTrue);
+  });
+
   testWidgets('taps outside the panel reach what is below', (tester) async {
     const anchor = Rect.fromLTWH(150, 100, 100, 30);
     final taps = await _pump(tester, anchor: anchor);

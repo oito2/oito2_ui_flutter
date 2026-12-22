@@ -76,6 +76,10 @@ class Oito2TreeController extends ChangeNotifier {
   /// the check states it computed are still current.
   int _checkedVersion = 0;
 
+  /// Grows each time [_expanded] changes, so a tree view can tell whether
+  /// the rows it computed are still current.
+  int _expandedVersion = 0;
+
   /// For each branch [reloadChildren] asked to load again, the value of
   /// [_reloadVersion] at that request, so every tree view listening to
   /// this controller sees the requests made since it last looked.
@@ -102,7 +106,9 @@ class Oito2TreeController extends ChangeNotifier {
   /// Opens the branch [value] when [expanded] is true, or closes it.
   void setExpanded(String value, bool expanded) {
     final changed = expanded ? _expanded.add(value) : _expanded.remove(value);
-    if (changed) notifyListeners();
+    if (!changed) return;
+    _expandedVersion++;
+    notifyListeners();
   }
 
   /// Opens exactly the branches in [values] and closes the others.
@@ -112,6 +118,7 @@ class Oito2TreeController extends ChangeNotifier {
     _expanded
       ..clear()
       ..addAll(next);
+    _expandedVersion++;
     notifyListeners();
   }
 
@@ -119,6 +126,7 @@ class Oito2TreeController extends ChangeNotifier {
   /// open.
   void expandAll(Oito2TreeCollection<Object?> collection) {
     _expanded.addAll(collection.branchValues);
+    _expandedVersion++;
     notifyListeners();
   }
 
@@ -138,6 +146,7 @@ class Oito2TreeController extends ChangeNotifier {
   /// Closes every branch.
   void collapseAll() {
     _expanded.clear();
+    _expandedVersion++;
     notifyListeners();
   }
 
@@ -659,10 +668,40 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   /// computed for, so a build that changes none of them reuses it.
   Object? _checkStatesKey;
 
+  /// The collection, controller, open branches and query [_entries] was
+  /// computed for, so a build that changes none of them reuses the rows.
+  Object? _entriesKey;
+
+  /// The row index of each shown node, by value.
+  Map<String, int> _rowOf = const {};
+
+  /// The rows, reload requests and loader the open, empty branches were
+  /// last checked for, so a build that changes none of them skips the
+  /// check.
+  Object? _loadsKey;
+
+  /// Computes [_entries] and [_rowOf] again when the collection, the
+  /// controller, its open branches or the query changed since the last
+  /// build.
+  void _updateEntries() {
+    final key = (
+      widget.collection,
+      _controller,
+      _controller._expandedVersion,
+      _filtering ? widget.query.trim() : null,
+    );
+    if (key == _entriesKey) return;
+    _entriesKey = key;
+    _entries = _computeEntries();
+    _rowOf = {
+      for (var i = 0; i < _entries.length; i++) _entries[i].node.value: i,
+    };
+  }
+
   /// The rows to show: the open part of the tree, or every node of the
   /// search result while filtering.
   List<Oito2TreeEntry<T>> _computeEntries() {
-    if (!_filtering) return widget.collection.visible(_controller.expanded);
+    if (!_filtering) return widget.collection.visible(_controller._expanded);
     final query = widget.query.trim();
     var filtered = _filtered;
     if (filtered == null ||
@@ -717,8 +756,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   }
 
   /// The row index of the node [value], or -1 when it isn't shown.
-  int _indexOf(String? value) =>
-      _entries.indexWhere((e) => e.node.value == value);
+  int _indexOf(String? value) => value == null ? -1 : _rowOf[value] ?? -1;
 
   double get _rowHeight => widget.rowHeight ?? controlHeightOf(context);
 
@@ -1843,9 +1881,13 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
 
   @override
   Widget build(BuildContext context) {
-    _entries = _computeEntries();
+    _updateEntries();
     _computeCheckStates();
-    _scheduleLoads();
+    final loadsKey = (_entriesKey, _seenReload, widget.onLoadChildren != null);
+    if (loadsKey != _loadsKey) {
+      _loadsKey = loadsKey;
+      _scheduleLoads();
+    }
     if (_active != null && _indexOf(_active) < 0) _active = null;
     if (_anchor != null && _indexOf(_anchor) < 0) _anchor = null;
     final drag = _drag;

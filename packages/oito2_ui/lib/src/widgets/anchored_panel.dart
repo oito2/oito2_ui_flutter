@@ -141,14 +141,36 @@ class RenderAnchoredPanel extends RenderShiftedBox {
   /// Creates the render object; [update] sets its configuration.
   RenderAnchoredPanel() : super(null);
 
-  late AnchoredPanel _config;
+  AnchoredPanel? _current;
+  AnchoredPanel get _config => _current!;
   _Side _side = _Side.bottom;
   double _arrowCenter = 0;
 
-  /// Applies the configuration of [widget].
+  /// Applies the configuration of [widget]: lays the panel out again when
+  /// its position or size can change, or else repaints it when only its
+  /// colors or elevation changed.
   void update(AnchoredPanel widget) {
-    _config = widget;
-    markNeedsLayout();
+    final old = _current;
+    _current = widget;
+    if (old == null ||
+        old.anchor != widget.anchor ||
+        old.placement != widget.placement ||
+        old.alignment != widget.alignment ||
+        old.textDirection != widget.textDirection ||
+        old.gap != widget.gap ||
+        old.margin != widget.margin ||
+        old.arrowSize != widget.arrowSize ||
+        old.maxWidth != widget.maxWidth ||
+        old.maxHeight != widget.maxHeight ||
+        old.matchAnchorWidth != widget.matchAnchorWidth ||
+        old.radius != widget.radius) {
+      markNeedsLayout();
+    } else if (old.color != widget.color ||
+        old.borderColor != widget.borderColor ||
+        old.shadowColor != widget.shadowColor ||
+        old.elevation != widget.elevation) {
+      markNeedsPaint();
+    }
   }
 
   /// The physical side matching [AnchoredPanel.placement].

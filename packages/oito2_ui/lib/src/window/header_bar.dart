@@ -244,7 +244,15 @@ class _Oito2HeaderBarState extends State<Oito2HeaderBar> {
   @override
   void didUpdateWidget(Oito2HeaderBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _link?.changed();
+    // The bottom bars build the end widgets, so they rebuild only when
+    // what those widgets read changes.
+    if (!identical(widget.end, oldWidget.end) ||
+        (widget.search == null) != (oldWidget.search == null) ||
+        widget.searchActive != oldWidget.searchActive ||
+        !identical(widget.menuChildren, oldWidget.menuChildren) ||
+        widget.menuTooltip != oldWidget.menuTooltip) {
+      _link?.changed();
+    }
   }
 
   @override

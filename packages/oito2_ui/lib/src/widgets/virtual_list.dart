@@ -554,24 +554,17 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
   Widget _row(BuildContext context, int index) {
     final item = _collection.items[index];
     final value = _collection.valueOf(item);
+    final tracked = widget.variableHeight || widget.onReorder != null;
     return KeyedSubtree(
       key: ValueKey(value),
-      child: Builder(
-        builder: (context) {
-          if (widget.variableHeight || widget.onReorder != null) {
-            _track(value, context);
-          }
-          return _rowContent(context, item, value);
+      child: _TrackedRow(
+        onBuild: tracked ? (context) => _rows[value] = context : null,
+        onDispose: (context) {
+          if (identical(_rows[value], context)) _rows.remove(value);
         },
+        builder: (context) => _rowContent(context, item, value),
       ),
     );
-  }
-
-  /// Keeps [context] as the one of the row of [value], dropping the
-  /// contexts of rows no longer built once there are many.
-  void _track(String value, BuildContext context) {
-    _rows[value] = context;
-    if (_rows.length > 512) _rows.removeWhere((_, c) => !c.mounted);
   }
 
   /// Builds the frame and content of the row of [item].
@@ -831,5 +824,37 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
         ),
       ),
     );
+  }
+}
+
+/// A row that reports its context to [onBuild] on every build and to
+/// [onDispose] when it leaves the tree, so the list keeps only the
+/// contexts of the rows that are built.
+class _TrackedRow extends StatefulWidget {
+  const _TrackedRow({
+    required this.onBuild,
+    required this.onDispose,
+    required this.builder,
+  });
+
+  final ValueSetter<BuildContext>? onBuild;
+  final ValueSetter<BuildContext> onDispose;
+  final WidgetBuilder builder;
+
+  @override
+  State<_TrackedRow> createState() => _TrackedRowState();
+}
+
+class _TrackedRowState extends State<_TrackedRow> {
+  @override
+  void dispose() {
+    widget.onDispose(context);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    widget.onBuild?.call(context);
+    return widget.builder(context);
   }
 }

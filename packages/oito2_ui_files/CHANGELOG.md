@@ -10,6 +10,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 - The drop zone's highlight uses `Oito2Motion.fast`.
+- `Oito2FileUpload` reads an image only to decode its thumbnail: the image cache keeps the thumbnail, and the upload no longer holds the file's bytes.
 
 ### Fixed
 

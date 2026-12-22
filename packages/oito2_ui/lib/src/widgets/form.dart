@@ -67,14 +67,13 @@ class Oito2FormController extends ChangeNotifier {
   /// order.
   List<Oito2FormFieldMixin> get fields {
     final order = _treeOrder;
-    final known = [
-      for (final field in order)
-        if (_fields.contains(field)) field,
-    ];
+    final registered = _fields.toSet();
+    final ordered = order.toSet();
     return List.unmodifiable([
-      ...known,
+      for (final field in order)
+        if (registered.contains(field)) field,
       for (final field in _fields)
-        if (!order.contains(field)) field,
+        if (!ordered.contains(field)) field,
     ]);
   }
 
