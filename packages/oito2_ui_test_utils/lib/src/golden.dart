@@ -140,7 +140,8 @@ Future<void> loadGoldenFonts() async {
 
 /// Replaces the golden comparator with a [TolerantGoldenComparator] that
 /// accepts up to [goldenTolerance] of differing pixels, of which up to
-/// [goldenStrongTolerance] differ strongly.
+/// [goldenMediumTolerance] differ visibly and up to [goldenStrongTolerance]
+/// differ strongly.
 ///
 /// When the [updateFailedGoldensVariable] environment variable is `1`, the
 /// comparator rewrites the goldens that are missing or differ beyond the

@@ -143,11 +143,12 @@ class Oito2TourController extends ChangeNotifier {
 /// window around its target, scrolls it into view and shows a card with
 /// the step text, its position, and back, next and skip buttons.
 ///
-/// The card takes the focus and is announced to assistive technologies;
-/// when the tour ends, the focus returns to where it was before. While the
-/// card has focus, the arrow keys move between steps, without finishing
-/// the tour on the last step, and Escape skips the tour. Taps outside the spotlight are blocked; taps inside reach the
-/// target, which moves a [Oito2TourStep.waitForTap] step on.
+/// The card takes the focus and is announced to assistive technologies; when
+/// the tour ends, the focus returns to where it was before. While the card has
+/// focus, the arrow keys move between steps, without finishing the tour on the
+/// last step, and Escape skips the tour. Taps outside the spotlight are
+/// blocked; taps inside reach the target, which moves a
+/// [Oito2TourStep.waitForTap] step on.
 class Oito2Tour extends StatefulWidget {
   /// Creates a tour.
   const Oito2Tour({

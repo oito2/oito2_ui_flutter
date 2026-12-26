@@ -266,8 +266,11 @@ abstract final class Oito2Theme {
       scaffoldBackgroundColor: colors.background,
       canvasColor: scheme.surface,
       dividerColor: scheme.outlineVariant,
-      hoverColor: ComponentThemeContext.fade(scheme.onSurface, 0.04),
-      focusColor: ComponentThemeContext.fade(c.indicator, 0.12),
+      hoverColor: ComponentThemeContext.fade(
+        scheme.onSurface,
+        Oito2Opacity.hover,
+      ),
+      focusColor: ComponentThemeContext.fade(c.indicator, Oito2Opacity.focus),
       iconTheme: IconThemeData(color: scheme.onSurface, size: c.iconSize),
       pageTransitionsTheme: oito2PageTransitionsTheme(),
       extensions: [

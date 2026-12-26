@@ -24,6 +24,7 @@ import '../tokens/geometry.dart';
 import '../widgets/icon_buttons.dart';
 import '../widgets/touch_target.dart';
 import '../widgets/utilities.dart';
+import '../widgets/widget_helpers.dart';
 import 'shortcut.dart';
 
 /// Shows a keyboard shortcut as key caps, in the notation of the
@@ -243,9 +244,9 @@ class _Oito2ShortcutRecorderState extends State<Oito2ShortcutRecorder> {
                         borderRadius: Oito2ShapeTheme.of(context).sAll,
                         border: Border.all(
                           color: _recording
-                              ? theme.colorScheme.primary
+                              ? semanticColorsOf(context).primaryText
                               : theme.colorScheme.outline,
-                          width: _recording ? 2 : 1,
+                          width: _recording ? Oito2Sizes.focusBorderWidth : 1,
                         ),
                       ),
                       child: content,

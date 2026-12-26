@@ -79,7 +79,7 @@ NavigationRailThemeData buildNavigationRailTheme(ComponentThemeContext c) {
     ),
     selectedLabelTextStyle: c.textTheme.labelMedium?.copyWith(
       color: c.scheme.onSurface,
-      fontWeight: FontWeight.w600,
+      fontWeight: Oito2Typography.emphasisWeight,
     ),
     unselectedLabelTextStyle: c.textTheme.labelMedium?.copyWith(
       color: c.scheme.onSurfaceVariant,
@@ -156,7 +156,7 @@ NavigationDrawerThemeData buildNavigationDrawerTheme(ComponentThemeContext c) {
       ),
     ),
     indicatorShape: RoundedRectangleBorder(borderRadius: c.shape.sAll),
-    tileHeight: c.isTouch ? null : 40,
+    tileHeight: c.isTouch ? null : Oito2Sizes.buttonHeight,
   );
 }
 

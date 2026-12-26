@@ -26,6 +26,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2FocusVisibility`, the keyboard modality of the app: a navigation key (Tab, an arrow key, Home, End, Page Up or Page Down) turns it on, and a mouse, touch or pen press turns it off; moving the pointer, scrolling and other keys leave it unchanged. It drives `FocusManager.highlightStrategy`, so every focus ring and focus highlight shows only while it is on. `Oito2FocusVisibilityBuilder` rebuilds when it changes.
 - `Oito2SelectionColors`: the colors of a selected or focused collection item over any background, from the OITO2 UI specification 0.8: `selection`, `focusedSelection` (the focus layer over the selection) and their readable text colors `onSelection` and `onFocusedSelection`. Over the frame they equal `Oito2ChromeColors.selection` and `onSelection`.
 - `Oito2ChromeColors.highContrast`, whether the scheme is at the high contrast level.
+- `Oito2StringsForwarder` is exported, so an app adds a language of its own by overriding only the texts it changes; the docs of `Oito2Localizations` show how.
 
 ### Changed
 
@@ -168,6 +169,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2TagsField`: the clear button matches that of the other fields.
 - A font weight token outside 100 to 900 asserts in debug builds and takes the nearest weight otherwise.
 - `Oito2AsyncListController.setSort` does nothing when the sort is the current one.
+- **Breaking:** `Oito2WindowControl.widthFor` takes only the style; the height it ignored is gone.
+- The hover layer of the theme uses `Oito2Opacity.hover` (0.08) instead of 0.04, so hovered rows and buttons that take the theme hover are easier to see.
+- `showOito2Sheet` dims the page with `Oito2Opacity.scrim` (0.5) instead of 0.32, as dialogs do.
+- `Oito2Checkbox`, `Oito2Radio` and `Oito2Switch` use `Oito2Opacity.pressed` (0.12) for the press overlay instead of 0.16.
+- `Oito2OptionButton` is as tall as the other controls around it, such as 32 pixels in a title bar, instead of always 40.
+- Numbers on the days and week numbers of `Oito2Calendar`, the steps of `Oito2Steps`, the badges of `Oito2AccountSwitcher`, the percentages of `Oito2ColorPicker` and the value of progress indicators are written as the locale writes them, such as `50 %` in German.
+- The password strength level and the values of `Oito2PropertyList` are read with the `labelledError` text of the catalog instead of a hand-built `label: value`.
+- `Oito2PasswordField`: an error shown with the Caps Lock warning keeps the error color when the theme has no error style.
+- `Oito2ShortcutRecorder` draws its recording border in the accent text color and the focus ring width.
+- `Oito2FocusVisibility.navigationKeys` is unmodifiable, and `dispose` on the shared modality does nothing.
 
 ### Removed
 

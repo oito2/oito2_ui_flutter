@@ -20,11 +20,13 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 
 ## Overview
 
-oito2_ui_code_editor is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_code_editor is a package of OITO2 UI for Flutter, for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2CodeEditor` edits code with syntax highlighting from `oito2_ui_syntax`.
 - Line numbers, highlighted lines and line markers, read-only mode and a minimum and maximum number of lines.
 - Re-exports the `re_editor` types it uses, such as `CodeLineEditingController`.
+
+The editor colors a token by the first segment of its scope, as `re_editor` does, so a class name such as `title.class` takes the function color. This departs from the OITO2 UI syntax rule that looks a scope up as a whole; `Oito2CodeBlock` follows the rule and colors it by its full scope.
 
 **Platforms:** Linux, Windows, macOS, iOS, Android and Web.
 

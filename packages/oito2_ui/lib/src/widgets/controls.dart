@@ -382,14 +382,14 @@ class Oito2OptionButton extends StatelessWidget {
           ),
         );
     final label = this.label;
+    final side = controlHeightOf(context);
     final button = OutlinedButton(
       onPressed: onPressed,
-      style: const ButtonStyle(
-        padding: WidgetStatePropertyAll(EdgeInsets.zero),
-        minimumSize: WidgetStatePropertyAll(
-          Size.square(Oito2Sizes.buttonHeight),
-        ),
-        fixedSize: WidgetStatePropertyAll(Size.square(Oito2Sizes.buttonHeight)),
+      style: ButtonStyle(
+        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+        // A square as tall as the other controls at the theme density.
+        minimumSize: WidgetStatePropertyAll(Size.square(side)),
+        fixedSize: WidgetStatePropertyAll(Size.square(side)),
       ),
       child: content,
     );

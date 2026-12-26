@@ -213,4 +213,24 @@ void main() {
       expect(find.bySemanticsLabel('Close'), findsOneWidget);
     });
   });
+  test('an app language forwards the texts it does not override', () {
+    const strings = _LocalizationsEs();
+    expect(strings.localeName, 'es');
+    expect(strings.minimizeWindow, 'Minimizar');
+    expect(strings.closeWindow, const Oito2StringsEn().closeWindow);
+  });
+}
+
+/// A language of an app's own, as the docs of [Oito2Localizations] show.
+class _LocalizationsEs extends Oito2Localizations with Oito2StringsForwarder {
+  const _LocalizationsEs() : super('es');
+
+  @override
+  String get localeName => 'es';
+
+  @override
+  Oito2Strings get strings => const Oito2StringsEn();
+
+  @override
+  String get minimizeWindow => 'Minimizar';
 }

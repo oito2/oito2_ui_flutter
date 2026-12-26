@@ -15,6 +15,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Going back from an app's controller or focus node to none starts with fresh ones instead of the old text; the replaced ones are disposed.
 - The line markers are one code line tall at any text scale, from the first frame.
+- The selection takes the selection color of the text fields of the theme.
+- The README says that the editor colors a token by the first segment of its scope, which departs from the syntax rule of OITO2 UI.
 
 ## [0.3.1] - 2026-12-16
 

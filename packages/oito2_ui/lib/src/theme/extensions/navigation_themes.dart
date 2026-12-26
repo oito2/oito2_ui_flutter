@@ -17,6 +17,8 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/geometry.dart';
+
 /// Layout defaults of `Oito2NavigationPage`: its breakpoints, the rail
 /// color and padding, and the separator beside the rail.
 ///
@@ -119,10 +121,10 @@ class Oito2MasterDetailThemeData
     extends ThemeExtension<Oito2MasterDetailThemeData> {
   /// Creates master-detail theme data.
   const Oito2MasterDetailThemeData({
-    this.breakpoint = 620,
-    this.paneSize = 280,
-    this.minPaneSize = 180,
-    this.minPageSize = 320,
+    this.breakpoint = Oito2Layout.masterDetailBreakpoint,
+    this.paneSize = Oito2Layout.masterPaneSize,
+    this.minPaneSize = Oito2Layout.minPaneSize,
+    this.minPageSize = Oito2Layout.minPageSize,
     this.tileSpacing = 4,
     this.listPadding = const EdgeInsets.all(8),
     this.paneColor,

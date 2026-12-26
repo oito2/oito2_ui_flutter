@@ -133,7 +133,7 @@ class Oito2Sidebar extends StatefulWidget {
     this.footer,
     this.collapsed = false,
     this.width = Oito2Layout.sidebarWidth,
-    this.collapsedWidth = 56,
+    this.collapsedWidth = Oito2Layout.sidebarWidthCollapsed,
     this.backgroundColor,
   });
 

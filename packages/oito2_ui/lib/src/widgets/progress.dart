@@ -47,9 +47,10 @@ import 'widget_helpers.dart';
 /// such as the result of a division by zero.
 double _fill(double value) => value.isFinite ? value.clamp(0.0, 1.0) : 0;
 
-/// The accessibility value of determinate progress, as a percentage.
-String? _percent(double? value) =>
-    value == null ? null : '${(_fill(value) * 100).round()}%';
+/// The accessibility value of determinate progress, as a percentage
+/// written as the locale of [context] writes it.
+String? _percent(BuildContext context, double? value) =>
+    value == null ? null : formatPercent(context, _fill(value));
 
 /// Runs the indeterminate animation of a progress indicator while it has
 /// no value and animations are enabled.
@@ -216,7 +217,7 @@ class _Oito2CircularProgressIndicatorState
     );
     return Semantics(
       label: widget.semanticsLabel,
-      value: widget.semanticsValue ?? _percent(widget.value),
+      value: widget.semanticsValue ?? _percent(context, widget.value),
       // The painter repaints with the animation, without rebuilding.
       child: CustomPaint(
         size: Size.square(widget.size),
@@ -372,7 +373,7 @@ class _Oito2LinearProgressIndicatorState
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       label: widget.semanticsLabel,
-      value: widget.semanticsValue ?? _percent(widget.value),
+      value: widget.semanticsValue ?? _percent(context, widget.value),
       child: LayoutBuilder(
         // The painter repaints with the animation, without rebuilding.
         builder: (context, constraints) => CustomPaint(

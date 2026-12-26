@@ -87,9 +87,10 @@ class Oito2CarouselController extends PageController {
 /// Pages change by the buttons, the dots, the Left and Right arrow keys
 /// (swapped in right-to-left text) while the carousel itself has focus (it
 /// takes focus as a whole and shows the focus ring; arrows pressed while a
-/// button or page content has focus are left to them), or a swipe (also with a mouse). The buttons and arrows
-/// wrap around when [loop] is true, jumping straight to the other end.
-/// Automatic scrolling comes from an [Oito2CarouselController].
+/// button or page content has focus are left to them), or a swipe (also with a
+/// mouse). The buttons and arrows wrap around when [loop] is true, jumping
+/// straight to the other end. Automatic scrolling comes from an
+/// [Oito2CarouselController].
 class Oito2Carousel extends StatefulWidget {
   /// Creates a carousel.
   const Oito2Carousel({

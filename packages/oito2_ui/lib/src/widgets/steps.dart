@@ -244,7 +244,7 @@ class _Indicator extends StatelessWidget {
         ),
         _StepState.error => Icon(LucideIcons.x, size: 16, color: foreground),
         _ => Text(
-          '${index + 1}',
+          formatInteger(context, index + 1),
           style: theme.textTheme.labelMedium?.copyWith(
             color: foreground,
             fontWeight: FontWeight.w600,

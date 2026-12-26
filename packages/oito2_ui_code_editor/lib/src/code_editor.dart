@@ -339,6 +339,10 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final palette = Oito2SyntaxTheme.of(context);
+    // The selection of the text fields, so the editor selects alike.
+    final selection =
+        TextSelectionTheme.of(context).selectionColor ??
+        scheme.primary.withValues(alpha: 0.35);
     final strings = Oito2Localizations.of(context);
     final indicator = Oito2SemanticColors.of(context).primaryText;
     final base = Oito2CodeBlock.defaultTextStyle;
@@ -378,8 +382,8 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
         fontFamilyFallback: base.fontFamilyFallback,
         fontHeight: base.height,
         textColor: palette.foreground,
-        selectionColor: scheme.primary.withValues(alpha: 0.35),
-        highlightColor: scheme.primary.withValues(alpha: 0.35),
+        selectionColor: selection,
+        highlightColor: selection,
         cursorColor: indicator,
         chunkIndicatorColor: palette.comment,
         codeTheme: mode == null

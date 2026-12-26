@@ -117,7 +117,7 @@ SliderThemeData buildSliderTheme(ComponentThemeContext c) {
     activeTrackColor: c.indicator,
     thumbColor: c.indicator,
     inactiveTrackColor: c.scheme.surfaceContainerHighest,
-    overlayColor: ComponentThemeContext.fade(c.indicator, 0.12),
+    overlayColor: ComponentThemeContext.fade(c.indicator, Oito2Opacity.focus),
     valueIndicatorColor: c.scheme.inverseSurface,
     valueIndicatorTextStyle: c.textTheme.labelMedium?.copyWith(
       color: c.scheme.onInverseSurface,

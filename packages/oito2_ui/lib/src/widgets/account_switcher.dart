@@ -24,6 +24,7 @@ import '../tokens/geometry.dart';
 import 'avatar.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
+import 'widget_helpers.dart';
 
 /// An account of an [Oito2AccountSwitcher].
 @immutable
@@ -114,8 +115,11 @@ class Oito2AccountSwitcher extends StatelessWidget {
   /// The width below which the switcher is compact when [compact] is null.
   static const double compactWidth = 160;
 
-  /// Returns [count] as shown on a badge, capped at [maxCount].
-  String _countText(int count) => count > maxCount ? '$maxCount+' : '$count';
+  /// Returns [count] as shown on a badge, capped at [maxCount], written as
+  /// the locale of [context] writes numbers.
+  String _countText(BuildContext context, int count) => count > maxCount
+      ? '${formatInteger(context, maxCount)}+'
+      : formatInteger(context, count);
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +140,7 @@ class Oito2AccountSwitcher extends StatelessWidget {
                 _AccountMenuItem(
                   account: account,
                   checked: account.id == current.id,
-                  countText: _countText(account.count),
+                  countText: _countText(context, account.count),
                   onPressed: () => onSelected(account),
                 ),
             ],
@@ -161,7 +165,7 @@ class Oito2AccountSwitcher extends StatelessWidget {
             account: current,
             compact: isCompact,
             open: controller.isOpen,
-            countText: _countText(current.count),
+            countText: _countText(context, current.count),
             onPressed: () =>
                 controller.isOpen ? controller.close() : controller.open(),
             onOpen: controller.open,

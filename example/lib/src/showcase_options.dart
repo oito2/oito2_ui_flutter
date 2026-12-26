@@ -50,8 +50,7 @@ class ShowcaseOptions {
   /// The selected preset, or null for the oito2 base scheme.
   final Oito2ThemePreset? preset;
 
-  /// Whether the pages are listed in a navigation rail instead of a
-  /// master-detail list.
+  /// Whether the sidebar is collapsed to its icons.
   final bool compactMode;
 
   /// Whether the showcase is laid out right to left.

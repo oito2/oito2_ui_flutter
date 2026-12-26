@@ -253,7 +253,8 @@ class _SaturationArea extends StatelessWidget {
           .withSaturation((s + ds).clamp(0.0, 1.0))
           .withValue((v + dv).clamp(0.0, 1.0)),
     );
-    String percent(double value) => '${(value.clamp(0.0, 1.0) * 100).round()}%';
+    String percent(double value) =>
+        formatPercent(context, value.clamp(0.0, 1.0));
     // Assistive technologies get one slider per axis, over each half of
     // the area, since a slider adjusts a single value.
     Widget axis({

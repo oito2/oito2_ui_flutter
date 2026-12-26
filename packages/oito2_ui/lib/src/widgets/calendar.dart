@@ -364,7 +364,7 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
             : null,
       ),
       child: Text(
-        '${day.day}',
+        formatInteger(context, day.day),
         style: theme.textTheme.bodyMedium?.copyWith(
           color: foreground,
           fontWeight: today ? FontWeight.w600 : null,
@@ -532,7 +532,7 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
                                 height: size,
                                 child: Center(
                                   child: Text(
-                                    '$week',
+                                    formatInteger(context, week),
                                     style: muted,
                                     semanticsLabel: strings.weekNumber(week),
                                   ),

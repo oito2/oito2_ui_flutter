@@ -24,6 +24,7 @@ import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'utilities.dart';
@@ -105,7 +106,7 @@ Future<T?> showOito2Sheet<T>(
         builder: (_) => themes.wrap(Builder(builder: builder)),
         config: config,
         duration: duration,
-        barrierColor: scheme.scrim.withValues(alpha: 0.32),
+        barrierColor: scheme.scrim.withValues(alpha: Oito2Opacity.scrim),
         barrierLabel: MaterialLocalizations.of(context)
             .modalBarrierDismissLabel,
       ),

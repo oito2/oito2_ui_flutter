@@ -798,4 +798,94 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the theme hover follows the hover opacity token', (
+    tester,
+  ) async {
+    late ThemeData theme;
+    await pumpOito2(
+      tester,
+      Builder(
+        builder: (context) {
+          theme = Theme.of(context);
+          return const SizedBox();
+        },
+      ),
+    );
+    expect(theme.hoverColor.a, closeTo(Oito2Opacity.hover, 0.01));
+  });
+
+  testWidgets('an option button is as tall as the other controls', (
+    tester,
+  ) async {
+    await pumpOito2(
+      tester,
+      Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          // Controls 32 pixels tall, as inside a title bar.
+          final spacing = Oito2SpacingTheme.of(context)
+              .copyWith(controlHeight: 32);
+          return Theme(
+            data: theme.copyWith(
+              extensions: [...theme.extensions.values, spacing],
+            ),
+            child: Center(
+              child: Oito2OptionButton(
+                onPressed: () {},
+                child: const Text('A'),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    expect(tester.getSize(find.byType(OutlinedButton)), const Size.square(32));
+  });
+
+  testWidgets('progress reads its percentage as the locale writes it', (
+    tester,
+  ) async {
+    await pumpOito2(
+      tester,
+      Builder(
+        builder: (context) => Localizations.override(
+          context: context,
+          locale: const Locale('de'),
+          child: const Center(
+            child: SizedBox(
+              width: 200,
+              child: Oito2LinearProgressIndicator(value: 0.5),
+            ),
+          ),
+        ),
+      ),
+    );
+    // German puts a no-break space before the percent sign.
+    expect(find.semantics.byValue('50\u00a0%'), findsOneWidget);
+  });
+
+  testWidgets('the error of a password field has a style of its own', (
+    tester,
+  ) async {
+    await pumpOito2(
+      tester,
+      Theme(
+        data: Oito2Theme.light().copyWith(
+          inputDecorationTheme: const InputDecorationThemeData(),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 300,
+            child: Oito2PasswordField(errorText: 'Too short'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(EditableText));
+    await simulateKeyDownEvent(LogicalKeyboardKey.capsLock);
+    await tester.pump();
+    final text = tester.widget<Text>(find.text('Too short'));
+    expect(text.style?.color, isNotNull);
+  });
 }

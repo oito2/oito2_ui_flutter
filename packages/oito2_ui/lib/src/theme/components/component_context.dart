@@ -99,9 +99,10 @@ class ComponentThemeContext {
   double get iconSize =>
       isTouch ? Oito2Sizes.iconSizeLarge : Oito2Sizes.iconSize;
 
-  /// Size of navigation icons: 24 for touch input, otherwise
-  /// [Oito2Sizes.iconSizeLarge].
-  double get navigationIconSize => isTouch ? 24 : Oito2Sizes.iconSizeLarge;
+  /// Size of navigation icons: [Oito2Sizes.iconSizeTouch] for touch input,
+  /// otherwise [Oito2Sizes.iconSizeLarge].
+  double get navigationIconSize =>
+      isTouch ? Oito2Sizes.iconSizeTouch : Oito2Sizes.iconSizeLarge;
 
   /// The color for selected toggles, indicators and focus rings: the
   /// text-safe primary tone, which reaches the text contrast target against

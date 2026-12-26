@@ -20,7 +20,7 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 
 ## Overview
 
-oito2_ui_extras is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_extras is a package of OITO2 UI for Flutter, for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2QrCode` draws a QR code for any text.
 - `Oito2SignaturePad` with `Oito2SignatureController` captures a signature and exports it as SVG or as an image.

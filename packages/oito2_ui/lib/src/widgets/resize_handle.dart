@@ -25,16 +25,16 @@ import 'widget_helpers.dart';
 /// A focusable divider line that resizes the panes beside it by dragging,
 /// the arrow keys and assistive-technology adjustments.
 ///
-/// It is [extentOf] thick across [axis] and fills the other direction:
-/// the `sm` spacing of [Oito2SpacingTheme] on pointer platforms, and the
-/// 48-pixel minimum tap target when the theme pads tap targets, as on
-/// touch platforms. The line stays 1 pixel thick in the middle; a double
-/// click toggles only on the central `sm` band, and the rest of the wider
-/// touch area only takes drags, so taps there still reach the widgets beneath.
-/// The line is highlighted while hovered or focused, and thicker while
-/// focused. Movements come in screen coordinates: positive toward the
-/// right for a horizontal [axis] and toward the bottom for a vertical
-/// one, whatever the text direction.
+/// It is [extentOf] thick across [axis] and fills the other direction: the `sm`
+/// spacing of [Oito2SpacingTheme] on pointer platforms, and the 48-pixel
+/// minimum tap target when the theme pads tap targets, as on touch platforms.
+/// The line stays 1 pixel thick in the middle; a double click toggles only on
+/// the central `sm` band, and the rest of the wider touch area only takes
+/// drags, so taps there still reach the widgets beneath. The line is
+/// highlighted while hovered or focused, and thicker while focused. Movements
+/// come in screen coordinates: positive toward the right for a horizontal
+/// [axis] and toward the bottom for a vertical one, whatever the text
+/// direction.
 class ResizeHandle extends StatefulWidget {
   /// Creates a resize handle.
   const ResizeHandle({

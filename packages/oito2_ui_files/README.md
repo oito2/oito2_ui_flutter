@@ -20,7 +20,7 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 
 ## Overview
 
-oito2_ui_files is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_files is a package of OITO2 UI for Flutter, for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2FileUpload` picks files with the system dialog or takes them dropped on its zone, with previews, size and type validation and the reason for each refused file.
 - `Oito2FileUploadController` holds the chosen and the refused files, with the accepted types, the file count and the size limit.

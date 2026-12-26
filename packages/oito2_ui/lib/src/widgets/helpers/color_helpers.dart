@@ -44,9 +44,9 @@ Oito2SelectionColors selectionColorsOf(
   Color background,
 ) => Oito2SelectionColors.of(context, background);
 
-/// Returns the opaque color behind [context]: the color of the closest
-/// opaque [Material], [ColoredBox] or background [DecoratedBox] above it, or the scheme's surface
-/// when there is none.
+/// Returns the opaque color behind [context]: the color of the closest opaque
+/// [Material], [ColoredBox] or background [DecoratedBox] above it, or the
+/// scheme's surface when there is none.
 Color backgroundColorOf(BuildContext context) {
   Color? found;
   context.visitAncestorElements((element) {

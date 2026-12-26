@@ -20,6 +20,7 @@ import '../collections/text_folding.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import '../widgets/highlighted_text.dart';
 import '../widgets/icon_buttons.dart';
@@ -488,7 +489,7 @@ class _Oito2ShortcutsHelpViewState extends State<Oito2ShortcutsHelpView> {
           },
           child: ExcludeSemantics(
             child: Opacity(
-              opacity: command.enabled ? 1 : 0.5,
+              opacity: command.enabled ? 1 : Oito2Opacity.disabled,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   minHeight: Oito2Sizes.minTouchTarget,

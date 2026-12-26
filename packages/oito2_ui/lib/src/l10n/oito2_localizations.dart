@@ -18,7 +18,12 @@ import 'package:flutter/widgets.dart';
 import 'package:oito2_ui_tokens/oito2_ui_tokens.dart';
 
 export 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
-    show Oito2Strings, Oito2StringsEn, Oito2StringsPtBr, Oito2TimeUnit;
+    show
+        Oito2Strings,
+        Oito2StringsEn,
+        Oito2StringsForwarder,
+        Oito2StringsPtBr,
+        Oito2TimeUnit;
 
 /// Strings of the oito2_ui widgets that `MaterialLocalizations` doesn't
 /// cover, such as window controls, pane and sheet handles, relative
@@ -29,6 +34,27 @@ export 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
 /// lookup. Register [delegate] in the app's `localizationsDelegates`.
 /// Without it, [of] falls back to English. A label passed explicitly to a
 /// widget always wins over these strings.
+///
+/// An app adds a language of its own by mixing [Oito2StringsForwarder] into
+/// a subclass, so every text it doesn't override comes from the catalog
+/// strings it forwards to, and a text added to the catalog later needs no
+/// change:
+///
+/// ```dart
+/// class MyLocalizationsEs extends Oito2Localizations
+///     with Oito2StringsForwarder {
+///   const MyLocalizationsEs() : super('es');
+///
+///   @override
+///   String get localeName => 'es';
+///
+///   @override
+///   Oito2Strings get strings => const Oito2StringsEn();
+///
+///   @override
+///   String get minimizeWindow => 'Minimizar';
+/// }
+/// ```
 abstract class Oito2Localizations implements Oito2Strings {
   /// Creates localizations for [localeName].
   const Oito2Localizations(this.localeName);
@@ -77,7 +103,8 @@ abstract class _Oito2CatalogLocalizations extends Oito2Localizations
     : super(localeName);
 
   /// The locale these strings are written for, such as `en` or `pt_BR`,
-  /// in the Flutter form rather than the catalog's BCP 47 tag.
+  /// in the Flutter form rather than the catalog's BCP 47 tag, which
+  /// [Oito2StringsForwarder] would return.
   @override
   final String localeName;
 

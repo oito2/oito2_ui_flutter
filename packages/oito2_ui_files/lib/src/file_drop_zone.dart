@@ -163,7 +163,7 @@ class _Oito2FileDropZoneState extends State<Oito2FileDropZone> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: active
-                  ? accent.withValues(alpha: 0.08)
+                  ? accent.withValues(alpha: Oito2Opacity.hover)
                   : scheme.surfaceContainerLow,
               borderRadius: Oito2ShapeTheme.of(context).mAll,
             ),

@@ -20,7 +20,7 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 
 ## Overview
 
-oito2_ui_syntax is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_syntax is a package of OITO2 UI for Flutter, for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2Highlighter` colors code with `re_highlight` and the `Oito2SyntaxPalette` of the current theme.
 - `Oito2CodeBlock` shows highlighted code with line numbers, highlighted lines and a copy button, in the bundled JetBrains Mono font.

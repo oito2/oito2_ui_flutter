@@ -53,7 +53,7 @@ class Oito2FocusVisibility extends ChangeNotifier
   static bool get isOn => instance.value;
 
   /// The navigation keys that turn the modality on.
-  static final Set<LogicalKeyboardKey> navigationKeys = {
+  static final Set<LogicalKeyboardKey> navigationKeys = Set.unmodifiable({
     LogicalKeyboardKey.tab,
     LogicalKeyboardKey.arrowUp,
     LogicalKeyboardKey.arrowDown,
@@ -63,10 +63,16 @@ class Oito2FocusVisibility extends ChangeNotifier
     LogicalKeyboardKey.end,
     LogicalKeyboardKey.pageUp,
     LogicalKeyboardKey.pageDown,
-  };
+  });
 
   FocusManager? _manager;
   bool _value = false;
+
+  /// Does nothing: the modality lives as long as the app, so disposing it
+  /// would break every widget that follows it.
+  @override
+  // ignore: must_call_super
+  void dispose() {}
 
   @override
   bool get value => _value;

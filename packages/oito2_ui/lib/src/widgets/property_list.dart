@@ -18,6 +18,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
@@ -231,7 +232,9 @@ class _PropertyRowState extends State<_PropertyRow> {
         : property.child ?? const SizedBox.shrink();
     final labelled = Semantics(
       container: true,
-      label: value == null ? '${property.label}:' : '${property.label}: $value',
+      label: value == null
+          ? '${property.label}:'
+          : Oito2Localizations.of(context).labelledError(property.label, value),
       excludeSemantics: value != null,
       child: widget.labelWidth == null
           ? Column(

@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
 import '../tokens/motion.dart';
+import '../tokens/typography.dart';
 import 'form.dart';
 import 'info.dart';
 import 'password_strength.dart';
@@ -309,7 +310,10 @@ class _Oito2PasswordFieldState extends State<Oito2PasswordField>
             children: [
               Text(
                 errorText,
-                style: Theme.of(context).inputDecorationTheme.errorStyle,
+                style:
+                    Theme.of(context).inputDecorationTheme.errorStyle ??
+                    Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: semanticColorsOf(context).errorText),
               ),
               capsWarning,
             ],
@@ -419,13 +423,13 @@ class _StrengthMeter extends StatelessWidget {
             // repeats when the level changes, not on every key.
             Semantics(
               liveRegion: true,
-              label: '${strings.passwordStrength}: $level',
+              label: strings.labelledError(strings.passwordStrength, level),
               excludeSemantics: true,
               child: Text(
                 level,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: text,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: Oito2Typography.emphasisWeight,
                 ),
               ),
             ),

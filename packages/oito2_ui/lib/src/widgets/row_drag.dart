@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'widget_helpers.dart';
 
@@ -469,7 +470,7 @@ class DropInsideFrame extends StatelessWidget {
           key: const ValueKey('oito2-drop-inside'),
           margin: margin,
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.08),
+            color: color.withValues(alpha: Oito2Opacity.hover),
             borderRadius: Oito2ShapeTheme.of(context).sAll,
             border: Border.all(color: color, width: 2),
           ),

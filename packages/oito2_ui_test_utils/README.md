@@ -19,7 +19,7 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 
 ## Overview
 
-oito2_ui_test_utils is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system. The oito2_ui packages use it in their golden tests, and apps built on oito2_ui can use it in theirs.
+oito2_ui_test_utils is a package of OITO2 UI for Flutter. The oito2_ui packages use it in their golden tests, and apps built on oito2_ui can use it in theirs.
 
 - `loadGoldenFonts` loads Inter, the Lucide icons and, when the package under test bundles them, JetBrains Mono and the Material icons, so goldens show real glyphs instead of the test font's boxes. The fonts come from the packages the test depends on, such as `oito2_ui` and `oito2_ui_syntax`.
 - `installGoldenComparator` replaces the golden comparator with `TolerantGoldenComparator`.

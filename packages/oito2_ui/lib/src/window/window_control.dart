@@ -142,11 +142,11 @@ class Oito2WindowControl extends StatefulWidget {
   static const double macosWidth = 20;
 
   /// Returns the width this button takes for [style] where the theme
-  /// doesn't pad tap targets; every style has a fixed width, so [height]
-  /// doesn't change it. macOS-style buttons follow the native pitch
+  /// doesn't pad tap targets; every style has a fixed width, whatever the
+  /// height of the title bar. macOS-style buttons follow the native pitch
   /// ([macosWidth]); the others are [Oito2Sizes.windowControlSize] wide,
   /// or [Oito2Sizes.windowsWindowControlWidth] for the Windows style.
-  static double widthFor(Oito2WindowControlStyle style, double height) {
+  static double widthFor(Oito2WindowControlStyle style) {
     return switch (style) {
       Oito2WindowControlStyle.windows => Oito2Sizes.windowsWindowControlWidth,
       Oito2WindowControlStyle.macos => macosWidth,
@@ -280,10 +280,7 @@ class _Oito2WindowControlState extends State<Oito2WindowControl> {
           onTapUp: (_) => setState(() => _pressed = false),
           onTap: widget.onPressed,
           child: SizedBox(
-            width: math.max(
-              Oito2WindowControl.widthFor(widget.style, widget.height),
-              minSide,
-            ),
+            width: math.max(Oito2WindowControl.widthFor(widget.style), minSide),
             height: math.max(
               isWindows ? widget.height : Oito2Sizes.windowControlSize,
               minSide,

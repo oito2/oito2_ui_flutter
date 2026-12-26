@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
@@ -69,7 +70,8 @@ class _InteractiveSurfaceState extends State<_InteractiveSurface> {
     final indicator = semanticColorsOf(context).primaryText;
     final interactive = widget.onTap != null;
     final selectedColor =
-        widget.selectedColor ?? scheme.primary.withValues(alpha: 0.12);
+        widget.selectedColor ??
+        scheme.primary.withValues(alpha: Oito2Opacity.selected);
     final background = widget.selected
         ? Color.alphaBlend(selectedColor, widget.color ?? scheme.surface)
         : widget.color;

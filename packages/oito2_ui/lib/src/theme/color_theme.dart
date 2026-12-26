@@ -73,12 +73,12 @@ class Oito2ColorTheme {
         return _base(Brightness.dark, accent, highContrast);
       });
 
-  /// The 32 most recently used schemes, by their inputs, in least to most
-  /// recently used order, so asking again for the same scheme returns it
-  /// without recomputing the contrast adjustments.
   /// The default accent: [Oito2AccentColor.blue], the brand action color.
   static const Oito2AccentColor defaultAccent = Oito2AccentColor.blue;
 
+  /// The 32 most recently used schemes, by their inputs, in least to most
+  /// recently used order, so asking again for the same scheme returns it
+  /// without recomputing the contrast adjustments.
   static final Map<Object, Oito2ColorTheme> _cache = {};
 
   /// Returns the cached scheme for [key], or the result of [build], which

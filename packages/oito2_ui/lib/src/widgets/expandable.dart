@@ -80,9 +80,9 @@ class Oito2Expandable extends StatefulWidget {
   /// [Oito2SpacingTheme] when null.
   final double? gap;
 
-  /// Space around the header, inside its hover and press highlight, and
-  /// at the sides and bottom of the content; with it, the highlight spans the whole width of
-  /// an expandable placed in a container, as a list row does.
+  /// Space around the header, inside its hover and press highlight, and at the
+  /// sides and bottom of the content; with it, the highlight spans the whole
+  /// width of an expandable placed in a container, as a list row does.
   final EdgeInsetsGeometry padding;
 
   /// The corners of the header highlight; defaults to the `s` radius of

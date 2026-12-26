@@ -20,7 +20,7 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 
 ## Overview
 
-oito2_ui_themes is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_themes is a package of OITO2 UI for Flutter, for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2ThemePreset` lists the presets, each with its `label`, its brightness, its role colors and a ready `ThemeData` from `theme()`.
 - High-contrast variants of every preset through `theme(highContrast: true)`.

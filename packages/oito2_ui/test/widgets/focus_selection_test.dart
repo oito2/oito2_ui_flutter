@@ -171,6 +171,23 @@ void main() {
         isTrue,
       );
     });
+
+    testWidgets('the shared modality cannot be broken from outside', (
+      tester,
+    ) async {
+      await pumpOito2(tester, const SizedBox());
+      expect(
+        () => Oito2FocusVisibility.navigationKeys.add(LogicalKeyboardKey.keyA),
+        throwsUnsupportedError,
+      );
+      final modality = Oito2FocusVisibility.instance..dispose();
+      var notified = false;
+      void listener() => notified = true;
+      modality.addListener(listener);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      expect(notified, isTrue);
+      modality.removeListener(listener);
+    });
   });
 
   group('collection items', () {

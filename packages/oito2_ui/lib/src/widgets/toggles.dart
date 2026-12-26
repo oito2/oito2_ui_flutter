@@ -138,9 +138,10 @@ class _ToggleState {
   /// Whether the toggle shows its keyboard focus ring.
   final bool focused;
 
-  /// The opacity of the hover and press overlay: 0.16 while pressed,
-  /// 0.08 while hovered, otherwise 0.
-  double get overlay => pressed ? 0.16 : (hovered ? 0.08 : 0);
+  /// The opacity of the hover and press overlay: [Oito2Opacity.pressed]
+  /// while pressed, [Oito2Opacity.hover] while hovered, otherwise 0.
+  double get overlay =>
+      pressed ? Oito2Opacity.pressed : (hovered ? Oito2Opacity.hover : 0);
 
   @override
   bool operator ==(Object other) =>

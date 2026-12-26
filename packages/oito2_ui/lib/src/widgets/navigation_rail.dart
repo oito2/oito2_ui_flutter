@@ -69,10 +69,11 @@ enum Oito2NavigationRailStyle {
 
 /// A destination button of an [Oito2NavigationRail].
 ///
-/// The selected destination sits on a rounded pill in the selection color
-/// over the rail background, with its label in the emphasis weight; with the keyboard focus it takes the focused
-/// selection color. The button shows the keyboard focus ring and reads as
-/// a selectable button with its label to assistive technologies.
+/// The selected destination sits on a rounded pill in the selection color over
+/// the rail background, with its label in the emphasis weight; with the
+/// keyboard focus it takes the focused selection color. The button shows the
+/// keyboard focus ring and reads as a selectable button with its label to
+/// assistive technologies.
 class Oito2NavigationRailItem extends StatelessWidget {
   /// Creates a rail item.
   const Oito2NavigationRailItem({

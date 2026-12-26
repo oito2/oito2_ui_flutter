@@ -67,7 +67,7 @@ void main() {
         );
         expect(
           tester.getSize(find.byType(Oito2WindowControl)).width,
-          Oito2WindowControl.widthFor(style, Oito2Sizes.titleBarHeight),
+          Oito2WindowControl.widthFor(style),
         );
         await tester.tap(find.byType(Oito2WindowControl));
         expect(taps, 1);

@@ -20,7 +20,7 @@ Part of OITO2 UI for Flutter, the Flutter SDK of the [OITO2 UI](https://github.c
 
 ## Overview
 
-oito2_ui_settings is part of the [oito2_ui](https://github.com/oito2/oito2_ui_flutter) design system for Flutter apps on the desktop, mobile and the web.
+oito2_ui_settings is a package of OITO2 UI for Flutter, for Flutter apps on the desktop, mobile and the web.
 
 - `Oito2Settings.load` reads the platform, the desktop environment, the window button layout, the accent color, high contrast, the color scheme, reduced motion, the text scale and, on COSMIC, the corner roundness and the interface density.
 - On Linux it reads GSettings, the desktop configuration files (such as those of KDE and COSMIC) and the XDG desktop portal; elsewhere it reads the platform accent color and brightness.

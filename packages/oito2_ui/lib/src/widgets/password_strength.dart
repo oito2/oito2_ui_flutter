@@ -114,13 +114,12 @@ class Oito2PasswordStrength {
   ///
   /// A password that is a common password with at most six non-letter
   /// characters before and after it in total, such as "Senha@2024", is
-  /// level 0, and a
-  /// common word with such affixes, such as "Montanha@77", is at most
-  /// level 1. A password with a year or a date anywhere, not next to
-  /// another digit, such as "nascido em 1990", is at most level 2. Below
-  /// 8 characters the level is at most 1. The hints of every part found
-  /// add up, also for a common password, except the advice to mix kinds
-  /// of characters, which doesn't help a common password.
+  /// level 0, and a common word with such affixes, such as "Montanha@77",
+  /// is at most level 1. A password with a year or a date anywhere, not
+  /// next to another digit, such as "nascido em 1990", is at most level 2.
+  /// Below 8 characters the level is at most 1. The hints of every part
+  /// found add up, also for a common password, except the advice to mix
+  /// kinds of characters, which doesn't help a common password.
   ///
   /// This is a quick estimate, not a guarantee: a field can take a
   /// stronger estimator, such as a port of zxcvbn, that returns this

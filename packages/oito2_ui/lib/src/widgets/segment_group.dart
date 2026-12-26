@@ -152,8 +152,7 @@ class _Oito2SegmentGroupState<T> extends State<Oito2SegmentGroup<T>> {
     }
   }
 
-  /// Measures the selected segment after layout and moves the marker
-  /// there when it changed.
+  /// Whether a measure of the marker is scheduled for the current frame.
   bool _measureScheduled = false;
 
   /// Measures the marker after the current frame, once per frame.
@@ -166,6 +165,8 @@ class _Oito2SegmentGroupState<T> extends State<Oito2SegmentGroup<T>> {
     });
   }
 
+  /// Measures the selected segment after layout and moves the marker
+  /// there when it changed.
   void _measure() {
     if (!mounted) return;
     final index = _selectedIndex;
