@@ -583,10 +583,10 @@ class _Oito2TagsFieldState extends State<Oito2TagsField>
                       : null,
                   suffixIcon:
                       widget.clearable && _enabled && widget.tags.isNotEmpty
-                      ? IconButton(
-                          onPressed: _clear,
+                      ? FieldIconButton(
+                          icon: LucideIcons.x,
                           tooltip: Oito2Localizations.of(context).clear,
-                          icon: const Icon(LucideIcons.x),
+                          onPressed: _clear,
                         )
                       : null,
                   // Centers one row in the control height, net of the visual

@@ -116,6 +116,59 @@ void main() {
     await _dispose(tester);
   }, variant: _linux);
 
+  testWidgets('going back to no controller starts with fresh text', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final app = CodeLineEditingController.fromText('app');
+    addTearDown(app.dispose);
+    await _pump(tester, const Oito2CodeEditor());
+    await _focus(tester);
+    await _type(tester, 'old');
+    await tester.pump();
+    expect(tester.getSemantics(find.byType(Oito2CodeEditor)).value, 'old');
+    await _pump(tester, Oito2CodeEditor(controller: app));
+    await _pump(tester, const Oito2CodeEditor());
+    expect(tester.getSemantics(find.byType(Oito2CodeEditor)).value, '');
+    semantics.dispose();
+    await _dispose(tester);
+  }, variant: _linux);
+
+  testWidgets('a line marker is one code line tall at any text scale', (
+    tester,
+  ) async {
+    final controller = CodeLineEditingController.fromText('a\nb');
+    addTearDown(controller.dispose);
+    await pumpOito2(
+      tester,
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(2)),
+          child: Center(
+            child: SizedBox(
+              width: 400,
+              child: Oito2CodeEditor(
+                controller: controller,
+                minLines: 2,
+                lineMarkers: const {1: Oito2LineMarker.error('Bad')},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final lineHeight =
+        (tester.getSize(find.byType(Oito2CodeEditor)).height -
+            2 * Oito2Spacing.sm) /
+        2;
+    expect(
+      tester.getSize(find.byTooltip('Bad')).height,
+      moreOrLessEquals(lineHeight, epsilon: 0.5),
+    );
+    await _dispose(tester);
+  }, variant: _linux);
+
   testWidgets('an edit updates the semantics value without rebuilding the '
       'editor', (tester) async {
     final semantics = tester.ensureSemantics();

@@ -21,7 +21,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../foundation/focus_visibility.dart';
 import '../../tokens/motion.dart';
+import '../utilities.dart';
 
 /// Tells a double click from two single clicks on the same target without
 /// a double-tap gesture recognizer, which would delay every single click
@@ -298,4 +300,77 @@ mixin InPlaceEditMixin<W extends StatefulWidget> on State<W> {
     editController.dispose();
     super.dispose();
   }
+}
+
+/// An [Oito2FocusBorder] that shows only while the control [builder]
+/// builds has the keyboard focus itself, not a control inside it, such
+/// as a switch at the end of a tappable row.
+///
+/// [builder] receives the focus node to hand to the control, such as an
+/// [InkWell]: [focusNode] when given, or one this widget owns.
+class OwnFocusBorder extends StatefulWidget {
+  /// Creates a border around the control [builder] builds.
+  const OwnFocusBorder({
+    super.key,
+    required this.builder,
+    this.focusNode,
+    this.borderRadius,
+  });
+
+  /// Builds the control with the given focus node.
+  final Widget Function(FocusNode focusNode) builder;
+
+  /// The focus node of the control; one is created when null.
+  final FocusNode? focusNode;
+
+  /// The ring corner radius; defaults to that of [Oito2FocusBorder].
+  final BorderRadius? borderRadius;
+
+  @override
+  State<OwnFocusBorder> createState() => _OwnFocusBorderState();
+}
+
+class _OwnFocusBorderState extends State<OwnFocusBorder> {
+  FocusNode? _ownedNode;
+
+  FocusNode get _node =>
+      widget.focusNode ?? (_ownedNode ??= FocusNode(debugLabel: 'OwnFocus'));
+
+  @override
+  void initState() {
+    super.initState();
+    _node.addListener(_onFocus);
+  }
+
+  @override
+  void didUpdateWidget(OwnFocusBorder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final old = oldWidget.focusNode ?? _ownedNode;
+    if (!identical(old, _node)) {
+      old?.removeListener(_onFocus);
+      _node.addListener(_onFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _node.removeListener(_onFocus);
+    _ownedNode?.dispose();
+    super.dispose();
+  }
+
+  /// Rebuilds as the focus moves onto or off the control itself.
+  void _onFocus() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Oito2FocusVisibilityBuilder(
+    builder: (context, keyboard, child) => Oito2FocusBorder(
+      focused: keyboard && _node.hasPrimaryFocus,
+      borderRadius: widget.borderRadius,
+      child: child!,
+    ),
+    child: widget.builder(_node),
+  );
 }

@@ -43,9 +43,13 @@ import 'widget_helpers.dart';
   );
 }
 
+/// Returns [value] clamped to 0..1, with 0 for a value that is not finite,
+/// such as the result of a division by zero.
+double _fill(double value) => value.isFinite ? value.clamp(0.0, 1.0) : 0;
+
 /// The accessibility value of determinate progress, as a percentage.
 String? _percent(double? value) =>
-    value == null ? null : '${(value.clamp(0, 1) * 100).round()}%';
+    value == null ? null : '${(_fill(value) * 100).round()}%';
 
 /// Runs the indeterminate animation of a progress indicator while it has
 /// no value and animations are enabled.
@@ -267,7 +271,7 @@ class _CircularPainter extends CustomPainter {
         radius,
         stroke,
         top,
-        2 * math.pi * value.clamp(0, 1),
+        2 * math.pi * _fill(value),
         Paint()..color = color,
       );
       return;
@@ -417,8 +421,8 @@ class _LinearPainter extends CustomPainter {
     final double start;
     final double width;
     if (value != null) {
-      if (value <= 0) return;
-      width = math.max(size.height, size.width * value.clamp(0, 1));
+      if (_fill(value) <= 0) return;
+      width = math.max(size.height, size.width * _fill(value));
       start = 0;
     } else {
       width = size.width * 0.25;

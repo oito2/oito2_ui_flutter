@@ -296,8 +296,11 @@ class Oito2ImageCropper extends StatefulWidget {
   final String? semanticLabel;
 
   /// The longest side, in pixels, the image is decoded at; larger images
-  /// are scaled down while decoding, keeping their aspect ratio, to bound
-  /// the memory they take. Null decodes at full size.
+  /// are scaled down while decoding, keeping their aspect ratio, which
+  /// bounds the memory the decoded image keeps. Some formats still need
+  /// the full size in memory while they decode, so an untrusted image
+  /// should also be checked for its pixel count first. Null decodes at
+  /// full size.
   final int? maxDecodedDimension;
 
   /// Called when the image fails to load; without it the error is
@@ -417,6 +420,7 @@ class _Oito2ImageCropperState extends State<Oito2ImageCropper> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final strings = Oito2Localizations.of(context);
+    String zoomText(double zoom) => '${(zoom * 100).round()}%';
     final area = LayoutBuilder(
       builder: (context, constraints) {
         final viewport = Size(constraints.maxWidth, widget.height);
@@ -524,14 +528,20 @@ class _Oito2ImageCropperState extends State<Oito2ImageCropper> {
               onPressed: () => _controller.zoomBy(1 / 1.2),
               icon: const Icon(LucideIcons.zoom_out),
             ),
+            // The zoom reads as a percentage of the image's size, 100% at
+            // 1x, not as a position in the slider's range.
             SizedBox(
               width: 140,
-              child: Slider(
-                value: _controller.zoom,
-                min: 1,
-                max: _controller.maxZoom,
-                label: '${(_controller.zoom * 100).round()}%',
-                onChanged: (v) => _controller.zoom = v,
+              child: Semantics(
+                label: strings.zoomIn,
+                child: Slider(
+                  value: _controller.zoom,
+                  min: 1,
+                  max: _controller.maxZoom,
+                  label: zoomText(_controller.zoom),
+                  semanticFormatterCallback: zoomText,
+                  onChanged: (v) => _controller.zoom = v,
+                ),
               ),
             ),
             Oito2IconButton(

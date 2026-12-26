@@ -108,9 +108,9 @@ class Oito2DataTable<T> extends StatefulWidget {
   /// The selection over [collection].
   final Oito2SelectionController controller;
 
-  /// The columns. The first column shows the item label when its
-  /// [Oito2TableColumn.cellBuilder] is null; other columns without one
-  /// show empty cells.
+  /// The columns. The first of them that isn't hidden shows the item label
+  /// when its [Oito2TableColumn.cellBuilder] is null, wherever
+  /// [columnOrder] puts it; other columns without one show empty cells.
   final List<Oito2TableColumn<T>> columns;
 
   /// The current sort, by column id, or null.
@@ -313,7 +313,10 @@ class _Oito2DataTableState<T> extends State<Oito2DataTable<T>>
   Widget _cells(BuildContext context, T item) {
     final columns = visibleColumns;
     final widths = _columnWidths.widths;
-    final labelColumn = widget.columns.firstOrNull;
+    // The first declared column that shows, wherever the order puts it.
+    final labelColumn = widget.columns
+        .where((column) => columns.any((shown) => identical(shown, column)))
+        .firstOrNull;
     final row = TableCellsRow(
       pinned: pinnedColumnCount,
       scroll: _horizontalScroll,

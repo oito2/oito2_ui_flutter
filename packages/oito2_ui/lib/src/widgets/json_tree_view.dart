@@ -69,10 +69,7 @@ Oito2TreeCollection<Oito2JsonEntry> oito2JsonTree(
     }
     open.add(value!);
     final children = switch (value) {
-      Map() => [
-        for (final MapEntry(:key, :value) in value.entries)
-          build(child(path, '$key'), '$key', value),
-      ],
+      Map() => _mapChildren(path, value, child, build),
       List() => [
         for (var i = 0; i < value.length; i++)
           build(child(path, i), '$i', value[i]),
@@ -238,4 +235,24 @@ class _JsonRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
     );
   }
+}
+
+/// Builds the children of [map] at [path] with [build], each at the path
+/// [child] gives for its key; keys that read the same as text, such as
+/// `1` and `'1'`, get their position after the first, as `path[#2]`, so
+/// every node keeps its own path.
+List<Oito2TreeNode<Oito2JsonEntry>> _mapChildren(
+  String path,
+  Map<Object?, Object?> map,
+  String Function(String parent, Object key) child,
+  Oito2TreeNode<Oito2JsonEntry> Function(String, String, Object?) build,
+) {
+  final used = <String>{};
+  final children = <Oito2TreeNode<Oito2JsonEntry>>[];
+  for (final (index, MapEntry(:key, :value)) in map.entries.indexed) {
+    var at = child(path, '$key');
+    if (!used.add(at)) at = '$path[#$index]';
+    children.add(build(at, '$key', value));
+  }
+  return children;
 }

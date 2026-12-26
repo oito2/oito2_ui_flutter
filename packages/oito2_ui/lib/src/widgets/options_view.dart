@@ -98,7 +98,18 @@ class AutocompleteOptionsView<T extends Object> extends StatelessWidget {
                         }
                       });
                     }
-                    return _option(context, option, selected, touch, colors);
+                    // The ring of the highlighted option follows the
+                    // keyboard modality as it changes.
+                    return Oito2FocusVisibilityBuilder(
+                      builder: (context, keyboard, _) => _option(
+                        context,
+                        option,
+                        selected,
+                        touch,
+                        colors,
+                        keyboard: keyboard,
+                      ),
+                    );
                   },
                 );
               },
@@ -122,13 +133,13 @@ class AutocompleteOptionsView<T extends Object> extends StatelessWidget {
     T option,
     bool selected,
     bool touch,
-    Oito2SelectionColors colors,
-  ) {
+    Oito2SelectionColors colors, {
+    required bool keyboard,
+  }) {
     final scheme = Theme.of(context).colorScheme;
     final spacing = Oito2SpacingTheme.of(context);
     final radius = Oito2ShapeTheme.of(context).sAll;
-    final ring =
-        Oito2FocusVisibility.isOn && selected && highContrastOf(context);
+    final ring = keyboard && selected && highContrastOf(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: spacing.xs),
       child: Semantics(

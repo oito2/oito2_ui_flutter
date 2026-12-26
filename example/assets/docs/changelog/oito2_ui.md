@@ -9,6 +9,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - `Oito2ColorTheme.defaultAccent`: the default accent, `Oito2AccentColor.blue`.
+- `Oito2DatePicker.currentDate`: the day the calendar marks as today.
 - `Oito2Motion`: the four animation durations of OITO2 UI (`fast` 100 ms, `normal` 160 ms, `slow` 240 ms, `emphasis` 360 ms) and the `standard` easing curve.
 - `Oito2PasswordStrength.maxEstimatedLength`: the 128 characters the estimate rates.
 - `Oito2WeekScheduleGrid.firstDayOfWeekIndexOf`: the first day of the week of a locale, from the `intl` week data, Monday for a locale without it, or null when the app hasn't loaded the data.
@@ -137,6 +138,36 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2ToggleGroup`: a group without `onChanged` is dimmed like a disabled item.
 - `Oito2CopyButton` and `Oito2CopyField`: the clipboard is emptied after `clearAfter` even when the button leaves the tree during the copy; only exceptions count as a failed copy.
 - The focus ring follows the keyboard modality on `Oito2SelectableContainer`, `Oito2Banner`, the snap handle of `Oito2Sheet` and the pane handle of `Oito2PanedView`, which showed it after a click too; and `Oito2Slider`, `Oito2RangeSlider`, `Oito2TabBar`, the sortable headers of `Oito2DataTable`, `Oito2TableOfContents` and the legend of `Oito2WeekScheduleGrid` draw it, instead of a faint focus fill only.
+- `Oito2SegmentGroup`: the marker follows the selected segment when the segments are reordered.
+- Progress indicators show and announce a value that is not finite, such as `0 / 0`, as 0% instead of 100%.
+- `Oito2PasswordStrength`: lower case follows the simple one-character mapping on the web too, so `İ` and a final `Σ` give the same result on every platform.
+- `showOito2Sheet` keeps the themes around the context that opens it, such as a local `Theme`.
+- `Oito2PinEntry`: a long press or a secondary click offers Paste, which fills the cells.
+- `Oito2AngleSlider`: a press that turns into a drag calls `onChangeEnd` once, after the drag.
+- `Oito2Calendar`: holding Enter or Space picks the focused day once.
+- `Oito2AlertStack` collapses again once every alert fits.
+- `Oito2TimerController`: a countdown completes when it reaches zero, not up to one interval later.
+- `Oito2TreeView`: a click on the arrow of a disabled branch no longer opens or closes it.
+- `Oito2VerticalTabBar` disposes the focus of removed tabs after the frame.
+- `showOito2CommandPalette` and the autocomplete options hide the high contrast ring of the highlighted item as soon as the keyboard modality turns off.
+- Window buttons, the title bar gestures and the resize edges report a failing native window action as a Flutter error instead of an unhandled one.
+- `Oito2Format`: a locale in any case keeps its region, so `PT-PT` formats as `pt_PT`.
+- The selected label of a `NavigationBar` takes the emphasis weight.
+- `Oito2Carousel` shows the focus ring only while it has the focus itself, not a button inside it.
+- `Oito2Tile` and `Oito2ListTile` show the focus ring only while the row itself has the focus, not a control in `trailing`; the switch rows of `Oito2AppearancePanel` are one Tab stop.
+- `Oito2Steps`: the step headers show the keyboard focus as the ring only, and the current step keeps its current state when it also has an error.
+- `Oito2WeekScheduleGrid`: the selected legend chip, the brush, takes the selection fill and a check instead of a border like the focus ring.
+- `Oito2TimeEntry.parseTime` accepts a day period with spaces or dots, such as `9:30 p.m.`.
+- `Oito2SegmentedEntry`: a text segment is wide enough for wide letters.
+- `Oito2DataTable` shows the item label in the first column that isn't hidden, instead of nowhere when the first column is hidden.
+- `oito2JsonTree`: map keys that read the same as text, such as `1` and `'1'`, get their own paths.
+- `Oito2Splitter` announces the sizes the neighboring pane allows; the docs of `onSizesChanged` say it reports changes the user makes.
+- `Oito2Toaster`: the description of a toast keeps the text contrast.
+- `Oito2StatusBar`: long end items shrink, up to half of the bar, instead of overflowing it.
+- The labels of `Oito2Slider` marks take the room the text scale needs.
+- `Oito2TagsField`: the clear button matches that of the other fields.
+- A font weight token outside 100 to 900 asserts in debug builds and takes the nearest weight otherwise.
+- `Oito2AsyncListController.setSort` does nothing when the sort is the current one.
 
 ### Removed
 

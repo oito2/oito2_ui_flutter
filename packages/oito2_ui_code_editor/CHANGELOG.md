@@ -11,6 +11,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 - An edit updates the accessibility value without rebuilding the editor; the editor rebuilds only when `minLines` or `maxLines` sets its height and the line count changes. The highlight theme and the line height are computed again only when they change.
 
+### Fixed
+
+- Going back from an app's controller or focus node to none starts with fresh ones instead of the old text; the replaced ones are disposed.
+- The line markers are one code line tall at any text scale, from the first frame.
+
 ## [0.3.1] - 2026-12-16
 
 ### Changed

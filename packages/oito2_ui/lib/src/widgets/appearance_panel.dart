@@ -188,11 +188,17 @@ class Oito2AppearancePanel extends StatelessWidget {
       onSelectionChanged: (values) => select(values.single),
     );
 
+    // The row toggles the switch, so the row is the only Tab stop and the
+    // screen reader reads them as one switch.
     Widget switchRow(String title, bool on, ValueChanged<bool> change) =>
-        Oito2Tile(
-          title: Text(title),
-          trailing: Oito2Switch(value: on, onChanged: change),
-          onTap: () => change(!on),
+        MergeSemantics(
+          child: Oito2Tile(
+            title: Text(title),
+            trailing: ExcludeFocus(
+              child: Oito2Switch(value: on, onChanged: change),
+            ),
+            onTap: () => change(!on),
+          ),
         );
 
     return Column(

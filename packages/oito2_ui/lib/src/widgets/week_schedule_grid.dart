@@ -17,6 +17,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart' show DateFormat, Intl;
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,7 @@ import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import '../tokens/typography.dart';
 import 'info.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
@@ -849,7 +851,9 @@ class _LegendChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final ring = semanticColorsOf(context).primaryText;
+    // The selected chip, the brush, takes the selection fill and a check,
+    // so it never reads as the focus ring.
+    final colors = selectionColorsOf(context, backgroundColorOf(context));
     final content = Padding(
       padding: EdgeInsets.symmetric(
         horizontal: Oito2SpacingTheme.of(context).sm,
@@ -867,7 +871,15 @@ class _LegendChip extends StatelessWidget {
               borderRadius: Oito2ShapeTheme.of(context).xsAll,
             ),
           ),
-          Text(label, style: theme.textTheme.labelMedium),
+          if (selected)
+            Icon(LucideIcons.check, size: 14, color: colors.onSelection),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: selected ? colors.onSelection : null,
+              fontWeight: selected ? Oito2Typography.emphasisWeight : null,
+            ),
+          ),
         ],
       ),
     );
@@ -882,11 +894,11 @@ class _LegendChip extends StatelessWidget {
         child: Oito2FocusBorder(
           borderRadius: Oito2ShapeTheme.of(context).fullAll,
           child: Material(
-            type: MaterialType.transparency,
+            color: selected ? colors.selection : Colors.transparent,
             shape: Oito2ShapeTheme.of(context).fullShape(
-              side: selected
-                  ? BorderSide(color: ring, width: 2)
-                  : BorderSide(color: scheme.outlineVariant),
+              side: BorderSide(
+                color: selected ? colors.selection : scheme.outlineVariant,
+              ),
             ),
             child: InkWell(
               customBorder: Oito2ShapeTheme.of(context).fullShape(),

@@ -294,9 +294,12 @@ class _Oito2VerticalTabBarState extends State<Oito2VerticalTabBar> {
 
   /// Grows or shrinks [_nodes] to one focus node per tab.
   void _syncNodes() {
+    // The removed nodes may still be attached until this frame ends.
+    final removed = <FocusNode>[];
     while (_nodes.length > widget.tabs.length) {
-      _nodes.removeLast().dispose();
+      removed.add(_nodes.removeLast());
     }
+    disposeAfterFrame(removed);
     while (_nodes.length < widget.tabs.length) {
       _nodes.add(FocusNode(debugLabel: 'Vertical tab ${_nodes.length}'));
     }

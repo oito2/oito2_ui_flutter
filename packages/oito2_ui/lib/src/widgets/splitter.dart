@@ -95,7 +95,9 @@ class Oito2Splitter extends StatefulWidget {
   /// Whether the panes sit side by side or stacked.
   final Axis axis;
 
-  /// Called with the pane sizes in logical pixels after a change.
+  /// Called with the pane sizes in logical pixels after the user moves a
+  /// divider or collapses or restores a pane; not when the splitter fits
+  /// the panes to a new size or new limits on its own.
   final ValueChanged<List<double>>? onSizesChanged;
 
   /// The change of one arrow key press.
@@ -176,17 +178,25 @@ class _Oito2SplitterState extends State<Oito2Splitter> {
   /// Moves the divider after pane [i] by [delta] pixels toward the end.
   void _move(int i, double delta) {
     final a = _sizes[i];
-    final b = _sizes[i + 1];
-    final total = a + b;
-    var next = (a + delta).clamp(_min(i), _max(i));
-    next = next.clamp(total - _max(i + 1), total - _min(i + 1));
-    if (next < _min(i) || next > _max(i)) return;
-    if (next == a) return;
+    final total = a + _sizes[i + 1];
+    final next = _moved(i, delta);
+    if (next == null || next == a) return;
     setState(() {
       _sizes[i] = next;
       _sizes[i + 1] = total - next;
     });
     widget.onSizesChanged?.call(List.unmodifiable(_sizes));
+  }
+
+  /// Returns the size of pane [i] after moving divider [i] by [delta],
+  /// within the limits of both panes beside it, or null when no size fits
+  /// them.
+  double? _moved(int i, double delta) {
+    final total = _sizes[i] + _sizes[i + 1];
+    final next = (_sizes[i] + delta)
+        .clamp(_min(i), _max(i))
+        .clamp(total - _max(i + 1), total - _min(i + 1));
+    return next < _min(i) || next > _max(i) ? null : next;
   }
 
   /// Collapses or restores the collapsible pane next to divider [i],
@@ -246,8 +256,8 @@ class _Oito2SplitterState extends State<Oito2Splitter> {
       onMove: (delta) => _move(i, _horizontal && rtl ? -delta : delta),
       semanticLabel: widget.resizeLabel ?? strings.resizePane,
       value: label(_sizes[i]),
-      increasedValue: label((_sizes[i] + step).clamp(_min(i), _max(i))),
-      decreasedValue: label((_sizes[i] - step).clamp(_min(i), _max(i))),
+      increasedValue: label(_moved(i, step) ?? _sizes[i]),
+      decreasedValue: label(_moved(i, -step) ?? _sizes[i]),
       onIncrease: () => _move(i, step),
       onDecrease: () => _move(i, -step),
       onToggle: () => _toggle(i),

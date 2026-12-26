@@ -194,8 +194,8 @@ class _Oito2PinEntryState extends State<Oito2PinEntry>
 
   /// Fills the cells with the code on the clipboard: its digits for a
   /// numeric entry, or else its characters without spaces, up to
-  /// [Oito2PinEntry.length]. The field doesn't offer text selection, so
-  /// the paste shortcut lands here instead of in the field.
+  /// [Oito2PinEntry.length]. The paste shortcut and the Paste item of the
+  /// context menu land here instead of in the field.
   Future<void> _paste() async {
     if (!widget.enabled) return;
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
@@ -288,7 +288,22 @@ class _Oito2PinEntryState extends State<Oito2PinEntry>
           enabled: widget.enabled,
           obscureText: widget.obscure,
           showCursor: false,
-          enableInteractiveSelection: false,
+          // A long press or a secondary click offers only Paste, which
+          // fills the cells like the paste shortcut.
+          enableInteractiveSelection: true,
+          contextMenuBuilder: (context, state) =>
+              AdaptiveTextSelectionToolbar.buttonItems(
+                anchors: state.contextMenuAnchors,
+                buttonItems: [
+                  ContextMenuButtonItem(
+                    type: ContextMenuButtonType.paste,
+                    onPressed: () {
+                      state.hideToolbar();
+                      unawaited(_paste());
+                    },
+                  ),
+                ],
+              ),
           enableSuggestions: false,
           enableIMEPersonalizedLearning: false,
           autocorrect: false,

@@ -177,8 +177,10 @@ class Oito2AsyncListController<T, C> extends ChangeNotifier {
   }
 
   /// Sets the sort to [descriptor]: sorts the loaded items locally with
-  /// [sort] when both are non-null, otherwise reloads.
+  /// [sort] when both are non-null, otherwise reloads; does nothing when
+  /// [descriptor] is the current sort.
   Future<void> setSort(Oito2SortDescriptor? descriptor) {
+    if (descriptor == _sortDescriptor) return Future.value();
     _sortDescriptor = descriptor;
     final local = sort;
     if (local != null && descriptor != null) {

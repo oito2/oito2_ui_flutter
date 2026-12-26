@@ -442,7 +442,8 @@ class Oito2TimeEntry extends StatefulWidget {
   /// Parses [text] as `H:MM` or `HH:MM` (also with `.` or `h` as the
   /// separator), with an optional day-period marker before or after the
   /// time, as the locale writes it (such as `9:30 PM`): [am] or [pm]
-  /// (case-insensitive), `am`/`pm`, or the letters a/p.
+  /// (case-insensitive), `am`/`pm`, or the letters a/p, with any spaces
+  /// or dots, such as `p.m.`.
   ///
   /// Without a marker the hour must be 0 to 23; with one, 1 to 12. Returns
   /// null for anything else, including text longer than 32 characters.
@@ -455,18 +456,18 @@ class Oito2TimeEntry extends StatefulWidget {
     if (text.length > 32) return null;
     final match = _timePattern.firstMatch(text);
     if (match == null) return null;
-    final prefix = match.group(1)!.toLowerCase();
+    final prefix = _marker(match.group(1)!);
     var hour = int.parse(match.group(2)!);
     final minute = int.parse(match.group(3)!);
-    final suffix = match.group(4)!.toLowerCase();
+    final suffix = _marker(match.group(4)!);
     if (minute > 59) return null;
     if (prefix.isNotEmpty && suffix.isNotEmpty) return null;
     final marker = suffix.isNotEmpty ? suffix : prefix;
     if (marker.isEmpty) {
       return hour > 23 ? null : TimeOfDay(hour: hour, minute: minute);
     }
-    final isAm = marker == am.toLowerCase() || marker == 'a' || marker == 'am';
-    final isPm = marker == pm.toLowerCase() || marker == 'p' || marker == 'pm';
+    final isAm = marker == _marker(am) || marker == 'a' || marker == 'am';
+    final isPm = marker == _marker(pm) || marker == 'p' || marker == 'pm';
     if (!isAm && !isPm) return null;
     if (hour < 1 || hour > 12) return null;
     hour = hour % 12 + (isPm ? 12 : 0);
@@ -476,8 +477,13 @@ class Oito2TimeEntry extends StatefulWidget {
   /// Captures an optional prefix marker, the hour, the minutes and an
   /// optional suffix marker.
   static final _timePattern = RegExp(
-    r'^\s*(\D*?)\s*(\d{1,2})\s*[:.hH]\s*(\d{2})\s*(\S*)\s*$',
+    r'^\s*(\D*?)\s*(\d{1,2})\s*[:.hH]\s*(\d{2})\s*(\D*?)\s*$',
   );
+
+  /// Returns the day-period [marker] in lower case without spaces or
+  /// dots, so `P.M.` and `p m` read as `pm`.
+  static String _marker(String marker) =>
+      marker.toLowerCase().replaceAll(RegExp(r'[\s.]'), '');
 
   /// Whether the field registers with the closest [Oito2Form], taking
   /// part in its validation, error summary and dirty state; true by
@@ -1008,14 +1014,16 @@ class _Oito2SegmentedEntryState extends State<Oito2SegmentedEntry>
     notifyFormFieldChanged();
   }
 
-  /// The measured segment widths, by digit count, for [_widthsKey].
-  final Map<int, double> _widths = {};
+  /// The measured segment widths, by character count and whether the
+  /// segment is numeric, for [_widthsKey].
+  final Map<(int, bool), double> _widths = {};
 
   /// The text style and scaler the cached widths were measured with.
   Object? _widthsKey;
 
-  /// Returns the field width that fits as many digits as [segment] holds,
-  /// plus the padding, measured once per length, style and text scale.
+  /// Returns the field width that fits as many characters as [segment]
+  /// holds, digits or wide letters, plus the padding, measured once per
+  /// length, kind, style and text scale.
   double _segmentWidth(BuildContext context, Oito2EntrySegment segment) {
     final style = Theme.of(context).textTheme.bodyLarge;
     final scaler = MediaQuery.textScalerOf(context);
@@ -1024,9 +1032,11 @@ class _Oito2SegmentedEntryState extends State<Oito2SegmentedEntry>
       _widthsKey = key;
       _widths.clear();
     }
-    return _widths.putIfAbsent(segment.length, () {
+    return _widths.putIfAbsent((segment.length, segment.numeric), () {
+      // A text segment fits wide letters, a numeric one digits.
+      final sample = segment.numeric ? '0' : 'W';
       final painter = TextPainter(
-        text: TextSpan(text: '0' * segment.length, style: style),
+        text: TextSpan(text: sample * segment.length, style: style),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
       )..layout();

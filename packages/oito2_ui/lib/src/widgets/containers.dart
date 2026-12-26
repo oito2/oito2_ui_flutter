@@ -19,7 +19,7 @@ import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
-import 'utilities.dart';
+import 'widget_helpers.dart';
 
 /// A container with a thin `outlineVariant` border, the large radius and
 /// the scheme surface as background.
@@ -309,14 +309,17 @@ class Oito2Tile extends StatelessWidget {
 
     if (onTap != null) {
       // Keyboard focus shows the ring of the other controls on top of the
-      // highlighted background.
-      content = Oito2FocusBorder(
-        child: Material(
+      // highlighted background, only while the tile itself, not a control
+      // in [trailing], has the focus.
+      final inner = content;
+      content = OwnFocusBorder(
+        builder: (focusNode) => Material(
           type: MaterialType.transparency,
           child: InkWell(
             onTap: enabled ? onTap : null,
+            focusNode: focusNode,
             mouseCursor: WidgetStateMouseCursor.clickable,
-            child: content,
+            child: inner,
           ),
         ),
       );

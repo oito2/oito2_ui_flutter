@@ -139,13 +139,25 @@ class Oito2HomeConfigFileSource implements Oito2ConfigFileSource {
     return p.isWithin(root, path) ? File(path) : null;
   }
 
+  /// The largest configuration file read; no desktop setting file is
+  /// near that size.
+  static const _maxConfigBytes = 1024 * 1024;
+
+  /// Reads the file at [relativePath], or returns null when it is missing,
+  /// unreadable, not a regular file (such as a pipe or a device that would
+  /// block or never end) or larger than 1 MiB.
   @override
   Future<String?> read(String relativePath) async {
     if (configHome.isEmpty) return null;
     final file = _file(relativePath);
     if (file == null) return null;
     try {
-      return await file.exists() ? await file.readAsString() : null;
+      final stat = await file.stat();
+      if (stat.type != FileSystemEntityType.file ||
+          stat.size > _maxConfigBytes) {
+        return null;
+      }
+      return await file.readAsString();
     } on FileSystemException {
       return null;
     }

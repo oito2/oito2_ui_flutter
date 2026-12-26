@@ -21,6 +21,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - On the desktop, files dropped on a dialog or another zone drawn over a drop zone no longer reach the zone below too.
 - On the web, a file dropped outside a drop zone no longer opens in the browser tab.
 - `Oito2FileDropZone` draws the focus ring while the keyboard modality is on.
+- `Oito2FileUpload`: an image with more than 64 million pixels shows the file icon instead of being decoded for its thumbnail.
 
 ## [0.3.1] - 2026-12-16
 

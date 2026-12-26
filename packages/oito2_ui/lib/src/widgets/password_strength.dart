@@ -142,7 +142,7 @@ class Oito2PasswordStrength {
     final chars = all.length > maxEstimatedLength
         ? all.sublist(0, maxEstimatedLength)
         : all;
-    final lower = chars.map((c) => c.toLowerCase()).toList();
+    final lower = chars.map(_lowerChar).toList();
     final readings = _readings(lower);
     final hints = <Oito2PasswordHint>{};
 
@@ -407,9 +407,11 @@ List<_Match> _words(
 ) {
   final user = {
     for (final input in userInputs)
-      for (final word in input.toLowerCase().split(
-        RegExp(r'[^\p{L}\p{N}]+', unicode: true),
-      ))
+      for (final word
+          in input.runes
+              .map((rune) => _lowerChar(String.fromCharCode(rune)))
+              .join()
+              .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)))
         if (_fold(word) case final folded when folded.length >= 3) folded,
   };
   final matches = <_Match>[];
@@ -568,4 +570,14 @@ List<_Match> _repeats(List<String> lower, double perChar) {
     }
   }
   return matches;
+}
+
+/// Returns the simple lowercase mapping of the character [c]: one
+/// character for one, without context, the same on every platform, so
+/// `İ` reads as `i` and a final `Σ` as `σ`; a character whose lowercase
+/// is longer stays as it is.
+String _lowerChar(String c) {
+  if (c == '\u0130') return 'i';
+  final lower = c.toLowerCase();
+  return lower.runes.length == 1 ? lower : c;
 }

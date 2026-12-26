@@ -209,12 +209,28 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
   void didUpdateWidget(Oito2CodeEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     final oldController = oldWidget.controller ?? _ownedController;
+    // An own controller or focus node replaced by the app's is disposed
+    // after this frame, so going back to none starts with fresh ones.
+    final ownedController = _ownedController;
+    if (widget.controller != null && ownedController != null) {
+      _ownedController = null;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ownedController.dispose(),
+      );
+    }
     if (!identical(oldController, _controller)) {
       oldController?.removeListener(_onValue);
       _controller.addListener(_onValue);
       _lines = _controller.codeLines;
     }
     final oldFocus = oldWidget.focusNode ?? _ownedFocusNode;
+    final ownedFocusNode = _ownedFocusNode;
+    if (widget.focusNode != null && ownedFocusNode != null) {
+      _ownedFocusNode = null;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ownedFocusNode.dispose(),
+      );
+    }
     if (!identical(oldFocus, _focusNode)) {
       oldFocus?.removeListener(_onFocus);
       _focusNode.addListener(_onFocus);
@@ -393,6 +409,7 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
           markers: widget.lineMarkers,
           textStyle: style.copyWith(color: palette.comment),
           focusedTextStyle: style.copyWith(color: palette.foreground),
+          lineHeight: _lineHeight(style),
         );
       },
     );
@@ -547,6 +564,7 @@ class _Gutter extends StatelessWidget {
     required this.markers,
     required this.textStyle,
     required this.focusedTextStyle,
+    required this.lineHeight,
   });
 
   final CodeLineEditingController controller;
@@ -556,6 +574,9 @@ class _Gutter extends StatelessWidget {
   final Map<int, Oito2LineMarker> markers;
   final TextStyle textStyle;
   final TextStyle focusedTextStyle;
+
+  /// The height of one line of code, which each marker takes.
+  final double lineHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -572,7 +593,11 @@ class _Gutter extends StatelessWidget {
           if (hasMarkers)
             SizedBox(
               width: _MarkerFlowDelegate.width,
-              child: _Markers(markers: markers, geometry: geometry),
+              child: _Markers(
+                markers: markers,
+                geometry: geometry,
+                lineHeight: lineHeight,
+              ),
             ),
           if (showLineNumbers)
             Padding(
@@ -599,10 +624,17 @@ class _Gutter extends StatelessWidget {
 
 /// The marker icons, each next to its line while the line is on screen.
 class _Markers extends StatelessWidget {
-  const _Markers({required this.markers, required this.geometry});
+  const _Markers({
+    required this.markers,
+    required this.geometry,
+    required this.lineHeight,
+  });
 
   final Map<int, Oito2LineMarker> markers;
   final _ParagraphGeometry geometry;
+
+  /// The height of one line of code, which each marker takes.
+  final double lineHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -610,7 +642,11 @@ class _Markers extends StatelessWidget {
     final colors = Oito2SemanticColors.of(context);
     final lines = markers.keys.toList()..sort();
     return Flow(
-      delegate: _MarkerFlowDelegate(geometry: geometry, lines: lines),
+      delegate: _MarkerFlowDelegate(
+        geometry: geometry,
+        lines: lines,
+        lineHeight: lineHeight,
+      ),
       children: [
         for (final line in lines)
           _MarkerIcon(
@@ -664,8 +700,11 @@ class _MarkerIcon extends StatelessWidget {
 /// Places the marker of line `lines[i]` beside that line while it is on
 /// screen, and hides it otherwise.
 class _MarkerFlowDelegate extends FlowDelegate {
-  _MarkerFlowDelegate({required this.geometry, required this.lines})
-    : super(repaint: geometry);
+  _MarkerFlowDelegate({
+    required this.geometry,
+    required this.lines,
+    required this.lineHeight,
+  }) : super(repaint: geometry);
 
   static const double iconSize = 14;
   static const double width = 18;
@@ -673,14 +712,13 @@ class _MarkerFlowDelegate extends FlowDelegate {
   final _ParagraphGeometry geometry;
   final List<int> lines;
 
+  /// The height of one line of code at the text scale, known before the
+  /// first paragraphs are laid out.
+  final double lineHeight;
+
   @override
-  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) {
-    final paragraphs = geometry.paragraphs;
-    final lineHeight = paragraphs.isEmpty
-        ? width
-        : paragraphs.first.preferredLineHeight;
-    return BoxConstraints.tight(Size(width, lineHeight));
-  }
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      BoxConstraints.tight(Size(width, lineHeight));
 
   @override
   void paintChildren(FlowPaintingContext context) {
@@ -701,5 +739,6 @@ class _MarkerFlowDelegate extends FlowDelegate {
   @override
   bool shouldRepaint(_MarkerFlowDelegate oldDelegate) =>
       !identical(oldDelegate.geometry, geometry) ||
+      oldDelegate.lineHeight != lineHeight ||
       !listEquals(oldDelegate.lines, lines);
 }

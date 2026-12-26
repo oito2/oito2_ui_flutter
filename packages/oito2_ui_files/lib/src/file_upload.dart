@@ -200,12 +200,17 @@ class _Oito2FileUploadState extends State<Oito2FileUpload> {
 /// larger images show the file icon.
 const _maxPreviewBytes = 20 * 1024 * 1024;
 
+/// The most pixels an image may have to be decoded for its thumbnail; a
+/// small file can hold a huge image that would take gigabytes decoded.
+const _maxPreviewPixels = 64 * 1024 * 1024;
+
 /// An image read from [file] when it is decoded, so the file's bytes are
 /// dropped once the thumbnail is made and only the decoded thumbnail stays
 /// in the image cache.
 ///
 /// Fails, and so shows the error widget, when the file is larger than
-/// [_maxPreviewBytes] or can't be read.
+/// [_maxPreviewBytes], the image has more than [_maxPreviewPixels] or
+/// the file can't be read.
 @immutable
 class _FileImage extends ImageProvider<_FileImage> {
   const _FileImage(this.file);
@@ -228,8 +233,18 @@ class _FileImage extends ImageProvider<_FileImage> {
     if (await file.length() > _maxPreviewBytes) {
       throw StateError('${file.name} is too large for a preview.');
     }
-    final bytes = await file.readAsBytes();
-    return decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+    final buffer = await ui.ImmutableBuffer.fromUint8List(
+      await file.readAsBytes(),
+    );
+    // The header gives the size before anything is decoded.
+    final descriptor = await ui.ImageDescriptor.encoded(buffer);
+    final pixels = descriptor.width * descriptor.height;
+    descriptor.dispose();
+    if (pixels > _maxPreviewPixels) {
+      buffer.dispose();
+      throw StateError('${file.name} has too many pixels for a preview.');
+    }
+    return decode(buffer);
   }
 
   @override

@@ -30,6 +30,7 @@ import '../widgets/navigation_page.dart';
 import '../widgets/widget_helpers.dart';
 import 'title_bar_gesture_detector.dart';
 import 'title_bar_theme.dart';
+import 'window_action.dart';
 import 'window_control.dart';
 import 'window_controller.dart';
 
@@ -265,11 +266,19 @@ class Oito2TitleBar extends StatelessWidget implements PreferredSizeWidget {
               : Oito2WindowControlType.maximize,
         Oito2WindowButton.close => Oito2WindowControlType.close,
       };
-      final action = switch (button) {
+      final native = switch (button) {
         Oito2WindowButton.minimize => controller?.minimize,
         Oito2WindowButton.maximize => controller?.toggleMaximize,
-        Oito2WindowButton.close => onClose ?? controller?.close,
+        Oito2WindowButton.close => controller?.close,
       };
+      // [onClose] replaces the close action; the native actions report
+      // their errors instead of throwing them unhandled.
+      final VoidCallback? action =
+          button == Oito2WindowButton.close && onClose != null
+          ? onClose
+          : native == null
+          ? null
+          : () => runWindowAction(native, 'running a window button');
       return Oito2WindowControl(
         type: type,
         style: controlStyle,

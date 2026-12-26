@@ -442,6 +442,16 @@ void main() {
       );
     }
 
+    test('setSort with the current sort does not reload', () async {
+      final requests = <Oito2AsyncListRequest<int>>[];
+      final controller = numbers(requests: requests);
+      addTearDown(controller.dispose);
+      await controller.setSort(const Oito2SortDescriptor('n'));
+      final loads = requests.length;
+      await controller.setSort(const Oito2SortDescriptor('n'));
+      expect(requests, hasLength(loads));
+    });
+
     test('loads pages until the cursor runs out', () async {
       final list = numbers();
       expect(list.hasMore, isFalse);

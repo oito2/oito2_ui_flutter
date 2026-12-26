@@ -14,6 +14,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `toggleMaximize` does nothing when the native window can't be reached, instead of failing.
 - `Oito2Window.ensureInitialized` keeps the app starting when a native call that applies the initial options fails.
+- `Oito2Window.ensureInitialized` shows the window even when its initial options fail, and reports any other native failure as a Flutter error instead of stopping the app's start.
 
 ## [0.3.1] - 2026-12-16
 

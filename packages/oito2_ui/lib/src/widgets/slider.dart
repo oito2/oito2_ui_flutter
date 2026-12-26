@@ -13,11 +13,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import '../tokens/typography.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
 
@@ -426,11 +429,23 @@ class _SliderFrame extends StatelessWidget {
         final labeled = marks.any((mark) => mark.label != null);
         return SizedBox(
           width: vertical ? _verticalMarksWidth(context, labelStyle) : null,
-          height: vertical ? null : (labeled ? 24 : 4),
+          height: vertical
+              ? null
+              : (labeled ? _labeledMarksHeight(context, labelStyle) : 4),
           child: Stack(clipBehavior: Clip.none, children: children),
         );
       },
     );
+  }
+
+  /// The height of the marks under a horizontal slider with labels: the
+  /// dot, the gap and one line of [style] at the text scale, at least 24.
+  double _labeledMarksHeight(BuildContext context, TextStyle? style) {
+    final line = oito2CodeLineHeight(
+      style ?? const TextStyle(),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    return math.max(24, 4 + Oito2Spacing.xxs + line);
   }
 
   /// The width of the marks beside a vertical slider: the dot, and the

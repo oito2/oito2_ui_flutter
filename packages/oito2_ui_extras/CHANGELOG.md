@@ -16,6 +16,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `Oito2ImageCropper`: changing its controller while a crop preview listens no longer rebuilds the preview during the build; the controllers notify after the frame.
 - `Oito2NavigationMenu`: a change in the number of items cancels a pending hover and disposes the old popovers after the frame.
+- `Oito2ImageCropper`: the zoom slider has a label and announces the zoom as a percentage of the image, 100% at 1x; the docs of `maxDecodedDimension` say what it bounds.
 
 ## [0.3.1] - 2026-12-16
 

@@ -149,6 +149,19 @@ void main() {
       expect(controller.calls, ['minimize', 'toggleMaximize', 'close']);
     });
 
+    testWidgets('a failing window action is reported as a Flutter error', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        settings: Oito2SystemSettings.fallback(_linux),
+        appBar: Oito2TitleBar(controller: _FailingWindowController()),
+      );
+      await tester.tap(find.bySemanticsLabel('Minimize'));
+      await tester.pump();
+      expect(tester.takeException(), isStateError);
+    });
+
     testWidgets('onClose replaces the controller close action', (tester) async {
       final controller = FakeWindowController();
       var closed = false;
@@ -746,4 +759,10 @@ void main() {
       expect(control.style, Oito2WindowControlStyle.gnome);
     });
   });
+}
+
+/// A window controller whose window is gone, so minimizing it throws.
+class _FailingWindowController extends FakeWindowController {
+  @override
+  Future<void> minimize() async => throw StateError('The window is gone.');
 }

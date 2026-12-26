@@ -1344,6 +1344,8 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     final pending = widget.isPending?.call(node) ?? false;
     final columns = _columns;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    // The arrow of a disabled branch, like its semantics, doesn't toggle.
+    final canToggle = !_filtering && !node.disabled;
 
     final disclosure = SizedBox(
       width: _disclosureWidth(context),
@@ -1358,12 +1360,12 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
               ),
             )
           : MouseRegion(
-              cursor: _filtering || _drag != null
+              cursor: !canToggle || _drag != null
                   ? MouseCursor.defer
                   : SystemMouseCursors.click,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: _filtering ? null : () => _setExpanded(node, !open),
+                onTap: canToggle ? () => _setExpanded(node, !open) : null,
                 child: AnimatedRotation(
                   turns: open ? (rtl ? -0.25 : 0.25) : 0,
                   duration: motionDuration(context, Oito2Motion.normal),

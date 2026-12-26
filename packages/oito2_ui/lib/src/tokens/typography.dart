@@ -97,7 +97,7 @@ abstract final class Oito2Typography {
         : typography.black;
     TextStyle style(Oito2TextStyleToken token) => TextStyle(
       fontSize: token.fontSize,
-      fontWeight: FontWeight.values[token.fontWeight ~/ 100 - 1],
+      fontWeight: _weightOf(token.fontWeight),
       letterSpacing: token.letterSpacing,
       height: token.lineHeight,
     );
@@ -122,4 +122,15 @@ abstract final class Oito2Typography {
         .merge(scale)
         .apply(fontFamily: family, fontFamilyFallback: fontFamilyFallback);
   }
+}
+
+/// Returns the [FontWeight] of a token [value] from 100 to 900; a value
+/// outside that range asserts in debug builds and takes the nearest
+/// weight otherwise.
+FontWeight _weightOf(int value) {
+  assert(
+    value >= 100 && value <= 900 && value % 100 == 0,
+    'A font weight token must be a multiple of 100 from 100 to 900: $value',
+  );
+  return FontWeight.values[(value ~/ 100 - 1).clamp(0, 8)];
 }

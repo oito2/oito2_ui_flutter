@@ -529,6 +529,16 @@ class _ToastViewState extends State<_ToastView>
     final actionColor = Oito2Contrast.ensure(scheme.inversePrimary, [
       scheme.inverseSurface,
     ], Oito2Contrast.textAA);
+    // The description is softer than the title, as an opaque color that
+    // still reads at the text contrast on the toast.
+    final descriptionColor = Oito2Contrast.ensure(
+      Color.alphaBlend(
+        foreground.withValues(alpha: 0.8),
+        scheme.inverseSurface,
+      ),
+      [scheme.inverseSurface],
+      Oito2Contrast.textAA,
+    );
     final type = toast.type;
     final leading = toast.loading
         ? Oito2CircularProgressIndicator(size: 18, color: foreground)
@@ -581,9 +591,7 @@ class _ToastViewState extends State<_ToastView>
                         if (description != null)
                           Text(
                             description,
-                            style: TextStyle(
-                              color: foreground.withValues(alpha: 0.8),
-                            ),
+                            style: TextStyle(color: descriptionColor),
                           ),
                       ],
                     ),

@@ -18,6 +18,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'window_action.dart';
 import 'window_decoration.dart';
 import 'window_resize_edges.dart';
 
@@ -338,22 +339,9 @@ class _DecorationModeApplierState extends State<_DecorationModeApplier> {
     final decorator = widget.decorator;
     final mode = widget.mode;
     if (decorator != null && mode != null && decorator.decorationMode != mode) {
-      unawaited(
-        decorator.setDecorationMode(mode).catchError((
-          Object error,
-          StackTrace stack,
-        ) {
-          FlutterError.reportError(
-            FlutterErrorDetails(
-              exception: error,
-              stack: stack,
-              library: 'oito2_ui',
-              context: ErrorDescription(
-                'while setting the window decoration mode',
-              ),
-            ),
-          );
-        }),
+      runWindowAction(
+        () => decorator.setDecorationMode(mode),
+        'setting the window decoration mode',
       );
     }
   }

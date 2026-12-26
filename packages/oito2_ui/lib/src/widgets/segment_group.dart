@@ -101,9 +101,12 @@ class _Oito2SegmentGroupState<T> extends State<Oito2SegmentGroup<T>> {
   void didUpdateWidget(Oito2SegmentGroup<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     // A segment that changes size reports it itself; the marker moves
-    // without a size change only when the selection or the layout of the
-    // group changes.
-    if (widget.selected != oldWidget.selected ||
+    // without a size change only when the position of the selected
+    // segment or the layout of the group changes.
+    final oldIndex = oldWidget.segments.indexWhere(
+      (s) => s.value == oldWidget.selected,
+    );
+    if (_selectedIndex != oldIndex ||
         widget.segments.length != oldWidget.segments.length ||
         widget.orientation != oldWidget.orientation) {
       _scheduleMeasure();

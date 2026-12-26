@@ -383,6 +383,30 @@ void main() {
       expect(colors.bottom, const Color(0xFFFF0000));
     });
 
+    testWidgets('the zoom slider reads as a percentage of the image', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final bytes = (await tester.runAsync(() => _png(400, 200)))!;
+      final controller = Oito2CropController();
+      addTearDown(controller.dispose);
+      await pumpOito2(
+        tester,
+        Center(
+          child: SizedBox(
+            width: 400,
+            child: Oito2ImageCropper(
+              image: MemoryImage(bytes),
+              controller: controller,
+            ),
+          ),
+        ),
+      );
+      expect(find.semantics.byValue('100%'), findsWidgets);
+      expect(find.semantics.byValue('0%'), findsNothing);
+      handle.dispose();
+    });
+
     testWidgets('swaps to a new controller after disposing the old one', (
       tester,
     ) async {

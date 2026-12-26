@@ -107,6 +107,9 @@ class _Oito2AngleSliderState extends State<Oito2AngleSlider> {
   /// The last value reported, which the parent may not have shown yet.
   double? _pending;
 
+  /// Whether a pointer pointed at the dial since the last change ended.
+  bool _tracking = false;
+
   /// Snaps [degrees] and reports it through [Oito2AngleSlider.onChanged]
   /// when it differs from the current value.
   void _set(double degrees) {
@@ -120,8 +123,15 @@ class _Oito2AngleSliderState extends State<Oito2AngleSlider> {
   /// Reports the final value of a drag, tap or key press through
   /// [Oito2AngleSlider.onChangeEnd] and clears the pending value.
   void _end() {
+    _tracking = false;
     widget.onChangeEnd?.call(_pending ?? widget.value);
     _pending = null;
+  }
+
+  /// Ends the change of a pointer that pointed at the dial, once, when it
+  /// goes up or is cancelled.
+  void _endPointer() {
+    if (_tracking) _end();
   }
 
   /// Sets [degrees] and ends the change at once, for keys and assistive
@@ -151,6 +161,7 @@ class _Oito2AngleSliderState extends State<Oito2AngleSlider> {
   /// Focuses the dial and turns it toward [local], ignoring points within
   /// 2 pixels of the center, where the direction is unreliable.
   void _pointAt(Offset local) {
+    _tracking = true;
     _focusNode.requestFocus();
     final center = Offset(widget.size / 2, widget.size / 2);
     final d = local - center;
@@ -233,14 +244,18 @@ class _Oito2AngleSliderState extends State<Oito2AngleSlider> {
             focusNode: _focusNode,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTapDown: (d) => _pointAt(d.localPosition),
-                onTapUp: (_) => _end(),
-                onTapCancel: _end,
-                onPanStart: (d) => _pointAt(d.localPosition),
-                onPanUpdate: (d) => _pointAt(d.localPosition),
-                onPanEnd: (_) => _end(),
-                child: ExcludeSemantics(child: dial),
+              // The change ends once: when the pointer goes up after a press
+              // or a drag, or when a quick tap resolves after that.
+              child: Listener(
+                onPointerUp: (_) => _endPointer(),
+                onPointerCancel: (_) => _endPointer(),
+                child: GestureDetector(
+                  onTapDown: (d) => _pointAt(d.localPosition),
+                  onTapUp: (_) => _endPointer(),
+                  onPanStart: (d) => _pointAt(d.localPosition),
+                  onPanUpdate: (d) => _pointAt(d.localPosition),
+                  child: ExcludeSemantics(child: dial),
+                ),
               ),
             ),
           ),

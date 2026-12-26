@@ -283,7 +283,8 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
       _focus(DateTime(month.year, month.month, _focused.day.clamp(1, length)));
     } else if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.space) {
-      _pick(_focused);
+      // A held key picks once.
+      if (event is KeyDownEvent) _pick(_focused);
     } else {
       return KeyEventResult.ignored;
     }
@@ -586,6 +587,7 @@ class Oito2DatePicker extends StatefulWidget {
     this.hintText,
     this.selectableDayPredicate,
     this.showWeekNumbers = false,
+    this.currentDate,
   });
 
   /// The earliest date that can be picked.
@@ -593,6 +595,9 @@ class Oito2DatePicker extends StatefulWidget {
 
   /// The latest date that can be picked.
   final DateTime lastDate;
+
+  /// The day the calendar marks as today; the current date by default.
+  final DateTime? currentDate;
 
   /// The picked date, in single mode.
   final DateTime? value;
@@ -682,6 +687,7 @@ class _Oito2DatePickerState extends State<Oito2DatePicker> {
       selectedRange: widget.range,
       selectableDayPredicate: widget.selectableDayPredicate,
       showWeekNumbers: widget.showWeekNumbers,
+      currentDate: widget.currentDate,
       onDateSelected: widget.onChanged,
       onRangeSelected: widget.onRangeChanged,
       fieldBuilder: (context, controller) => CallbackShortcuts(

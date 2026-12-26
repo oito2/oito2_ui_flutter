@@ -46,7 +46,7 @@ class Oito2Format {
     : strings = strings ?? Oito2Localizations.forLocale(_localeOf(locale)),
       locale =
           Intl.verifiedLocale(
-            locale.replaceAll('-', '_'),
+            _intlTag(locale),
             NumberFormat.localeExists,
             onFailure: (_) => 'en',
           ) ??
@@ -61,6 +61,20 @@ class Oito2Format {
 
   /// Returns the [Locale] of the tag [locale], read without regard to case
   /// and with `_` as `-`.
+  /// Returns [locale] in the form `intl` knows, whatever its case: the
+  /// language in lower case, a four-letter script capitalized and the
+  /// region in upper case, joined by `_`, so `PT-pt` reads as `pt_PT`.
+  static String _intlTag(String locale) {
+    final parts = locale.replaceAll('-', '_').split('_');
+    return [
+      parts.first.toLowerCase(),
+      for (final part in parts.skip(1))
+        part.length == 4
+            ? '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}'
+            : part.toUpperCase(),
+    ].join('_');
+  }
+
   static Locale _localeOf(String locale) =>
       Locale(locale.replaceAll('_', '-').split('-').first.toLowerCase());
 

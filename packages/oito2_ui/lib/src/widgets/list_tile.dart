@@ -19,7 +19,6 @@ import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
 import '../tokens/typography.dart';
-import 'utilities.dart';
 import 'widget_helpers.dart';
 
 /// An interactive row with a title, an optional subtitle and widgets on
@@ -225,9 +224,12 @@ class Oito2ListTile extends StatelessWidget {
       button: onTap != null,
       enabled: onTap != null ? enabled : null,
       selected: selected ? true : null,
-      child: Oito2FocusBorder(
+      // The ring shows while the tile itself, not a control in [trailing],
+      // has the focus.
+      child: OwnFocusBorder(
         borderRadius: borderRadius,
-        child: Material(
+        focusNode: focusNode,
+        builder: (focusNode) => Material(
           color: selection?.selection ?? Colors.transparent,
           shape: RoundedRectangleBorder(borderRadius: borderRadius),
           clipBehavior: Clip.antiAlias,

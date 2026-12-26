@@ -352,10 +352,15 @@ class _StepHeader extends StatelessWidget {
               text,
             ],
           );
+    // The current step keeps that state when it also has an error.
+    final isCurrent = index == steps.current;
     final stateLabel = switch (state) {
       _StepState.completed => strings.stepCompleted,
       _StepState.current => strings.stepCurrent,
-      _StepState.error => strings.stepError,
+      _StepState.error =>
+        isCurrent
+            ? '${strings.stepCurrent}, ${strings.stepError}'
+            : strings.stepError,
       _StepState.upcoming => null,
     };
     final label = [
@@ -365,7 +370,7 @@ class _StepHeader extends StatelessWidget {
     ].join(', ');
     return Semantics(
       button: reachable,
-      selected: state == _StepState.current,
+      selected: isCurrent,
       label: label,
       hint: step.description,
       excludeSemantics: true,
@@ -376,6 +381,8 @@ class _StepHeader extends StatelessWidget {
           mouseCursor: WidgetStateMouseCursor.clickable,
           onTap: reachable ? () => steps.onStepTapped!(index) : null,
           borderRadius: Oito2ShapeTheme.of(context).sAll,
+          // The keyboard focus shows as the ring, not as a fill.
+          focusColor: Colors.transparent,
           child: Padding(
             padding: const EdgeInsets.all(Oito2Spacing.xxs),
             child: header,

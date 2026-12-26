@@ -98,9 +98,10 @@ class Oito2TimerController extends ChangeNotifier {
     if (_disposed || isRunning || _completed) return;
     _startedAt = _now();
     _timer = Timer.periodic(interval, (_) => _tick());
-    // A countdown also ticks exactly when it reaches zero.
+    // A countdown completes exactly when it reaches zero, whatever the
+    // clock reads at that moment.
     final left = remaining;
-    if (left != null) _completion = Timer(left, _tick);
+    if (left != null) _completion = Timer(left, _complete);
     notifyListeners();
   }
 
@@ -142,18 +143,21 @@ class Oito2TimerController extends ChangeNotifier {
   /// Notifies a tick, and completes a countdown that reached zero.
   void _tick() {
     final countdown = this.countdown;
-    if (countdown != null && _raw >= countdown) {
-      _startedAt = null;
-      _offset = countdown;
-      _cancelTimers();
-      _completed = true;
-      onTick?.call(elapsed);
-      notifyListeners();
-      onComplete?.call();
-      return;
-    }
+    if (countdown != null && _raw >= countdown) return _complete();
     onTick?.call(elapsed);
     notifyListeners();
+  }
+
+  /// Stops a countdown at its full length, marks it completed and notifies
+  /// the final tick and [onComplete].
+  void _complete() {
+    _startedAt = null;
+    _offset = countdown!;
+    _cancelTimers();
+    _completed = true;
+    onTick?.call(elapsed);
+    notifyListeners();
+    onComplete?.call();
   }
 
   @override

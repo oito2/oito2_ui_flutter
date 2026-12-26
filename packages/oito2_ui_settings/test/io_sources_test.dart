@@ -40,6 +40,21 @@ void main() {
       expect(await source.read('missing'), isNull);
     });
 
+    test('skips files that are not regular or are too large', () async {
+      final source = Oito2HomeConfigFileSource(home.path);
+      await File('${home.path}/big').writeAsBytes(List.filled(2 << 20, 65));
+      expect(await source.read('big'), isNull);
+      Directory('${home.path}/folder').createSync();
+      expect(await source.read('folder'), isNull);
+      final fifo = await Process.run('mkfifo', ['${home.path}/pipe']);
+      if (fifo.exitCode == 0) {
+        expect(
+          await source.read('pipe').timeout(const Duration(seconds: 2)),
+          isNull,
+        );
+      }
+    }, testOn: 'linux || mac-os');
+
     test('refuses paths that leave the configuration directory', () async {
       final config = Directory('${home.path}/config')..createSync();
       await File('${home.path}/secret').writeAsString('secret');

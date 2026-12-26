@@ -17,6 +17,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2SystemSettingsReader.close` closes every store even when one fails to close, and the scope reports a failure to close instead of letting it escape.
 
 - On COSMIC, the watched settings follow changes to the `v1` corner radii files too, not only the `v2` ones.
+- A configuration path that is not a regular file, such as a pipe or a device, or a file larger than 1 MiB, reads as missing instead of blocking or filling the memory.
 
 ## [0.3.1] - 2026-12-16
 

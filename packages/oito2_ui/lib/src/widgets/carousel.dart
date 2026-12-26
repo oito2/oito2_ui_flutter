@@ -20,6 +20,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/focus_visibility.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/motion.dart';
@@ -134,6 +135,10 @@ class _Oito2CarouselState extends State<Oito2Carousel>
   Timer? _timer;
   bool _hovered = false;
   bool _focused = false;
+
+  /// The focus of the carousel itself, whose ring shows only while it,
+  /// not a button or a page inside it, has the focus.
+  final _focusNode = FocusNode(debugLabel: 'Oito2Carousel');
   late int _page = _controller.initialPage;
 
   @override
@@ -178,9 +183,24 @@ class _Oito2CarouselState extends State<Oito2Carousel>
   }
 
   @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_onFocus);
+  }
+
+  @override
   void dispose() {
     _timer?.cancel();
+    _focusNode
+      ..removeListener(_onFocus)
+      ..dispose();
     super.dispose();
+  }
+
+  /// Rebuilds to show or hide the ring as the focus moves between the
+  /// carousel and its children.
+  void _onFocus() {
+    if (mounted) setState(() {});
   }
 
   /// Restarts the automatic scrolling timer when it should run.
@@ -268,9 +288,14 @@ class _Oito2CarouselState extends State<Oito2Carousel>
       ),
     );
 
-    return Oito2FocusBorder(
-      borderRadius: Oito2ShapeTheme.of(context).mAll,
+    return Oito2FocusVisibilityBuilder(
+      builder: (context, keyboard, child) => Oito2FocusBorder(
+        focused: keyboard && _focusNode.hasPrimaryFocus,
+        borderRadius: Oito2ShapeTheme.of(context).mAll,
+        child: child!,
+      ),
       child: Focus(
+        focusNode: _focusNode,
         onFocusChange: (value) {
           _focused = value;
           _schedule();

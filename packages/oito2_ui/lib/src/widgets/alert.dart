@@ -314,6 +314,8 @@ class _Oito2AlertStackState extends State<Oito2AlertStack> {
     for (final MapEntry(:key, value: entry) in _entries.entries) {
       if (!keys.contains(key)) entry.leaving = true;
     }
+    // Once every alert fits again, the stack goes back to collapsed.
+    if (keys.length <= widget.maxVisible) _expanded = false;
   }
 
   /// Drops the entry of [key] once its exit animation ends.

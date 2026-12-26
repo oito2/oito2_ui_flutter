@@ -96,9 +96,13 @@ Future<T?> showOito2Sheet<T>(
   );
   if (modal) {
     final scheme = Theme.of(context).colorScheme;
-    return Navigator.of(context, rootNavigator: true).push(
+    final navigator = Navigator.of(context, rootNavigator: true);
+    // The sheet opens in the root navigator but keeps the themes around
+    // [context], such as a local Theme.
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    return navigator.push(
       _Oito2SheetRoute<T>(
-        builder: builder,
+        builder: (_) => themes.wrap(Builder(builder: builder)),
         config: config,
         duration: duration,
         barrierColor: scheme.scrim.withValues(alpha: 0.32),
@@ -116,9 +120,13 @@ Future<T?> showOito2Sheet<T>(
     completer.complete(result);
   }
 
+  final overlay = Overlay.of(context, rootOverlay: true);
+  // The sheet lives in the root overlay but keeps the themes around
+  // [context], such as a local Theme.
+  final themes = InheritedTheme.capture(from: context, to: overlay.context);
   entry = OverlayEntry(
     builder: (_) => _NonModalSheetHost<T>(
-      builder: builder,
+      builder: (_) => themes.wrap(Builder(builder: builder)),
       config: config,
       duration: duration,
       onClosed: finish,
@@ -129,7 +137,7 @@ Future<T?> showOito2Sheet<T>(
       },
     ),
   );
-  Overlay.of(context, rootOverlay: true).insert(entry);
+  overlay.insert(entry);
   // The sheet lives in the root overlay, so it closes when the route that
   // opened it goes away.
   ModalRoute.of(context)?.completed.whenComplete(() => finish(null));

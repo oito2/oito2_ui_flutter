@@ -90,19 +90,36 @@ class Oito2StatusBar extends StatelessWidget {
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                child: Row(
-                  spacing: spacing.lg,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        spacing: spacing.lg,
-                        children: [
-                          for (final item in start) Flexible(child: item),
-                        ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    spacing: spacing.lg,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          spacing: spacing.lg,
+                          children: [
+                            for (final item in start) Flexible(child: item),
+                          ],
+                        ),
                       ),
-                    ),
-                    ...end,
-                  ],
+                      // The end items keep to the end and take at most half
+                      // of the bar, so a long one shrinks instead of pushing
+                      // the bar past its width.
+                      if (end.isNotEmpty)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth / 2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: spacing.lg,
+                            children: [
+                              for (final item in end) Flexible(child: item),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

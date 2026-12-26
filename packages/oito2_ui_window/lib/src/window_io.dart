@@ -17,6 +17,8 @@ import 'dart:ffi' show Pointer, Void;
 import 'dart:io' show Platform;
 import 'dart:ui' show Offset, Size;
 
+import 'package:flutter/foundation.dart'
+    show ErrorDescription, FlutterError, FlutterErrorDetails;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:nativeapi/nativeapi.dart'
     show Application, Display, DisplayManager;
@@ -51,8 +53,9 @@ Future<Oito2WindowController?> ensureInitialized({
   if (window == null) return null;
   final serverSide = isServerSideHere(decoration);
   // A native call that fails leaves the window as it is instead of
-  // stopping the app's start.
-  tryNative(() {
+  // stopping the app's start, and the window shows even when its initial
+  // options fail.
+  _guarded('applying the initial window options', () {
     _applyInitialOptions(
       window,
       serverSide: serverSide,
@@ -61,6 +64,8 @@ Future<Oito2WindowController?> ensureInitialized({
       minimumSize: minimumSize,
       center: center,
     );
+  });
+  _guarded('showing the window', () {
     if (window.isMinimized) window.restore();
     window
       ..show()
@@ -72,6 +77,24 @@ Future<Oito2WindowController?> ensureInitialized({
     decorationMode: decoration,
     isServerSide: isServerSideHere,
   );
+}
+
+/// Runs the native [body] with [tryNative] and reports any other error it
+/// throws as a Flutter error that happened while doing [activity], so it
+/// can't stop the app's start.
+void _guarded(String activity, void Function() body) {
+  try {
+    tryNative(body);
+  } on Object catch (error, stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'oito2_ui_window',
+        context: ErrorDescription('while $activity'),
+      ),
+    );
+  }
 }
 
 /// Returns whether [mode] gives server-side decorations on the platform and

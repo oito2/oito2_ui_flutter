@@ -71,9 +71,22 @@ class _CommandPaletteState extends State<_CommandPalette> {
   final _highlightKey = GlobalKey();
 
   @override
+  void initState() {
+    super.initState();
+    Oito2FocusVisibility.instance.addListener(_onModality);
+  }
+
+  @override
   void dispose() {
+    Oito2FocusVisibility.instance.removeListener(_onModality);
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Rebuilds to show or hide the high contrast ring of the highlighted
+  /// command when the keyboard modality changes.
+  void _onModality() {
+    if (mounted) setState(() {});
   }
 
   /// Each command with its folded label and its folded searchable text,

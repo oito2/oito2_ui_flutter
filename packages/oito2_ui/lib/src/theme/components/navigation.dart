@@ -89,8 +89,9 @@ NavigationRailThemeData buildNavigationRailTheme(ComponentThemeContext c) {
 
 /// Returns the theme of navigation bars: the sidebar tone with the
 /// selection of the chrome colors as the indicator and its readable color
-/// for the selected icon, the focus layer for the keyboard focus, 64
-/// pixels tall on pointer platforms.
+/// for the selected icon, the emphasis weight for the selected label, the
+/// focus layer for the keyboard focus, 64 pixels tall on pointer
+/// platforms.
 NavigationBarThemeData buildNavigationBarTheme(ComponentThemeContext c) {
   return NavigationBarThemeData(
     backgroundColor: c.chrome.sidebar,
@@ -113,6 +114,14 @@ NavigationBarThemeData buildNavigationBarTheme(ComponentThemeContext c) {
             : c.scheme.onSurfaceVariant,
       ),
     ),
+    // The selected label, under the indicator, takes the emphasis weight.
+    labelTextStyle: WidgetStateProperty.resolveWith((states) {
+      final selected = states.contains(WidgetState.selected);
+      return c.textTheme.labelMedium?.copyWith(
+        color: selected ? c.scheme.onSurface : c.scheme.onSurfaceVariant,
+        fontWeight: selected ? Oito2Typography.emphasisWeight : null,
+      );
+    }),
   );
 }
 

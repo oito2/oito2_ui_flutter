@@ -16,6 +16,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'window_action.dart';
 import 'window_controller.dart';
 
 /// Invisible resize edges along the borders of [child]: a band of
@@ -211,7 +212,10 @@ class Oito2WindowResizeEdges extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
-          onPanStart: (_) => resizer.startResize(edge),
+          onPanStart: (_) => runWindowAction(
+            () => resizer.startResize(edge),
+            'resizing the window',
+          ),
         ),
       ),
     );

@@ -16,6 +16,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'window_action.dart';
 import 'window_controller.dart';
 
 /// Turns pointer gestures on a title bar into window actions: dragging
@@ -54,17 +55,24 @@ class Oito2TitleBarGestureDetector extends StatelessWidget {
         if (event.buttons == kSecondaryButton &&
             controller.state.value.canShowMenu) {
           if (controller case final Oito2WindowMenuAnchor anchor) {
-            anchor.showMenuAt(event.position);
+            runWindowAction(
+              () => anchor.showMenuAt(event.position),
+              'showing the window menu',
+            );
           } else {
-            controller.showMenu();
+            runWindowAction(controller.showMenu, 'showing the window menu');
           }
         }
       },
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
         excludeFromSemantics: true,
-        onPanStart: (_) => controller.startDrag(),
-        onDoubleTap: controller.toggleMaximize,
+        onPanStart: (_) =>
+            runWindowAction(controller.startDrag, 'moving the window'),
+        onDoubleTap: () => runWindowAction(
+          controller.toggleMaximize,
+          'maximizing or restoring the window',
+        ),
         child: child,
       ),
     );
