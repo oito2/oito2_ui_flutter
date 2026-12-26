@@ -15,6 +15,7 @@
 
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -88,6 +89,8 @@ Future<void> _click(WidgetTester tester, Offset location) async {
 }
 
 void main() {
+  _valueTextTests();
+
   testWidgets('the segment group marker follows a reordered selection', (
     tester,
   ) async {
@@ -887,5 +890,104 @@ void main() {
     await tester.pump();
     final text = tester.widget<Text>(find.text('Too short'));
     expect(text.style?.color, isNotNull);
+  });
+}
+
+/// Localizations whose value texts differ from the catalog's, to tell which
+/// text a widget uses.
+class _MarkedLocalizations extends Oito2Localizations
+    with Oito2StringsForwarder {
+  const _MarkedLocalizations() : super('en');
+
+  @override
+  String get localeName => 'en';
+
+  @override
+  Oito2Strings get strings => const Oito2StringsEn();
+
+  @override
+  String labelledValue(String label, String value) => '$label = $value';
+
+  @override
+  String valueRange(String start, String end) => 'from $start to $end';
+}
+
+class _MarkedDelegate extends LocalizationsDelegate<Oito2Localizations> {
+  const _MarkedDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<Oito2Localizations> load(Locale locale) =>
+      SynchronousFuture(const _MarkedLocalizations());
+
+  @override
+  bool shouldReload(_MarkedDelegate old) => false;
+}
+
+/// Wraps [child] in [_MarkedLocalizations].
+Widget _marked(Widget child) => Builder(
+  builder: (context) => Localizations.override(
+    context: context,
+    delegates: const [_MarkedDelegate()],
+    child: child,
+  ),
+);
+
+void _valueTextTests() {
+  testWidgets('a property list row reads with the labelled value text', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpOito2(
+      tester,
+      _marked(
+        Oito2PropertyList(
+          properties: const [Oito2Property(label: 'Size', value: '12 MB')],
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Size = 12 MB'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the password strength reads with the labelled value text', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpOito2(
+      tester,
+      _marked(
+        const SizedBox(
+          width: 300,
+          child: Oito2PasswordField(showStrength: true),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'correct horse');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.bySemanticsLabel(RegExp('^Password strength = ')), findsOne);
+    semantics.dispose();
+  });
+
+  testWidgets('a range slider shows its ends with the value range text', (
+    tester,
+  ) async {
+    await pumpOito2(
+      tester,
+      _marked(
+        SizedBox(
+          width: 300,
+          child: Oito2RangeSlider(
+            values: const RangeValues(20, 80),
+            max: 100,
+            valueText: (v) => v.round().toString(),
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('from 20 to 80'), findsOneWidget);
   });
 }

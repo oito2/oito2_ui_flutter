@@ -34,5 +34,7 @@ void main() {
 
     expect(result.exitCode, 64, reason: '${result.stderr}');
     expect('${result.stdout}', isNot(contains('Wrote')));
-  });
+    // `dart run` compiles the generator and the analyzer first, which can
+    // take longer than the default 30 seconds on a busy machine.
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }

@@ -404,6 +404,8 @@ void main() {
       );
       expect(find.semantics.byValue('100%'), findsWidgets);
       expect(find.semantics.byValue('0%'), findsNothing);
+      // The slider is named for the zoom, not for the zoom in button.
+      expect(find.bySemanticsLabel('Zoom'), findsOneWidget);
       handle.dispose();
     });
 

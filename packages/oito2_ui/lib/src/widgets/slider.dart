@@ -17,6 +17,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
@@ -152,7 +153,8 @@ class Oito2Slider extends StatelessWidget {
 /// value text above the track and [marks] along it.
 ///
 /// It is a Material `RangeSlider` drawn like [Oito2Slider]. [valueText]
-/// formats each end for the text above the track (as "start – end") and
+/// formats each end for the text above the track, which joins them with
+/// the `valueRange` text of [Oito2Localizations] (as "start – end"), and
 /// the indicators shown while dragging (with [showValueIndicator]).
 class Oito2RangeSlider extends StatelessWidget {
   /// Creates a range slider.
@@ -223,7 +225,8 @@ class Oito2RangeSlider extends StatelessWidget {
       label: label,
       valueText: valueText == null
           ? null
-          : '${valueText(values.start)} – ${valueText(values.end)}',
+          : Oito2Localizations.of(context)
+                .valueRange(valueText(values.start), valueText(values.end)),
       showValueIndicator: showValueIndicator,
       marks: marks,
       orientation: orientation,

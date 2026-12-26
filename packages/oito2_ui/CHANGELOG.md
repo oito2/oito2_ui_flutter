@@ -31,7 +31,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
-- Depends on `oito2_ui_tokens` 0.8, and passes every conformance vector of the OITO2 UI specification 0.8.
+- Depends on `oito2_ui_tokens` 0.8.1, and passes every conformance vector of the OITO2 UI specification 0.8.1.
 - The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
 - Every component transition uses `Oito2Motion`, with the standard easing: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. The animated icons and the skeleton's pulse are illustrations and keep their own timing.
 - The widget texts come from the OITO2 UI text catalog: `Oito2Localizations` implements `Oito2Strings` of `oito2_ui_tokens`, and `Oito2LocalizationsEn` and `Oito2LocalizationsPtBr` return its English and Brazilian Portuguese texts. The texts, `localeName` (`en`, `pt_BR`) and the delegate are unchanged.
@@ -175,7 +175,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Checkbox`, `Oito2Radio` and `Oito2Switch` use `Oito2Opacity.pressed` (0.12) for the press overlay instead of 0.16.
 - `Oito2OptionButton` is as tall as the other controls around it, such as 32 pixels in a title bar, instead of always 40.
 - Numbers on the days and week numbers of `Oito2Calendar`, the steps of `Oito2Steps`, the badges of `Oito2AccountSwitcher`, the percentages of `Oito2ColorPicker` and the value of progress indicators are written as the locale writes them, such as `50 %` in German.
-- The password strength level and the values of `Oito2PropertyList` are read with the `labelledError` text of the catalog instead of a hand-built `label: value`.
+- The password strength level and the values of `Oito2PropertyList` are read with the `labelledValue` text of the catalog, and the value text of `Oito2RangeSlider` joins its two ends with the `valueRange` text, instead of hand-built texts.
 - `Oito2PasswordField`: an error shown with the Caps Lock warning keeps the error color when the theme has no error style.
 - `Oito2ShortcutRecorder` draws its recording border in the accent text color and the focus ring width.
 - `Oito2FocusVisibility.navigationKeys` is unmodifiable, and `dispose` on the shared modality does nothing.

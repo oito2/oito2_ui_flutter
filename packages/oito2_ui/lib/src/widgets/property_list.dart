@@ -256,7 +256,7 @@ class _PropertyRowState extends State<_PropertyRow> {
       container: true,
       label: value == null
           ? '${property.label}:'
-          : Oito2Localizations.of(context).labelledError(property.label, value),
+          : Oito2Localizations.of(context).labelledValue(property.label, value),
       excludeSemantics: value != null,
       child: widget.labelWidth == null
           ? Column(

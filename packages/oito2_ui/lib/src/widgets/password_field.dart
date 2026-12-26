@@ -426,7 +426,7 @@ class _StrengthMeter extends StatelessWidget {
             // repeats when the level changes, not on every key.
             Semantics(
               liveRegion: true,
-              label: strings.labelledError(strings.passwordStrength, level),
+              label: strings.labelledValue(strings.passwordStrength, level),
               excludeSemantics: true,
               child: Text(
                 level,

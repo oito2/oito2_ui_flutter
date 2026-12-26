@@ -533,7 +533,7 @@ class _Oito2ImageCropperState extends State<Oito2ImageCropper> {
             SizedBox(
               width: 140,
               child: Semantics(
-                label: strings.zoomIn,
+                label: strings.zoom,
                 child: Slider(
                   value: _controller.zoom,
                   min: 1,
