@@ -155,6 +155,27 @@ void main() {
       return changes;
     }
 
+    testWidgets('a group without onChanged dims every item', (tester) async {
+      await pumpOito2(
+        tester,
+        const Center(
+          child: Oito2ToggleGroup<String>(
+            items: _styles,
+            selected: {},
+            onChanged: null,
+          ),
+        ),
+      );
+      for (final icon in [LucideIcons.letter_b, LucideIcons.italic]) {
+        final opacity = tester.widget<Opacity>(
+          find
+              .ancestor(of: find.byIcon(icon), matching: find.byType(Opacity))
+              .first,
+        );
+        expect(opacity.opacity, Oito2Opacity.disabled);
+      }
+    });
+
     testWidgets('single mode keeps one item on and can turn it off', (
       tester,
     ) async {

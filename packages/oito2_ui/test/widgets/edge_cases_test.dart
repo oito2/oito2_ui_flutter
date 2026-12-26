@@ -523,6 +523,51 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
+  testWidgets('Oito2Sidebar collapses a collapsible footer on its own', (
+    tester,
+  ) async {
+    await pumpOito2(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          height: 600,
+          child: Oito2Sidebar(
+            selected: null,
+            onSelected: (_) {},
+            sections: const [
+              Oito2SidebarSection(
+                items: [
+                  Oito2SidebarItem(
+                    id: 'a',
+                    icon: Icon(LucideIcons.house),
+                    label: 'Home',
+                  ),
+                ],
+              ),
+            ],
+            footer: const Oito2SidebarSection(
+              title: 'More',
+              collapsible: true,
+              items: [
+                Oito2SidebarItem(
+                  id: 'b',
+                  icon: Icon(LucideIcons.settings),
+                  label: 'Settings',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('More'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Settings'), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
   testWidgets('Oito2TagsField reset clears the text not yet added', (
     tester,
   ) async {

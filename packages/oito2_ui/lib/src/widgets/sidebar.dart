@@ -179,8 +179,13 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
   /// how many sections before it share that title.
   final Map<(String, int), bool> _expanded = {};
 
-  /// Returns the key of the section at [index] in [_expanded].
-  (String, int) _keyOf(int index) {
+  /// The key of the footer section in [_expanded].
+  static const _footerKey = ('', -1);
+
+  /// Returns the key in [_expanded] of the section at [index], or of the
+  /// footer when [index] is null.
+  (String, int) _keyOf(int? index) {
+    if (index == null) return _footerKey;
     final title = widget.sections[index].title!;
     var same = 0;
     for (var i = 0; i < index; i++) {
@@ -189,12 +194,12 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
     return (title, same);
   }
 
-  bool _isExpanded(Oito2SidebarSection section, int index) {
+  bool _isExpanded(Oito2SidebarSection section, int? index) {
     if (!section.collapsible || section.title == null) return true;
     return _expanded[_keyOf(index)] ?? section.initiallyExpanded;
   }
 
-  void _toggle(Oito2SidebarSection section, int index) {
+  void _toggle(Oito2SidebarSection section, int? index) {
     setState(() => _expanded[_keyOf(index)] = !_isExpanded(section, index));
   }
 
@@ -240,7 +245,7 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
                     padding: EdgeInsets.symmetric(vertical: spacing.xs),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: _section(context, footer, 0, compact),
+                      children: _section(context, footer, null, compact),
                     ),
                   ),
                 ],
@@ -253,11 +258,12 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
   }
 
   /// Builds the title or divider and the entries of [section], the
-  /// [index]th, with icons only when [compact].
+  /// [index]th, or the footer when [index] is null, with icons only when
+  /// [compact].
   List<Widget> _section(
     BuildContext context,
     Oito2SidebarSection section,
-    int index,
+    int? index,
     bool compact,
   ) {
     final spacing = Oito2SpacingTheme.of(context);
@@ -270,7 +276,7 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
           expanded: expanded,
           onToggle: section.collapsible ? () => _toggle(section, index) : null,
         )
-      else if (index > 0)
+      else if (index != null && index > 0)
         Padding(
           padding: EdgeInsets.symmetric(
             horizontal: spacing.md,

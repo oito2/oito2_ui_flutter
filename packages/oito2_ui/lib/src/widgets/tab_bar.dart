@@ -18,6 +18,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/focus_visibility.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
@@ -45,6 +46,22 @@ class Oito2Tab extends StatelessWidget {
   Widget build(BuildContext context) {
     final touch =
         Theme.of(context).materialTapTargetSize == MaterialTapTargetSize.padded;
+    // The tab bar puts the tab inside the focusable ink of the tab, so the
+    // ring follows the focus of that ancestor and the keyboard modality.
+    final focused = Focus.maybeOf(context)?.hasFocus ?? false;
+    return Oito2FocusVisibilityBuilder(
+      builder: (context, keyboard, child) => Oito2FocusBorder(
+        focused: focused && keyboard,
+        borderRadius: Oito2ShapeTheme.of(context).sAll,
+        child: child!,
+      ),
+      child: _content(context, touch),
+    );
+  }
+
+  /// Builds the icon and label, as tall as a control or, on touch, as the
+  /// touch target less the indicator space.
+  Widget _content(BuildContext context, bool touch) {
     return SizedBox(
       // On touch, the tab and the 2-pixel indicator space that the tab bar
       // adds below it make up the 48-pixel touch target.
@@ -173,9 +190,12 @@ class Oito2TabBar extends StatelessWidget implements PreferredSizeWidget {
         labelPadding: EdgeInsets.symmetric(
           horizontal: Oito2SpacingTheme.of(context).md,
         ),
+        // The keyboard focus shows as the ring of the tab, not as a fill.
         overlayColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.hovered)
               ? scheme.onSurface.withValues(alpha: Oito2Opacity.hover)
+              : states.contains(WidgetState.focused)
+              ? Colors.transparent
               : null,
         ),
       ),

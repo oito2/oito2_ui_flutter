@@ -107,7 +107,7 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
     widget.controller.addListener(_onOptionsChanged);
     if (widget.location.value != _selected.slug) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.location.value = _selected.slug;
+        if (mounted) _rewriteLocation(_selected.slug);
       });
     }
   }
@@ -147,9 +147,14 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
     if (page != _selected) {
       _goTo(page, publish: page.slug != slug);
     } else if (page.slug != slug) {
-      widget.location.value = page.slug;
+      _rewriteLocation(page.slug);
     }
   }
+
+  /// Writes [slug] to the location in place of the current history entry,
+  /// so the browser's back button skips the address that named no page.
+  void _rewriteLocation(String slug) =>
+      Router.neglect(context, () => widget.location.value = slug);
 
   /// Filters the sidebar pages by [query].
   void _search(String query) => setState(() => _query = query);
@@ -311,10 +316,17 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
   }
 
   /// Shows [page] and, when [publish], writes its slug to the location,
-  /// which the router turns into a new history entry.
+  /// which the router turns into a new history entry, or into the current
+  /// one when the current address names no page.
   void _show(ShowcasePage page, {bool publish = true}) {
     setState(() => _selected = page);
-    if (publish) widget.location.value = page.slug;
+    if (!publish) return;
+    final current = widget.location.value;
+    if (_pageAt(current).slug != current) {
+      _rewriteLocation(page.slug);
+    } else {
+      widget.location.value = page.slug;
+    }
   }
 
   /// Shows the source of [page] in a dialog.

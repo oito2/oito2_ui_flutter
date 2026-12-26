@@ -27,6 +27,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'info.dart';
 import 'touch_target.dart';
+import 'utilities.dart';
 import 'widget_helpers.dart';
 
 /// A value an [Oito2WeekScheduleGrid] can paint, with its legend [label]
@@ -878,18 +879,22 @@ class _LegendChip extends StatelessWidget {
         button: true,
         selected: selected,
         inMutuallyExclusiveGroup: true,
-        child: Material(
-          type: MaterialType.transparency,
-          shape: Oito2ShapeTheme.of(context).fullShape(
-            side: selected
-                ? BorderSide(color: ring, width: 2)
-                : BorderSide(color: scheme.outlineVariant),
-          ),
-          child: InkWell(
-            customBorder: Oito2ShapeTheme.of(context).fullShape(),
-            mouseCursor: WidgetStateMouseCursor.clickable,
-            onTap: onPressed,
-            child: content,
+        child: Oito2FocusBorder(
+          borderRadius: Oito2ShapeTheme.of(context).fullAll,
+          child: Material(
+            type: MaterialType.transparency,
+            shape: Oito2ShapeTheme.of(context).fullShape(
+              side: selected
+                  ? BorderSide(color: ring, width: 2)
+                  : BorderSide(color: scheme.outlineVariant),
+            ),
+            child: InkWell(
+              customBorder: Oito2ShapeTheme.of(context).fullShape(),
+              mouseCursor: WidgetStateMouseCursor.clickable,
+              focusColor: Colors.transparent,
+              onTap: onPressed,
+              child: content,
+            ),
           ),
         ),
       ),

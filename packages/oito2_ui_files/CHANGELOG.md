@@ -18,6 +18,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `oito2FileMatchesTypes` and `Oito2FileUploadController`: an extension with a dot, such as `tar.gz`, matches the end of the file name; a type group with only `uniformTypeIdentifiers` accepts files only on macOS, instead of every file everywhere. The docs say that a server receiving the files must check them again.
 - `Oito2FileUpload`: the close button of the refused files uses the kit's own text.
 - `Oito2DownloadTrigger`: the docs of `onSaved` and `onError` say they are also called when the trigger left the tree meanwhile.
+- On the desktop, files dropped on a dialog or another zone drawn over a drop zone no longer reach the zone below too.
+- On the web, a file dropped outside a drop zone no longer opens in the browser tab.
+- `Oito2FileDropZone` draws the focus ring while the keyboard modality is on.
 
 ## [0.3.1] - 2026-12-16
 

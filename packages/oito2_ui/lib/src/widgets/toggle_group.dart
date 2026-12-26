@@ -220,7 +220,7 @@ class _Oito2ToggleGroupState<T> extends State<Oito2ToggleGroup<T>> {
         ),
       ),
     );
-    if (!item.enabled) {
+    if (!enabled) {
       content = Opacity(opacity: Oito2Opacity.disabled, child: content);
     }
     Widget result = MergeSemantics(

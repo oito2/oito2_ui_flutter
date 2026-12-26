@@ -201,66 +201,72 @@ class _CommandPaletteState extends State<_CommandPalette> {
                   )
                 else
                   Flexible(
-                    child: ListView.builder(
-                      controller: _scroll,
-                      shrinkWrap: true,
-                      padding: EdgeInsets.only(
-                        bottom: Oito2SpacingTheme.of(context).sm,
+                    // The search field keeps the focus: the arrows move the
+                    // highlight, so the results never take it.
+                    child: ExcludeFocus(
+                      child: ListView.builder(
+                        controller: _scroll,
+                        shrinkWrap: true,
+                        padding: EdgeInsets.only(
+                          bottom: Oito2SpacingTheme.of(context).sm,
+                        ),
+                        itemCount: matches.length,
+                        itemBuilder: (context, index) {
+                          final command = matches[index];
+                          final shortcut = command.shortcut;
+                          final description = command.description;
+                          final group = command.group;
+                          final subtitle = [?group, ?description].join(' · ');
+                          final highlighted = index == _highlight;
+                          // The highlighted command is the one Enter runs, so
+                          // it shows whatever the keyboard modality; at the
+                          // high contrast level it also draws the focus ring
+                          // while the modality is on.
+                          final ring =
+                              Oito2FocusVisibility.isOn &&
+                              highlighted &&
+                              highContrastOf(context);
+                          return Padding(
+                            key: highlighted ? _highlightKey : null,
+                            padding: EdgeInsets.symmetric(horizontal: inset),
+                            child: ListTile(
+                              selected: highlighted,
+                              selectedTileColor: colors.selection,
+                              selectedColor: colors.onSelection,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: radius,
+                                side: ring
+                                    ? BorderSide(
+                                        color: semanticColorsOf(context)
+                                            .primaryText,
+                                        width: Oito2Sizes.focusBorderWidth,
+                                      )
+                                    : BorderSide.none,
+                              ),
+                              leading: command.icon == null
+                                  ? null
+                                  : Icon(command.icon),
+                              title: Oito2HighlightedText(
+                                command.label,
+                                query: _query,
+                                style: highlighted
+                                    ? const TextStyle(
+                                        fontWeight:
+                                            Oito2Typography.emphasisWeight,
+                                      )
+                                    : null,
+                              ),
+                              subtitle: subtitle.isEmpty
+                                  ? null
+                                  : Text(subtitle),
+                              trailing: shortcut == null
+                                  ? null
+                                  : Oito2ShortcutLabel(shortcut),
+                              onTap: () => _run(command),
+                            ),
+                          );
+                        },
                       ),
-                      itemCount: matches.length,
-                      itemBuilder: (context, index) {
-                        final command = matches[index];
-                        final shortcut = command.shortcut;
-                        final description = command.description;
-                        final group = command.group;
-                        final subtitle = [?group, ?description].join(' · ');
-                        final highlighted = index == _highlight;
-                        // The highlighted command is the one Enter runs, so
-                        // it shows whatever the keyboard modality; at the
-                        // high contrast level it also draws the focus ring
-                        // while the modality is on.
-                        final ring =
-                            Oito2FocusVisibility.isOn &&
-                            highlighted &&
-                            highContrastOf(context);
-                        return Padding(
-                          key: highlighted ? _highlightKey : null,
-                          padding: EdgeInsets.symmetric(horizontal: inset),
-                          child: ListTile(
-                            selected: highlighted,
-                            selectedTileColor: colors.selection,
-                            selectedColor: colors.onSelection,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: radius,
-                              side: ring
-                                  ? BorderSide(
-                                      color: semanticColorsOf(context)
-                                          .primaryText,
-                                      width: Oito2Sizes.focusBorderWidth,
-                                    )
-                                  : BorderSide.none,
-                            ),
-                            leading: command.icon == null
-                                ? null
-                                : Icon(command.icon),
-                            title: Oito2HighlightedText(
-                              command.label,
-                              query: _query,
-                              style: highlighted
-                                  ? const TextStyle(
-                                      fontWeight:
-                                          Oito2Typography.emphasisWeight,
-                                    )
-                                  : null,
-                            ),
-                            subtitle: subtitle.isEmpty ? null : Text(subtitle),
-                            trailing: shortcut == null
-                                ? null
-                                : Oito2ShortcutLabel(shortcut),
-                            onTap: () => _run(command),
-                          ),
-                        );
-                      },
                     ),
                   ),
               ],

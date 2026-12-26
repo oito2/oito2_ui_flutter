@@ -17,6 +17,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/focus_visibility.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'widget_helpers.dart';
@@ -147,21 +148,31 @@ class _ResizeHandleState extends State<ResizeHandle> {
 
   @override
   Widget build(BuildContext context) {
-    final highlighted = _hovered || _focused;
-    final line = _focused ? 2.0 : 1.0;
     final extent = ResizeHandle.extentOf(context);
-    final band = SizedBox(
-      width: _horizontal ? Oito2SpacingTheme.of(context).sm : double.infinity,
-      height: _horizontal ? double.infinity : Oito2SpacingTheme.of(context).sm,
-      child: Center(
-        child: Container(
-          width: _horizontal ? line : null,
-          height: _horizontal ? null : line,
-          color: highlighted
-              ? semanticColorsOf(context).primaryText
-              : Theme.of(context).colorScheme.outlineVariant,
-        ),
-      ),
+    // The keyboard focus shows as a thicker accent line only while the
+    // keyboard modality is on, like a focus ring.
+    final band = Oito2FocusVisibilityBuilder(
+      builder: (context, keyboard, _) {
+        final focusShown = _focused && keyboard;
+        final line = focusShown ? Oito2Sizes.focusBorderWidth : 1.0;
+        return SizedBox(
+          width: _horizontal
+              ? Oito2SpacingTheme.of(context).sm
+              : double.infinity,
+          height: _horizontal
+              ? double.infinity
+              : Oito2SpacingTheme.of(context).sm,
+          child: Center(
+            child: Container(
+              width: _horizontal ? line : null,
+              height: _horizontal ? null : line,
+              color: _hovered || focusShown
+                  ? semanticColorsOf(context).primaryText
+                  : Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+        );
+      },
     );
     return Semantics(
       slider: true,

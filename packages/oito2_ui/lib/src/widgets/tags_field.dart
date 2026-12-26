@@ -32,13 +32,13 @@ import 'touch_target.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
 
-/// The look of the tags of an [Oito2TagsField].
+/// The look of the tags of an [Oito2TagsField]; in both styles the
+/// focused tag takes a faint accent fill and medium-weight accent text.
 enum Oito2TagsFieldStyle {
   /// Tags filled with the secondary container color.
   filled,
 
-  /// Tags on a neutral fill with medium-weight text; the focused tag takes
-  /// a faint accent fill and accent text.
+  /// Tags on a neutral fill with medium-weight text.
   subtle,
 }
 
@@ -402,17 +402,20 @@ class _Oito2TagsFieldState extends State<Oito2TagsField>
     final tag = widget.tags[index];
     final strings = Oito2Localizations.of(context);
     final node = _tagNodes[index];
+    // A focused tag is filled with the accent in both styles, whatever the
+    // keyboard modality: Backspace in the input focuses the last tag and a
+    // second Backspace removes it, so the tag must show before that.
     final (fill, foreground, weight) = switch (widget.style) {
-      Oito2TagsFieldStyle.filled => (
-        scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
-        null,
-      ),
-      Oito2TagsFieldStyle.subtle when node.hasFocus => (
+      _ when node.hasFocus => (
         semanticColorsOf(context).primaryText
             .withValues(alpha: Oito2Opacity.focus),
         semanticColorsOf(context).primaryText,
         FontWeight.w500,
+      ),
+      Oito2TagsFieldStyle.filled => (
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
+        null,
       ),
       Oito2TagsFieldStyle.subtle => (
         scheme.surfaceContainerHighest,

@@ -129,6 +129,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Banner` is no longer announced as an unselected item.
 - `Oito2Toaster` measures the time a paused toast already showed with a monotonic clock, so a change of the system clock doesn't shorten or lengthen it.
 - `Oito2WeekScheduleGrid` falls back to English day names only when `intl` has no date data for the locale; other errors surface.
+- `Oito2Sidebar`: a collapsible `footer` opens and closes on its own, instead of taking the state of the first section or throwing when that section has no title.
+- `Oito2FloatingPanel`: resizing stops at the bottom edge of its bounds, so the panel and its resize handles stay reachable.
+- `showOito2CommandPalette`: the results never take the keyboard focus, so Tab can't leave a second highlighted command and Enter always runs the highlighted one.
+- `Oito2TreeView`: the start arrow no longer selects a disabled parent.
+- `Oito2TagsField`: the tag that Backspace focuses shows the accent fill in the `filled` style too, before a second Backspace removes it.
+- `Oito2ToggleGroup`: a group without `onChanged` is dimmed like a disabled item.
+- `Oito2CopyButton` and `Oito2CopyField`: the clipboard is emptied after `clearAfter` even when the button leaves the tree during the copy; only exceptions count as a failed copy.
+- The focus ring follows the keyboard modality on `Oito2SelectableContainer`, `Oito2Banner`, the snap handle of `Oito2Sheet` and the pane handle of `Oito2PanedView`, which showed it after a click too; and `Oito2Slider`, `Oito2RangeSlider`, `Oito2TabBar`, the sortable headers of `Oito2DataTable`, `Oito2TableOfContents` and the legend of `Oito2WeekScheduleGrid` draw it, instead of a faint focus fill only.
 
 ### Removed
 

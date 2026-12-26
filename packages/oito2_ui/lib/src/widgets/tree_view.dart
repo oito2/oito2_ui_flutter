@@ -872,7 +872,12 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
         _setExpanded(node, false);
       } else {
         final parent = widget.collection.parentOf(node.value);
-        if (parent != null && _indexOf(parent) >= 0) _activate(parent);
+        final parentNode = widget.collection.find(parent);
+        if (parentNode != null &&
+            !parentNode.disabled &&
+            _indexOf(parentNode.value) >= 0) {
+          _activate(parentNode.value);
+        }
       }
     } else if (widget.onContextMenu != null &&
         current != null &&

@@ -22,7 +22,8 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oito2_ui/oito2_ui.dart' show LucideIcons, Oito2Localizations;
+import 'package:oito2_ui/oito2_ui.dart'
+    show LucideIcons, Oito2FocusBorder, Oito2Localizations;
 import 'package:oito2_ui_files/oito2_ui_files.dart';
 import 'package:oito2_ui_files/src/drop_hit_test.dart';
 import 'package:oito2_ui_files/src/drop_target_io.dart' show dropExistingFiles;
@@ -177,6 +178,58 @@ void main() {
     expect(dropReaches(upper, const Offset(50, 50)), isTrue);
     expect(dropReaches(lower, const Offset(50, 50)), isFalse);
     expect(dropReaches(lower, const Offset(250, 250)), isFalse);
+  });
+
+  testWidgets('a desktop drop reaches only the zone on top at the point', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('oito2_drop');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/a.txt')..writeAsStringSync('a');
+    final drops = <String>[];
+    Widget zone(String name, Widget child) => oito2PlatformDropTarget(
+      enabled: true,
+      onHover: (_) {},
+      onDrop: (files) => drops.add(name),
+      child: child,
+    );
+    await pumpOito2(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 300,
+          height: 300,
+          child: Stack(
+            children: [
+              zone('lower', const SizedBox.expand()),
+              Positioned(
+                left: 0,
+                top: 0,
+                width: 100,
+                height: 100,
+                child: zone('upper', const ColoredBox(color: Colors.red)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Future<void> send(String method, Object arguments) =>
+        tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          'desktop_drop',
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall(method, arguments),
+          ),
+          (_) {},
+        );
+    await tester.runAsync(() async {
+      await send('entered', <double>[50, 50]);
+      await send('updated', <double>[50, 50]);
+      await send('performOperation', [file.path]);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    expect(drops, ['upper']);
   });
 
   late _FakeFileSelector selector;
@@ -370,6 +423,23 @@ void main() {
       await tester.pump();
       expect(selector.calls.last, 'openFile');
       expect(received.last.single.name, 'a.png');
+    });
+
+    testWidgets('the zone shows the focus ring with the keyboard', (
+      tester,
+    ) async {
+      await pumpOito2(tester, Oito2FileDropZone(onFiles: (_) {}));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final ring = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(Oito2FocusBorder),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect((ring.decoration as BoxDecoration).border, isNotNull);
     });
 
     testWidgets('a disabled zone opens nothing', (tester) async {

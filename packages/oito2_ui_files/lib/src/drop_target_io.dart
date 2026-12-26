@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:desktop_drop/desktop_drop.dart';
@@ -20,6 +21,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'directories.dart';
+import 'drop_hit_test.dart';
 
 /// Files dragged from the desktop can be dropped on Linux, Windows and
 /// macOS.
@@ -27,8 +29,9 @@ bool get canDropFiles =>
     Platform.isLinux || Platform.isWindows || Platform.isMacOS;
 
 /// Receives files dropped on [child] from the desktop through the
-/// desktop_drop plugin on Linux, Windows and macOS; elsewhere returns
-/// [child], without drops.
+/// desktop_drop plugin on Linux, Windows and macOS, only where nothing is
+/// drawn over [child] at the drop point; elsewhere returns [child],
+/// without drops.
 Widget buildDropTarget({
   required Widget child,
   required bool enabled,
@@ -36,12 +39,24 @@ Widget buildDropTarget({
   required ValueChanged<List<XFile>> onDrop,
 }) {
   if (!canDropFiles) return child;
-  return DropTarget(
-    enable: enabled,
-    onDragEntered: (_) => onHover(true),
-    onDragExited: (_) => onHover(false),
-    onDragDone: (details) => dropExistingFiles(details.files, onDrop),
-    child: child,
+  // The plugin only checks the bounds of [child], so the hit test decides
+  // whether a dialog, a menu or another drop zone over it takes the drop.
+  return Builder(
+    builder: (context) => DropTarget(
+      enable: enabled,
+      onDragEntered: (details) =>
+          onHover(dropReaches(context, details.globalPosition)),
+      onDragUpdated: (details) =>
+          onHover(dropReaches(context, details.globalPosition)),
+      onDragExited: (_) => onHover(false),
+      onDragDone: (details) {
+        onHover(false);
+        if (dropReaches(context, details.globalPosition)) {
+          unawaited(dropExistingFiles(details.files, onDrop));
+        }
+      },
+      child: dropHitRegion(child),
+    ),
   );
 }
 

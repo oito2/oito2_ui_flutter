@@ -13,6 +13,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -791,6 +793,17 @@ void main() {
       expect(rect.left, 66);
       expect(rect.height, 216);
     });
+
+    testWidgets('resizing stops at the bottom of the bounds', (tester) async {
+      await pumpPanel(tester);
+      await _key(tester, LogicalKeyboardKey.tab);
+      for (var i = 0; i < 50; i++) {
+        await _key(tester, LogicalKeyboardKey.arrowDown, shift: true);
+      }
+      final rect = panelRect(tester);
+      expect(rect.top, 50);
+      expect(rect.bottom, 800);
+    });
   });
 
   group('Oito2Avatar', () {
@@ -944,6 +957,52 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Copy'), findsOneWidget);
+    });
+
+    testWidgets('empties the clipboard even when the button leaves the tree '
+        'during the copy', (tester) async {
+      final writes = <String?>[];
+      final pending = Completer<void>();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            writes.add((call.arguments as Map)['text'] as String?);
+            if (writes.length == 1) await pending.future;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      await pumpOito2(
+        tester,
+        Center(
+          child: ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, value, _) => value
+                ? const Oito2CopyButton(
+                    text: 'secret',
+                    clearAfter: Duration(seconds: 30),
+                  )
+                : const SizedBox(),
+          ),
+        ),
+      );
+      await tester.tap(find.byTooltip('Copy'));
+      await tester.pump();
+      shown.value = false;
+      await tester.pump();
+      pending.complete();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 31));
+      expect(writes, ['secret', '']);
     });
   });
 
@@ -1457,6 +1516,36 @@ void main() {
       await _key(tester, LogicalKeyboardKey.space);
       await tester.pump();
       expect(activated, ['open.txt']);
+      expect(controller.isSelected('locked'), isFalse);
+    });
+
+    testWidgets('the left arrow does not select a disabled parent', (
+      tester,
+    ) async {
+      final controller = Oito2TreeController()..setExpanded('locked', true);
+      addTearDown(controller.dispose);
+      await pumpOito2(
+        tester,
+        SizedBox(
+          width: 300,
+          height: 400,
+          child: Oito2TreeView(
+            collection: Oito2TreeCollection<void>(const [
+              Oito2TreeNode(
+                value: 'locked',
+                disabled: true,
+                children: [
+                  Oito2TreeNode(value: 'locked/a.txt', label: 'a.txt'),
+                ],
+              ),
+            ]),
+            controller: controller,
+            semanticLabel: 'Files',
+          ),
+        ),
+      );
+      await _key(tester, LogicalKeyboardKey.tab);
+      await _key(tester, LogicalKeyboardKey.arrowLeft);
       expect(controller.isSelected('locked'), isFalse);
     });
 

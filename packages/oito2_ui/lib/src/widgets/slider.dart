@@ -15,8 +15,10 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import 'utilities.dart';
 import 'widget_helpers.dart';
 
 /// A labeled point on the track of an [Oito2Slider] or [Oito2RangeSlider].
@@ -295,6 +297,11 @@ class _SliderFrame extends StatelessWidget {
       ),
       child: slider,
     );
+    // The ring surrounds the track while a thumb has the keyboard focus.
+    final ringed = Oito2FocusBorder(
+      borderRadius: Oito2ShapeTheme.of(context).fullAll,
+      child: themed,
+    );
     final track = vertical
         ? SizedBox(
             height: length,
@@ -304,11 +311,11 @@ class _SliderFrame extends StatelessWidget {
               quarterTurns: 3,
               child: Directionality(
                 textDirection: TextDirection.ltr,
-                child: themed,
+                child: ringed,
               ),
             ),
           )
-        : themed;
+        : ringed;
     final body = marks.isEmpty
         ? track
         : vertical

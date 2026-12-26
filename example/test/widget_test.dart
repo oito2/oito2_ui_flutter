@@ -239,6 +239,31 @@ void main() {
     });
   }
 
+  testWidgets('an address that names no page is rewritten in place of its '
+      'history entry', (tester) async {
+    final updates = <Map<Object?, Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.navigation,
+      (call) async {
+        if (call.method == 'routeInformationUpdated') {
+          updates.add(call.arguments as Map<Object?, Object?>);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.navigation,
+        null,
+      ),
+    );
+    await pumpShowcase(tester, slug: 'no-such-page');
+    final target = '/${showcasePages.first.slug}';
+    final rewrites = updates.where((u) => u['uri'] == target).toList();
+    expect(rewrites, isNotEmpty);
+    expect(rewrites.every((u) => u['replace'] == true), isTrue);
+  });
+
   testWidgets('selecting a page in the list shows it', (tester) async {
     await pumpShowcase(tester);
     await _scrollToPage(tester, 'Oito2CheckButton');

@@ -209,12 +209,17 @@ class _Oito2FloatingPanelState extends State<Oito2FloatingPanel> {
   /// Grows the panel by [dx] and [dy]; does nothing while maximized or
   /// when not resizable.
   ///
-  /// The left edge stays in place: the width stops at the right edge of
-  /// the bounds, unless [Oito2FloatingPanel.minSize] needs more.
+  /// The top left corner stays in place: the width stops at the right
+  /// edge of the bounds and the height at the bottom edge, unless
+  /// [Oito2FloatingPanel.minSize] needs more.
   void _resize(double dx, double dy) {
     if (_maximized || !widget.resizable) return;
     final maxWidth = (_bounds.width - _rect.left).clamp(
       widget.minSize.width,
+      double.infinity,
+    );
+    final maxHeight = (_bounds.height - _rect.top).clamp(
+      widget.minSize.height,
       double.infinity,
     );
     _setRect(
@@ -222,7 +227,7 @@ class _Oito2FloatingPanelState extends State<Oito2FloatingPanel> {
         _rect.left,
         _rect.top,
         (_rect.width + dx).clamp(0.0, maxWidth),
-        _rect.height + dy,
+        (_rect.height + dy).clamp(0.0, maxHeight),
       ),
     );
   }

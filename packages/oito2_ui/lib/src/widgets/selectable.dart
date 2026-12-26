@@ -18,8 +18,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
-import '../tokens/motion.dart';
 import 'touch_target.dart';
+import 'utilities.dart';
 import 'widget_helpers.dart';
 
 /// A clickable surface that shows hover, keyboard focus and selection.
@@ -62,7 +62,6 @@ class _InteractiveSurface extends StatefulWidget {
 
 class _InteractiveSurfaceState extends State<_InteractiveSurface> {
   bool _hovered = false;
-  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
@@ -99,18 +98,8 @@ class _InteractiveSurfaceState extends State<_InteractiveSurface> {
       child: MouseRegion(
         onEnter: (_) => hover(true),
         onExit: (_) => hover(false),
-        child: AnimatedContainer(
-          duration: motionDuration(context, Oito2Motion.fast),
-          decoration: BoxDecoration(
-            borderRadius: widget.borderRadius,
-            border: _focused
-                ? Border.all(
-                    color: indicator,
-                    width: Oito2Sizes.focusBorderWidth,
-                    strokeAlign: BorderSide.strokeAlignOutside,
-                  )
-                : null,
-          ),
+        child: Oito2FocusBorder(
+          borderRadius: widget.borderRadius,
           child: Material(
             color: background ?? const Color(0x00000000),
             shape: RoundedRectangleBorder(
@@ -121,7 +110,6 @@ class _InteractiveSurfaceState extends State<_InteractiveSurface> {
             child: InkWell(
               mouseCursor: WidgetStateMouseCursor.clickable,
               onTap: widget.onTap,
-              onFocusChange: (value) => setState(() => _focused = value),
               child: Padding(padding: widget.padding, child: widget.child),
             ),
           ),

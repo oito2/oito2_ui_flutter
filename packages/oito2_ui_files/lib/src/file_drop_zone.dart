@@ -152,6 +152,7 @@ class _Oito2FileDropZoneState extends State<Oito2FileDropZone> {
         type: MaterialType.transparency,
         child: InkWell(
           mouseCursor: WidgetStateMouseCursor.clickable,
+          focusColor: Colors.transparent,
           onTap: enabled ? _choose : null,
           borderRadius: Oito2ShapeTheme.of(context).mAll,
           child: AnimatedContainer(
@@ -175,7 +176,10 @@ class _Oito2FileDropZoneState extends State<Oito2FileDropZone> {
       button: true,
       enabled: enabled,
       label: choose,
-      child: zone,
+      child: Oito2FocusBorder(
+        borderRadius: Oito2ShapeTheme.of(context).mAll,
+        child: zone,
+      ),
     );
     if (!enabled) zone = Opacity(opacity: Oito2Opacity.disabled, child: zone);
     final build = widget.dropTargetBuilder ?? oito2PlatformDropTarget;

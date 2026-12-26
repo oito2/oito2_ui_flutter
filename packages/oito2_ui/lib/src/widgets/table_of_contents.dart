@@ -20,9 +20,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
+import 'utilities.dart';
 import 'widget_helpers.dart';
 
 /// A section listed by an [Oito2TableOfContents].
@@ -232,33 +234,37 @@ class _Oito2TableOfContentsState extends State<Oito2TableOfContents> {
         for (var i = 0; i < widget.entries.length; i++)
           Semantics(
             selected: i == _active,
-            child: InkWell(
-              mouseCursor: WidgetStateMouseCursor.clickable,
-              onTap: () => _select(i),
-              child: Container(
-                constraints: BoxConstraints(minHeight: minHeight),
-                alignment: AlignmentDirectional.centerStart,
-                padding: EdgeInsetsDirectional.only(
-                  start:
-                      Oito2SpacingTheme.of(context).md +
-                      widget.entries[i].depth * 12.0,
-                  end: Oito2SpacingTheme.of(context).sm,
-                  top: Oito2SpacingTheme.of(context).xs + 2,
-                  bottom: Oito2SpacingTheme.of(context).xs + 2,
-                ),
-                decoration: BoxDecoration(
-                  border: BorderDirectional(
-                    start: BorderSide(
-                      color: i == _active ? indicator : scheme.outlineVariant,
-                      width: 2,
+            child: Oito2FocusBorder(
+              borderRadius: Oito2ShapeTheme.of(context).sAll,
+              child: InkWell(
+                mouseCursor: WidgetStateMouseCursor.clickable,
+                focusColor: Colors.transparent,
+                onTap: () => _select(i),
+                child: Container(
+                  constraints: BoxConstraints(minHeight: minHeight),
+                  alignment: AlignmentDirectional.centerStart,
+                  padding: EdgeInsetsDirectional.only(
+                    start:
+                        Oito2SpacingTheme.of(context).md +
+                        widget.entries[i].depth * 12.0,
+                    end: Oito2SpacingTheme.of(context).sm,
+                    top: Oito2SpacingTheme.of(context).xs + 2,
+                    bottom: Oito2SpacingTheme.of(context).xs + 2,
+                  ),
+                  decoration: BoxDecoration(
+                    border: BorderDirectional(
+                      start: BorderSide(
+                        color: i == _active ? indicator : scheme.outlineVariant,
+                        width: 2,
+                      ),
                     ),
                   ),
-                ),
-                child: Text(
-                  widget.entries[i].title,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: i == _active ? indicator : scheme.onSurfaceVariant,
-                    fontWeight: i == _active ? FontWeight.w600 : null,
+                  child: Text(
+                    widget.entries[i].title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: i == _active ? indicator : scheme.onSurfaceVariant,
+                      fontWeight: i == _active ? FontWeight.w600 : null,
+                    ),
                   ),
                 ),
               ),

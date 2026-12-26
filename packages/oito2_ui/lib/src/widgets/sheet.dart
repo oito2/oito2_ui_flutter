@@ -20,11 +20,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
+import 'utilities.dart';
 import 'widget_helpers.dart';
 
 /// The window edge an [Oito2Sheet] slides in from.
@@ -566,18 +568,23 @@ class _SheetFrameState extends State<_SheetFrame>
                         ? Oito2Sizes.minTouchTarget
                         : Oito2SpacingTheme.of(context).xl,
                     alignment: Alignment.center,
-                    child: Container(
-                      padding: const EdgeInsets.all(Oito2Spacing.xxs),
-                      decoration: BoxDecoration(
-                        borderRadius: Oito2ShapeTheme.of(context).sAll,
-                        border: Border.all(
-                          width: 2,
-                          color: focused
-                              ? scheme.primary
-                              : const Color(0x00000000),
+                    // The ring takes the place of a 2-pixel border, so the
+                    // handle keeps its size.
+                    child: Padding(
+                      padding: const EdgeInsets.all(
+                        Oito2Sizes.focusBorderWidth,
+                      ),
+                      child: Oito2FocusVisibilityBuilder(
+                        builder: (context, keyboard, child) => Oito2FocusBorder(
+                          focused: focused && keyboard,
+                          borderRadius: Oito2ShapeTheme.of(context).sAll,
+                          child: child!,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(Oito2Spacing.xxs),
+                          child: pill,
                         ),
                       ),
-                      child: pill,
                     ),
                   ),
                 ),

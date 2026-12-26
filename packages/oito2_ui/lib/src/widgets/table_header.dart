@@ -376,19 +376,23 @@ class TableHeader<R> extends StatelessWidget {
         onTap: () => onSort(index),
         customSemanticsActions: actions,
         excludeSemantics: true,
-        child: InkWell(
-          mouseCursor:
-              labelCursorOf?.call(index) ?? WidgetStateMouseCursor.clickable,
+        child: Oito2FocusBorder(
           borderRadius: Oito2ShapeTheme.of(context).sAll,
-          onTap: () => onSort(index),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: Oito2Spacing.xxs,
-            children: [
-              if (end && sorted != null) _arrow(sorted),
-              Flexible(child: text),
-              if (!end && sorted != null) _arrow(sorted),
-            ],
+          child: InkWell(
+            mouseCursor:
+                labelCursorOf?.call(index) ?? WidgetStateMouseCursor.clickable,
+            borderRadius: Oito2ShapeTheme.of(context).sAll,
+            focusColor: Colors.transparent,
+            onTap: () => onSort(index),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Oito2Spacing.xxs,
+              children: [
+                if (end && sorted != null) _arrow(sorted),
+                Flexible(child: text),
+                if (!end && sorted != null) _arrow(sorted),
+              ],
+            ),
           ),
         ),
       );

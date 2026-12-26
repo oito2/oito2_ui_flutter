@@ -24,6 +24,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
+import 'package:oito2_ui/src/widgets/resize_handle.dart';
 
 import '../support/pump.dart';
 
@@ -370,6 +371,283 @@ void main() {
             tester.getRect(dialog).left,
         Oito2SpacingTheme.of(context).md,
       );
+    });
+
+    testWidgets('Tab keeps the focus off the palette results', (tester) async {
+      final ran = <String>[];
+      await pumpOito2(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showOito2CommandPalette(
+              context,
+              commands: [
+                Oito2Command(
+                  id: 'a',
+                  label: 'Open',
+                  onInvoke: () => ran.add('a'),
+                ),
+                Oito2Command(
+                  id: 'b',
+                  label: 'Close',
+                  onInvoke: () => ran.add('b'),
+                ),
+              ],
+            ),
+            child: const Text('Palette'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Palette'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(
+        focused == null ||
+            focused.findAncestorWidgetOfExactType<ListTile>() == null,
+        isTrue,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(ran, ['b']);
+    });
+  });
+
+  group('focus ring outside collections', () {
+    testWidgets('a selectable container rings only with the keyboard', (
+      tester,
+    ) async {
+      await pumpOito2(
+        tester,
+        Center(
+          child: Oito2SelectableContainer(
+            selected: false,
+            onTap: () {},
+            child: const Text('Option'),
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(_focusRingShown(tester, find.text('Option')), isTrue);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.down(const Offset(5, 5));
+      await mouse.up();
+      await tester.pump();
+      expect(_focusRingShown(tester, find.text('Option')), isFalse);
+    });
+
+    testWidgets('the sheet handle rings only with the keyboard', (
+      tester,
+    ) async {
+      await pumpOito2(
+        tester,
+        Builder(
+          builder: (context) => Center(
+            child: ElevatedButton(
+              onPressed: () => showOito2Sheet<void>(
+                context,
+                side: Oito2SheetSide.bottom,
+                snapPoints: const [0.3, 0.6],
+                builder: (context) => const Oito2Sheet(
+                  title: Text('Sheet'),
+                  child: SizedBox(height: 40),
+                ),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      final handle = find.descendant(
+        of: find.bySemanticsLabel('Resize sheet'),
+        matching: find.byType(GestureDetector),
+      );
+      bool ringShown() =>
+          (tester
+                      .widget<DecoratedBox>(
+                        find
+                            .descendant(
+                              of: find
+                                  .descendant(
+                                    of: handle,
+                                    matching: find.byType(Oito2FocusBorder),
+                                  )
+                                  .first,
+                              matching: find.byType(DecoratedBox),
+                            )
+                            .first,
+                      )
+                      .decoration
+                  as BoxDecoration)
+              .border !=
+          null;
+      Focus.of(tester.element(handle)).requestFocus();
+      await tester.pump();
+      expect(ringShown(), isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(ringShown(), isTrue);
+    });
+
+    testWidgets('a pane handle thickens only with the keyboard', (
+      tester,
+    ) async {
+      await pumpOito2(
+        tester,
+        const SizedBox(
+          width: 900,
+          height: 400,
+          child: Oito2PanedView(
+            initialPaneSize: 300,
+            pane: SizedBox.expand(),
+            page: SizedBox.expand(),
+          ),
+        ),
+      );
+      final handle = find.byType(ResizeHandle);
+      double line() => tester
+          .getSize(
+            find.descendant(of: handle, matching: find.byType(Container)).last,
+          )
+          .width;
+      Focus.of(
+        tester.element(
+          find.descendant(of: handle, matching: find.byType(SizedBox)).last,
+        ),
+      ).requestFocus();
+      await tester.pump();
+      expect(line(), 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(line(), Oito2Sizes.focusBorderWidth);
+    });
+  });
+
+  group('focus ring on controls', () {
+    /// Presses Tab until the ring around [finder] shows, at most 20 times,
+    /// and returns whether it showed.
+    Future<bool> tabToRing(WidgetTester tester, Finder finder) async {
+      for (var i = 0; i < 20; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        if (_focusRingShown(tester, finder)) return true;
+      }
+      return false;
+    }
+
+    testWidgets('a slider', (tester) async {
+      await pumpOito2(
+        tester,
+        Center(
+          child: SizedBox(
+            width: 300,
+            child: Oito2Slider(value: 0.5, onChanged: (_) {}),
+          ),
+        ),
+      );
+      expect(await tabToRing(tester, find.byType(Slider)), isTrue);
+    });
+
+    testWidgets('a tab', (tester) async {
+      await pumpOito2(
+        tester,
+        const DefaultTabController(
+          length: 2,
+          child: Oito2TabBar(
+            tabs: [
+              Oito2Tab(label: Text('One')),
+              Oito2Tab(label: Text('Two')),
+            ],
+          ),
+        ),
+      );
+      expect(await tabToRing(tester, find.text('One')), isTrue);
+    });
+
+    testWidgets('a sortable column header', (tester) async {
+      final files = Oito2ListCollection<(String, int)>(const [('a.txt', 10)]);
+      final selection = Oito2SelectionController(collection: files);
+      addTearDown(selection.dispose);
+      await pumpOito2(
+        tester,
+        Center(
+          child: SizedBox(
+            width: 400,
+            height: 200,
+            child: Oito2DataTable<(String, int)>(
+              collection: files,
+              controller: selection,
+              sort: const Oito2SortDescriptor('name'),
+              onSortChanged: (_) {},
+              columns: const [
+                Oito2TableColumn<(String, int)>(
+                  id: 'name',
+                  label: 'Name',
+                  sortable: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(await tabToRing(tester, find.text('Name')), isTrue);
+    });
+
+    testWidgets('a table of contents entry', (tester) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      final target = GlobalKey();
+      await pumpOito2(
+        tester,
+        Row(
+          children: [
+            SizedBox(
+              width: 200,
+              child: Oito2TableOfContents(
+                controller: controller,
+                entries: [Oito2TocEntry(title: 'Intro', target: target)],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                controller: controller,
+                child: SizedBox(key: target, height: 2000),
+              ),
+            ),
+          ],
+        ),
+      );
+      expect(await tabToRing(tester, find.text('Intro')), isTrue);
+    });
+
+    testWidgets('a schedule legend chip', (tester) async {
+      await pumpOito2(
+        tester,
+        SingleChildScrollView(
+          child: SizedBox(
+            width: 900,
+            child: Oito2WeekScheduleGrid<int>(
+              values: const [
+                Oito2ScheduleValue(
+                  value: 0,
+                  label: 'Off',
+                  type: Oito2InfoType.success,
+                ),
+              ],
+              schedule: List.filled(7 * 24, 0),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(await tabToRing(tester, find.text('Off')), isTrue);
     });
   });
 

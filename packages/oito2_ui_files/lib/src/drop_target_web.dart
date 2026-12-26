@@ -90,12 +90,17 @@ class _WebDropTargetState extends State<_WebDropTarget> {
     widget.onHover(hovering);
   }
 
+  /// Whether the drag of [event] carries files.
+  static bool _hasFiles(web.DragEvent event) =>
+      (event.dataTransfer?.types.toDart ?? const <JSString>[]).any(
+        (type) => type.toDart == 'Files',
+      );
+
   /// Whether the drag carries files and points at this widget, with
   /// nothing drawn over it there.
   bool _accepts(web.DragEvent event) {
     if (!widget.enabled || !mounted) return false;
-    final types = event.dataTransfer?.types.toDart ?? const <JSString>[];
-    if (!types.any((type) => type.toDart == 'Files')) return false;
+    if (!_hasFiles(event)) return false;
     // Logical pixels of the Flutter view are CSS pixels; the view may not
     // start at the page origin.
     final view = web.document.querySelector('flutter-view');
@@ -108,12 +113,16 @@ class _WebDropTargetState extends State<_WebDropTarget> {
   }
 
   /// Accepts a file drag over this widget as a copy and updates the hover
-  /// state.
+  /// state; a file drag anywhere else is refused, unless another drop
+  /// target already took it, so the browser doesn't open the file.
   void _dragOver(web.DragEvent event) {
     final accepts = _accepts(event);
     if (accepts) {
       event.preventDefault();
       event.dataTransfer?.dropEffect = 'copy';
+    } else if (_hasFiles(event) && !event.defaultPrevented) {
+      event.preventDefault();
+      event.dataTransfer?.dropEffect = 'none';
     }
     _setHovering(accepts);
   }
@@ -124,14 +133,14 @@ class _WebDropTargetState extends State<_WebDropTarget> {
     if (event.relatedTarget == null) _setHovering(false);
   }
 
-  /// Takes the items dropped inside this widget and keeps the browser from
-  /// opening them; the items must be collected before the event handler
-  /// returns.
+  /// Takes the items dropped inside this widget, and keeps the browser
+  /// from opening any dropped file; the items must be collected before the
+  /// event handler returns.
   void _drop(web.DragEvent event) {
     final accepts = _accepts(event);
     _setHovering(false);
+    if (_hasFiles(event)) event.preventDefault();
     if (!accepts) return;
-    event.preventDefault();
     final list = event.dataTransfer?.items;
     if (list == null) return;
     final items = <_DroppedItem>[];

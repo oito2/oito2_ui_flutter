@@ -101,24 +101,28 @@ class _Oito2CopyButtonState extends State<Oito2CopyButton> {
     super.dispose();
   }
 
-  /// Copies the text, shows whether it worked and reports the copy or the
-  /// error, then schedules the reset after the feedback duration.
+  /// Copies the text, reports the copy or the error and schedules the
+  /// emptying of the clipboard, even when the button left the tree during
+  /// the copy; then shows whether it worked and schedules the reset after
+  /// the feedback duration.
   Future<void> _copy() async {
+    final clearAfter = widget.clearAfter;
+    final onCopied = widget.onCopied;
+    final onError = widget.onError;
     Object? error;
     try {
       await Clipboard.setData(ClipboardData(text: widget.text));
-    } catch (e) {
+    } on Exception catch (e) {
       error = e;
+    }
+    if (error == null) {
+      if (clearAfter != null) _clearClipboardAfter(clearAfter);
+      onCopied?.call();
+    } else {
+      onError?.call(error);
     }
     if (!mounted) return;
     setState(() => _copied = error == null);
-    final clearAfter = widget.clearAfter;
-    if (error == null && clearAfter != null) _clearClipboardAfter(clearAfter);
-    if (error == null) {
-      widget.onCopied?.call();
-    } else {
-      widget.onError?.call(error);
-    }
     _timer?.cancel();
     _timer = Timer(widget.feedbackDuration, () {
       if (mounted) setState(() => _copied = null);

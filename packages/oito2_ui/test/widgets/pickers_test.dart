@@ -561,6 +561,31 @@ void main() {
       expect(fillOf('dart'), scheme.surfaceContainerHighest);
     });
 
+    testWidgets('the filled style also tints the tag Backspace focuses', (
+      tester,
+    ) async {
+      await pumpTags(tester, initial: ['dart', 'linux']);
+      final scheme = Theme.of(tester.element(find.text('dart'))).colorScheme;
+      Color fillOf(String tag) =>
+          (tester
+                      .widget<Container>(
+                        find
+                            .ancestor(
+                              of: find.text(tag),
+                              matching: find.byType(Container),
+                            )
+                            .first,
+                      )
+                      .decoration!
+                  as BoxDecoration)
+              .color!;
+      await tester.tap(find.byType(TextField));
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      expect(fillOf('linux'), isNot(scheme.secondaryContainer));
+      expect(fillOf('dart'), scheme.secondaryContainer);
+    });
+
     testWidgets('the field is as tall as the other single-line fields', (
       tester,
     ) async {
