@@ -21,6 +21,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../tokens/geometry.dart';
@@ -30,8 +31,9 @@ import 'widget_helpers.dart';
 /// Draws a 2-pixel ring in the text-safe primary tone around [child]
 /// while a widget inside it has keyboard focus.
 ///
-/// The ring shows only in keyboard navigation mode, not after pointer
-/// clicks, and doesn't affect layout.
+/// The ring shows only while the keyboard modality of
+/// [Oito2FocusVisibility] is on, not after pointer clicks, and doesn't
+/// affect layout.
 class Oito2FocusBorder extends StatefulWidget {
   /// Creates a focus border.
   const Oito2FocusBorder({
@@ -49,7 +51,7 @@ class Oito2FocusBorder extends StatefulWidget {
   final BorderRadius? borderRadius;
 
   /// Forces the ring on or off; null follows keyboard focus and the
-  /// highlight mode.
+  /// keyboard modality.
   final bool? focused;
 
   @override
@@ -58,33 +60,32 @@ class Oito2FocusBorder extends StatefulWidget {
 
 class _Oito2FocusBorderState extends State<Oito2FocusBorder> {
   bool _hasFocus = false;
-  late FocusHighlightMode _mode = FocusManager.instance.highlightMode;
+  final Oito2FocusVisibility _visibility = Oito2FocusVisibility.instance;
+  late bool _keyboard = _visibility.value;
 
   @override
   void initState() {
     super.initState();
-    FocusManager.instance.addHighlightModeListener(_onMode);
+    _visibility.addListener(_onModality);
   }
 
   @override
   void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_onMode);
+    _visibility.removeListener(_onModality);
     super.dispose();
   }
 
-  /// Tracks the highlight mode; only a border that could show, with the
-  /// focus inside, rebuilds when it changes.
-  void _onMode(FocusHighlightMode mode) {
-    if (mode == _mode) return;
-    _mode = mode;
+  /// Tracks the keyboard modality; only a border that could show, with
+  /// the focus inside, rebuilds when it changes.
+  void _onModality() {
+    if (_visibility.value == _keyboard) return;
+    _keyboard = _visibility.value;
     if (_hasFocus && widget.focused == null) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final show =
-        widget.focused ??
-        (_hasFocus && _mode == FocusHighlightMode.traditional);
+    final show = widget.focused ?? (_hasFocus && _keyboard);
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,

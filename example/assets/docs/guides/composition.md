@@ -52,6 +52,8 @@ The same collection feeds `Oito2ListBox`, `Oito2Autocomplete` and the suggestion
 
 Some components add one behavior to any child instead of drawing their own content: `Oito2FocusBorder` shows the focus ring, `Oito2Watermark` puts a faint mark behind the child, and `Oito2ScrollViewUndershoot` shades the edges of a scroll view.
 
+The focus ring of `Oito2FocusBorder`, like every focus ring of the kit, follows the keyboard modality of `Oito2FocusVisibility`: it shows after a navigation key (Tab, an arrow key, Home, End, Page Up or Page Down) and hides after a click or a touch. Wrap your own focus drawing in `Oito2FocusVisibilityBuilder` to follow the same rule.
+
 ```dart
 Oito2ScrollViewUndershoot(
   child: ListView(children: items),

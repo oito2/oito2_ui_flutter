@@ -16,11 +16,11 @@
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../foundation/contrast.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/chrome_colors.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../theme/selection_colors.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import '../tokens/typography.dart';
@@ -421,69 +421,63 @@ class _SidebarEntry extends StatelessWidget {
     final scheme = theme.colorScheme;
     final spacing = Oito2SpacingTheme.of(context);
     final shape = Oito2ShapeTheme.of(context);
-    final (:pill, :accent) = _selectionColors(context);
-    final foreground = selected ? accent : scheme.onSurface;
-    final iconColor = selected ? accent : scheme.onSurfaceVariant;
     final height = padsTapTargets(context)
         ? Oito2Sizes.minTouchTarget
         : Oito2Layout.sidebarItemHeight;
     final count = item.count ?? 0;
     final countText = count > 0 ? formatInteger(context, count) : null;
 
-    Widget icon = IconTheme.merge(
-      data: IconThemeData(color: iconColor, size: Oito2Sizes.iconSizeLarge),
-      child: selected ? item.selectedIcon ?? item.icon : item.icon,
-    );
-    if (compact && countText != null) {
-      icon = Badge(label: Text(countText), child: icon);
+    Widget content(Color? accent) {
+      Widget icon = IconTheme.merge(
+        data: IconThemeData(
+          color: accent ?? scheme.onSurfaceVariant,
+          size: Oito2Sizes.iconSizeLarge,
+        ),
+        child: selected ? item.selectedIcon ?? item.icon : item.icon,
+      );
+      if (compact && countText != null) {
+        icon = Badge(label: Text(countText), child: icon);
+      }
+      if (compact) return Center(child: icon);
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: spacing.md),
+        child: Row(
+          spacing: spacing.md,
+          children: [
+            icon,
+            Expanded(
+              child: Text(
+                item.label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: accent ?? scheme.onSurface,
+                  fontWeight: selected ? Oito2Typography.emphasisWeight : null,
+                ),
+              ),
+            ),
+            if (countText != null)
+              Text(
+                countText,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: accent ?? scheme.onSurfaceVariant,
+                  fontFeatures: Oito2Typography.tabularFigures,
+                ),
+              ),
+            ?item.trailing,
+          ],
+        ),
+      );
     }
 
-    final Widget content = compact
-        ? Center(child: icon)
-        : Padding(
-            padding: EdgeInsets.symmetric(horizontal: spacing.md),
-            child: Row(
-              spacing: spacing.md,
-              children: [
-                icon,
-                Expanded(
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: foreground,
-                      fontWeight: selected ? FontWeight.w600 : null,
-                    ),
-                  ),
-                ),
-                if (countText != null)
-                  Text(
-                    countText,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: selected ? accent : scheme.onSurfaceVariant,
-                      fontFeatures: Oito2Typography.tabularFigures,
-                    ),
-                  ),
-                ?item.trailing,
-              ],
-            ),
-          );
-
-    Widget entry = Oito2FocusBorder(
+    Widget entry = NavigationPill(
+      selected: selected,
+      colors: _selectionColors(context),
       borderRadius: shape.sAll,
-      child: Material(
-        color: selected ? pill : Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: shape.sAll),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          mouseCursor: WidgetStateMouseCursor.clickable,
-          onTap: onTap,
-          focusColor: Colors.transparent,
-          child: SizedBox(height: height, child: content),
-        ),
-      ),
+      onTap: onTap,
+      height: height,
+      builder: (context, accent) => content(accent),
     );
     if (compact) {
       entry = Tooltip(message: item.tooltip ?? item.label, child: entry);
@@ -535,26 +529,10 @@ class Oito2SidebarToggleButton extends StatelessWidget {
   }
 }
 
-/// Returns the colors of a selected sidebar item: the selection colors of
-/// the theme's [Oito2ChromeColors] when the sidebar sits on the frame, and
-/// otherwise the same rule over the sidebar's own background, with the
-/// text raised to 7:1 when the theme's selection reaches it (high
-/// contrast) and to 4.5:1 otherwise.
-({Color pill, Color accent}) _selectionColors(BuildContext context) {
+/// Returns the selection colors of the sidebar items over the sidebar's
+/// own background, or over the frame of the theme's [Oito2ChromeColors]
+/// when it has none, where they equal the chrome selection.
+Oito2SelectionColors _selectionColors(BuildContext context) {
   final chrome = chromeColorsOf(context);
-  final background = _SidebarColor.of(context) ?? chrome.frame;
-  if (background == chrome.frame) {
-    return (pill: chrome.selection, accent: chrome.onSelection);
-  }
-  final primaryText = semanticColorsOf(context).primaryText;
-  final pill = Oito2ChromeColors.selectionOver(primaryText, background);
-  final target =
-      Oito2Contrast.ratio(chrome.onSelection, chrome.selection) >=
-          Oito2Contrast.textAAA
-      ? Oito2Contrast.textAAA
-      : Oito2Contrast.textAA;
-  return (
-    pill: pill,
-    accent: Oito2Contrast.ensure(primaryText, [pill], target),
-  );
+  return selectionColorsOf(context, _SidebarColor.of(context) ?? chrome.frame);
 }

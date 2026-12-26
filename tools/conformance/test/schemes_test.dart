@@ -237,7 +237,67 @@ Map<String, Object> palettes() => {
   },
 };
 
+/// Returns the color theme of a selection input: a base scheme, by
+/// brightness, accent and contrast level, or a preset.
+Oito2ColorTheme schemeOf(Map<String, Object?> i) {
+  final highContrast = i['highContrast']! as bool;
+  if (i['preset'] case final String name) {
+    return Oito2ColorTheme.fromRoles(
+      Oito2ThemePreset.values.byName(name).roles,
+      highContrast: highContrast,
+    );
+  }
+  final accent = Oito2AccentColor.values.byName(i['accent']! as String).color;
+  return i['brightness'] == 'dark'
+      ? Oito2ColorTheme.dark(accent: accent, highContrast: highContrast)
+      : Oito2ColorTheme.light(accent: accent, highContrast: highContrast);
+}
+
+/// Returns the color of [t] that a selection input names as background.
+Color backgroundOf(Oito2ColorTheme t, String name) => switch (name) {
+  'chrome.frame' => t.chrome.frame,
+  'chrome.island' => t.chrome.island,
+  'chrome.dialog' => t.chrome.dialog,
+  'colorScheme.surface' => t.colorScheme.surface,
+  'colorScheme.surfaceContainer' => t.colorScheme.surfaceContainer,
+  _ => throw ArgumentError.value(name, 'background'),
+};
+
 void main() {
+  runSuite('schemes/selection', (i) {
+    final t = schemeOf(i['scheme']! as Map<String, Object?>);
+    final c = Oito2SelectionColors.over(
+      backgroundOf(t, i['background']! as String),
+      primaryText: t.semantic.primaryText,
+      highContrast: t.highContrast,
+    );
+    return {
+      'background': hex(c.background),
+      'selection': hex(c.selection),
+      'onSelection': hex(c.onSelection),
+      'focusedSelection': hex(c.focusedSelection),
+      'onFocusedSelection': hex(c.onFocusedSelection),
+    };
+  });
+
+  test('schemes/selection: over the frame it is the chrome selection', () {
+    for (final t in [
+      for (final hc in [false, true]) ...[
+        Oito2ColorTheme.light(highContrast: hc),
+        Oito2ColorTheme.dark(highContrast: hc),
+      ],
+    ]) {
+      final c = Oito2SelectionColors.over(
+        t.chrome.frame,
+        primaryText: t.semantic.primaryText,
+        highContrast: t.highContrast,
+      );
+      expect(c.selection, t.chrome.selection);
+      expect(c.onSelection, t.chrome.onSelection);
+      expect(t.chrome.highContrast, t.highContrast);
+    }
+  });
+
   runSuite('schemes/base', (i) {
     final accent = Oito2AccentColor.values.byName(i['accent']! as String).color;
     final highContrast = i['highContrast']! as bool;

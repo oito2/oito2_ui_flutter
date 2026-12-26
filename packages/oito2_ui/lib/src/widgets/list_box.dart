@@ -21,7 +21,7 @@ import '../collections/list_collection.dart';
 import '../collections/selection_controller.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
-import '../tokens/colors.dart';
+import '../theme/selection_colors.dart';
 import '../tokens/geometry.dart';
 import 'list_reorder.dart';
 import 'row_drag.dart';
@@ -314,21 +314,12 @@ class _Oito2ListBoxState<T> extends State<Oito2ListBox<T>>
   }
 
   /// Builds the row of [item] with its selection, active and disabled
-  /// states.
-  Widget _row(BuildContext context, T item) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+  /// states, in the selection [colors] of the list.
+  Widget _row(BuildContext context, T item, Oito2SelectionColors colors) {
     final value = _collection.valueOf(item);
     final disabled = _collection.isDisabled(item);
     final selected = _selection.isSelected(value);
     final active = _focusNode.hasFocus && _active == value;
-    final keyboard =
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    final foreground = disabled
-        ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)
-        : selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurface;
     final content =
         widget.itemBuilder?.call(context, item, selected) ??
         Text(_collection.labelOf(item));
@@ -359,7 +350,11 @@ class _Oito2ListBoxState<T> extends State<Oito2ListBox<T>>
               },
         canRequestFocus: false,
         borderRadius: Oito2ShapeTheme.of(context).sAll,
-        child: Container(
+        child: SelectableRowFrame(
+          selected: selected,
+          disabled: disabled,
+          focused: active,
+          colors: colors,
           constraints: BoxConstraints(
             minHeight: padsTapTargets(context) ? Oito2Sizes.minTouchTarget : 32,
           ),
@@ -367,34 +362,18 @@ class _Oito2ListBoxState<T> extends State<Oito2ListBox<T>>
             horizontal: Oito2SpacingTheme.of(context).sm,
             vertical: Oito2SpacingTheme.of(context).xs,
           ),
-          decoration: BoxDecoration(
-            color: selected ? scheme.secondaryContainer : null,
-            borderRadius: Oito2ShapeTheme.of(context).sAll,
-            border: active && keyboard
-                ? Border.all(
-                    color: semanticColorsOf(context).primaryText,
-                    width: Oito2Sizes.focusBorderWidth,
-                  )
-                : null,
-          ),
-          child: IconTheme.merge(
-            data: IconThemeData(color: foreground, size: 16),
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-              child: Row(
-                spacing: Oito2SpacingTheme.of(context).sm,
-                children: [
-                  if (handle)
-                    RowDragHandle(onStart: drag, dragging: reorderDragging),
-                  Expanded(child: content),
-                  if (_multiple)
-                    Opacity(
-                      opacity: selected ? 1 : 0,
-                      child: const Icon(LucideIcons.check),
-                    ),
-                ],
-              ),
-            ),
+          child: Row(
+            spacing: Oito2SpacingTheme.of(context).sm,
+            children: [
+              if (handle)
+                RowDragHandle(onStart: drag, dragging: reorderDragging),
+              Expanded(child: content),
+              if (_multiple)
+                Opacity(
+                  opacity: selected ? 1 : 0,
+                  child: const Icon(LucideIcons.check),
+                ),
+            ],
           ),
         ),
       ),
@@ -410,6 +389,7 @@ class _Oito2ListBoxState<T> extends State<Oito2ListBox<T>>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final groups = _collection.groups;
+    final colors = selectionColorsOf(context, backgroundColorOf(context));
     _reorderable = widget.onReorder != null && groups.length <= 1;
     return Semantics(
       label: widget.semanticLabel,
@@ -450,7 +430,7 @@ class _Oito2ListBoxState<T> extends State<Oito2ListBox<T>>
                           ),
                         ),
                       ),
-                    for (final item in group.items) _row(context, item),
+                    for (final item in group.items) _row(context, item, colors),
                   ],
                 ],
               ),

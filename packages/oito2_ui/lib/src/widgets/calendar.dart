@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
@@ -337,8 +338,8 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
     final enabled = _canPick(day);
     final today = DateUtils.isSameDay(day, _today);
     final focused =
+        Oito2FocusVisibility.isOn &&
         _gridFocus.hasFocus &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional &&
         DateUtils.isSameDay(day, _focused);
     final (:selected, :inRange, :start, :end) = _state(day);
     final foreground = !enabled

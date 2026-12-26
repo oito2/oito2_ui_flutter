@@ -68,8 +68,8 @@ typedef Oito2TreeItemBuilder<T> = Widget Function(
 ///   every shown, enabled node of a multiple-selection tree.
 /// - The Menu key or Shift+F10 calls [onContextMenu] for the active row,
 ///   as a secondary click does for the row under the pointer.
-/// - Enter, or a double click, calls [onActivate], or opens or closes a
-///   branch when it is null.
+/// - Enter, or a double click, opens or closes a branch, as its arrow
+///   does, and calls [onActivate].
 /// - F2 starts an inline rename of the active node when [onRename] is
 ///   set; Enter or leaving the field confirms it and Escape cancels it.
 /// - Typing letters jumps to the next shown label that starts with them.
@@ -169,8 +169,8 @@ class Oito2TreeView<T> extends StatefulWidget {
   /// no icon shows when it returns null.
   final Widget? Function(Oito2TreeNode<T> node, bool expanded)? iconBuilder;
 
-  /// Called on Enter or a double click on a node; when null, those open
-  /// or close a branch instead.
+  /// Called on Enter or a double click on a node, after a branch opens or
+  /// closes.
   final ValueChanged<Oito2TreeNode<T>>? onActivate;
 
   /// Loads the children of an empty branch the first time it opens; the
@@ -767,15 +767,13 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     }
   }
 
-  /// Runs the primary action of [node]: [Oito2TreeView.onActivate], or
-  /// opening or closing a branch.
+  /// Runs the primary action of [node]: opens or closes it when it is a
+  /// branch, then calls [Oito2TreeView.onActivate].
   void _primary(Oito2TreeNode<T> node) {
-    final activate = widget.onActivate;
-    if (activate != null) {
-      activate(node);
-    } else if (node.isBranch) {
+    if (node.isBranch) {
       _setExpanded(node, !_controller.isExpanded(node.value));
     }
+    widget.onActivate?.call(node);
   }
 
   /// The check state shown for [node]: the one from
@@ -1643,13 +1641,20 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
             : drag.drop?.valid ?? false
             ? SystemMouseCursors.grabbing
             : SystemMouseCursors.noDrop,
-        child: ListView.builder(
-          key: _listKey,
-          controller: _scroll,
-          itemExtent: _rowHeight,
-          padding: EdgeInsets.symmetric(vertical: _listPadding),
-          itemCount: _entries.length,
-          itemBuilder: (context, index) => _row(context, _entries[index]),
+        // The rows paint their hover and press ink on this clipped
+        // surface, so a row scrolled partly out of view never paints over
+        // the column header.
+        child: Material(
+          type: MaterialType.transparency,
+          clipBehavior: Clip.hardEdge,
+          child: ListView.builder(
+            key: _listKey,
+            controller: _scroll,
+            itemExtent: _rowHeight,
+            padding: EdgeInsets.symmetric(vertical: _listPadding),
+            itemCount: _entries.length,
+            itemBuilder: (context, index) => _row(context, _entries[index]),
+          ),
         ),
       ),
     );

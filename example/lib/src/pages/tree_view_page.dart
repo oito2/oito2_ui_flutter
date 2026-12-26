@@ -237,9 +237,9 @@ class _TreeViewPageState extends State<TreeViewPage> {
         const DocHeading('Examples'),
         const DocHeading('Activating and renaming', level: 3),
         const DocText(
-          '`onActivate` runs on Enter or a double click on a node, as in the '
-          'tree above; when it is null, those open or close a branch '
-          'instead. With `onRename`, F2 starts an inline rename of the '
+          'Enter or a double click opens or closes a branch, as its arrow '
+          'does, and then calls `onActivate` for any node, as in the tree '
+          'above. With `onRename`, F2 starts an inline rename of the '
           'active node, and the callback receives the new, trimmed label '
           'when it is not empty and differs from the old one.',
         ),
@@ -681,11 +681,7 @@ class _TreeViewPageState extends State<TreeViewPage> {
               'Selects every shown, enabled node, in a multiple-selection '
                   'tree.',
             ],
-            [
-              '`Enter`',
-              'Calls `onActivate`, or opens or closes a branch when it is '
-                  'null.',
-            ],
+            ['`Enter`', 'Opens or closes a branch and calls `onActivate`.'],
             [
               '`F2`',
               'Renames the active node, when `onRename` is set; `Enter` '

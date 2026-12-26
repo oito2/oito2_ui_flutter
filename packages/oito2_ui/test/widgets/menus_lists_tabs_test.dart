@@ -454,6 +454,28 @@ void main() {
       );
     });
 
+    testWidgets('a header keeps its height when its section opens', (
+      tester,
+    ) async {
+      await pumpOito2(tester, panel());
+      final header = find.ancestor(
+        of: find.text('Second'),
+        matching: find.byType(InkWell),
+      );
+      final closed = tester.getSize(header).height;
+      await tester.tap(find.text('Second'));
+      await tester.pumpAndSettle();
+      expect(find.text('Second body'), findsOneWidget);
+      expect(tester.getSize(header).height, closed);
+      // The text sits in the middle of the highlight.
+      final headerRect = tester.getRect(header);
+      final textRect = tester.getRect(find.text('Second'));
+      expect(
+        textRect.top - headerRect.top,
+        closeTo(headerRect.bottom - textRect.bottom, 0.01),
+      );
+    });
+
     testWidgets('a rebuild with unpaired headers is reported', (tester) async {
       await pumpOito2(tester, panel());
       await pumpOito2(

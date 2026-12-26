@@ -103,6 +103,8 @@ void main() {
       });
 
       test('every button shows a 2-pixel focus ring', () {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        Oito2FocusVisibility.instance.debugSet(true);
         for (final style in [
           theme.filledButtonTheme.style!,
           theme.elevatedButtonTheme.style!,
@@ -114,6 +116,21 @@ void main() {
           final ring = style.side!.resolve(_focused)!;
           expect(ring.width, Oito2Sizes.focusBorderWidth);
           expect(ring.color, semantic.primaryText);
+        }
+      });
+
+      test('no button shows the focus ring with the keyboard modality off', () {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        Oito2FocusVisibility.instance.debugSet(false);
+        for (final style in [
+          theme.filledButtonTheme.style!,
+          theme.elevatedButtonTheme.style!,
+          theme.outlinedButtonTheme.style!,
+          theme.textButtonTheme.style!,
+          theme.iconButtonTheme.style!,
+          theme.segmentedButtonTheme.style!,
+        ]) {
+          expect(style.side!.resolve(_focused), style.side!.resolve({}));
         }
       });
 
@@ -470,7 +487,7 @@ void main() {
         expect(radiusOf(theme.popupMenuTheme.shape), shape.xsAll);
         expect(
           radiusOf(theme.menuButtonTheme.style!.shape!.resolve({})),
-          shape.xsAll,
+          shape.sAll,
         );
         expect(radiusOf(theme.dialogTheme.shape), shape.mAll);
         expect(radiusOf(theme.checkboxTheme.shape), shape.xsAll);

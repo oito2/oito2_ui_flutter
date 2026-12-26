@@ -16,9 +16,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../collections/list_collection.dart';
+import '../foundation/focus_visibility.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../theme/selection_colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/typography.dart';
 import 'highlighted_text.dart';
 import 'widget_helpers.dart';
 
@@ -59,6 +62,7 @@ class AutocompleteOptionsView<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final highlighted = AutocompleteHighlightedOption.of(context);
+    final colors = selectionColorsOf(context, scheme.surfaceContainer);
     final touch = padsTapTargets(context);
     return Align(
       alignment: AlignmentDirectional.topStart,
@@ -94,7 +98,7 @@ class AutocompleteOptionsView<T extends Object> extends StatelessWidget {
                         }
                       });
                     }
-                    return _option(context, option, selected, touch);
+                    return _option(context, option, selected, touch, colors);
                   },
                 );
               },
@@ -105,33 +109,66 @@ class AutocompleteOptionsView<T extends Object> extends StatelessWidget {
     );
   }
 
-  /// Builds the row of [option], highlighted when [selected] and at least
-  /// 48 pixels tall when [touch].
-  Widget _option(BuildContext context, T option, bool selected, bool touch) {
+  /// Builds the row of [option], inset from the panel edges, highlighted
+  /// in the selection [colors] when [selected] and at least 48 pixels tall
+  /// when [touch].
+  ///
+  /// The highlighted option is the one Enter picks, so it shows whatever
+  /// the keyboard modality, with its label in the emphasis weight; at the
+  /// high contrast level it also draws the focus ring while the modality
+  /// is on.
+  Widget _option(
+    BuildContext context,
+    T option,
+    bool selected,
+    bool touch,
+    Oito2SelectionColors colors,
+  ) {
     final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: InkWell(
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        onTap: () => onSelected(option),
-        child: Container(
-          color: selected ? scheme.secondaryContainer : null,
-          // On touch platforms each row reaches the 48-pixel
-          // minimum tap target.
-          constraints: touch
-              ? const BoxConstraints(minHeight: Oito2Sizes.minTouchTarget)
-              : null,
-          alignment: touch ? AlignmentDirectional.centerStart : null,
-          padding: EdgeInsets.symmetric(
-            horizontal: Oito2SpacingTheme.of(context).md,
-            vertical: Oito2SpacingTheme.of(context).sm,
-          ),
-          child: Oito2HighlightedText(
-            collection.labelOf(option),
-            query: query,
-            style: TextStyle(
-              color: selected ? scheme.onSecondaryContainer : scheme.onSurface,
+    final spacing = Oito2SpacingTheme.of(context);
+    final radius = Oito2ShapeTheme.of(context).sAll;
+    final ring =
+        Oito2FocusVisibility.isOn && selected && highContrastOf(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: spacing.xs),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
+          borderRadius: radius,
+          onTap: () => onSelected(option),
+          child: Container(
+            decoration: BoxDecoration(
+              color: selected ? colors.selection : null,
+              borderRadius: radius,
+            ),
+            foregroundDecoration: ring
+                ? BoxDecoration(
+                    borderRadius: radius,
+                    border: Border.all(
+                      color: semanticColorsOf(context).primaryText,
+                      width: Oito2Sizes.focusBorderWidth,
+                    ),
+                  )
+                : null,
+            // On touch platforms each row reaches the 48-pixel
+            // minimum tap target.
+            constraints: touch
+                ? const BoxConstraints(minHeight: Oito2Sizes.minTouchTarget)
+                : null,
+            alignment: touch ? AlignmentDirectional.centerStart : null,
+            padding: EdgeInsets.symmetric(
+              horizontal: spacing.sm,
+              vertical: spacing.sm,
+            ),
+            child: Oito2HighlightedText(
+              collection.labelOf(option),
+              query: query,
+              style: TextStyle(
+                color: selected ? colors.onSelection : scheme.onSurface,
+                fontWeight: selected ? Oito2Typography.emphasisWeight : null,
+              ),
             ),
           ),
         ),

@@ -18,6 +18,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../foundation/contrast.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/geometry.dart';
+import '../../tokens/typography.dart';
+import '../selection_colors.dart';
 import 'component_context.dart';
 
 /// Returns the theme of app bars: the title bar tone without elevation or
@@ -87,7 +89,8 @@ NavigationRailThemeData buildNavigationRailTheme(ComponentThemeContext c) {
 
 /// Returns the theme of navigation bars: the sidebar tone with the
 /// selection of the chrome colors as the indicator and its readable color
-/// for the selected icon, 64 pixels tall on pointer platforms.
+/// for the selected icon, the focus layer for the keyboard focus, 64
+/// pixels tall on pointer platforms.
 NavigationBarThemeData buildNavigationBarTheme(ComponentThemeContext c) {
   return NavigationBarThemeData(
     backgroundColor: c.chrome.sidebar,
@@ -95,6 +98,13 @@ NavigationBarThemeData buildNavigationBarTheme(ComponentThemeContext c) {
     elevation: 0,
     height: c.isTouch ? null : 64,
     indicatorColor: c.chrome.selection,
+    // The focus layer over the indicator, which shows only while the
+    // focus highlight follows the keyboard: the focused selection.
+    overlayColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.focused)
+          ? ComponentThemeContext.fade(c.indicator, Oito2Opacity.focus)
+          : null,
+    ),
     iconTheme: WidgetStateProperty.resolveWith(
       (states) => IconThemeData(
         size: c.navigationIconSize,
@@ -106,13 +116,36 @@ NavigationBarThemeData buildNavigationBarTheme(ComponentThemeContext c) {
   );
 }
 
-/// Returns the theme of navigation drawers: the chrome dialog tone with the
-/// secondary container indicator, and 40-pixel tiles on pointer platforms.
+/// Returns the theme of navigation drawers: the chrome dialog tone, the
+/// selection colors over it for the indicator and the selected label and
+/// icon, with the label in the emphasis weight, and 40-pixel tiles on
+/// pointer platforms.
 NavigationDrawerThemeData buildNavigationDrawerTheme(ComponentThemeContext c) {
+  final selection = Oito2SelectionColors.over(
+    c.chrome.dialog,
+    primaryText: c.indicator,
+    highContrast: c.colors.highContrast,
+  );
   return NavigationDrawerThemeData(
     backgroundColor: c.chrome.dialog,
     surfaceTintColor: const Color(0x00000000),
-    indicatorColor: c.scheme.secondaryContainer,
+    indicatorColor: selection.selection,
+    labelTextStyle: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? c.textTheme.labelLarge?.copyWith(
+              color: selection.onSelection,
+              fontWeight: Oito2Typography.emphasisWeight,
+            )
+          : c.textTheme.labelLarge?.copyWith(color: c.scheme.onSurfaceVariant),
+    ),
+    iconTheme: WidgetStateProperty.resolveWith(
+      (states) => IconThemeData(
+        size: c.navigationIconSize,
+        color: states.contains(WidgetState.selected)
+            ? selection.onSelection
+            : c.scheme.onSurfaceVariant,
+      ),
+    ),
     indicatorShape: RoundedRectangleBorder(borderRadius: c.shape.sAll),
     tileHeight: c.isTouch ? null : 40,
   );

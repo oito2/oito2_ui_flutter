@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
+import '../tokens/typography.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
 
@@ -102,7 +103,8 @@ class Oito2ListTile extends StatelessWidget {
   /// Called when the row is activated; without it the row is static.
   final VoidCallback? onTap;
 
-  /// Whether the row is highlighted as selected.
+  /// Whether the row is highlighted as selected: the selection color over
+  /// the background behind it, with the title in the emphasis weight.
   final bool selected;
 
   /// Whether the row responds to input; a disabled row is dimmed.
@@ -147,16 +149,15 @@ class Oito2ListTile extends StatelessWidget {
     final disabledTone = scheme.onSurface.withValues(
       alpha: Oito2Opacity.disabledContent,
     );
+    final selection = selected
+        ? selectionColorsOf(context, backgroundColorOf(context))
+        : null;
     final foreground = !enabled
         ? disabledTone
-        : selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurface;
+        : selection?.onSelection ?? scheme.onSurface;
     final secondary = !enabled
         ? disabledTone
-        : selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurfaceVariant;
+        : selection?.onSelection ?? scheme.onSurfaceVariant;
     final align = centerTitle
         ? CrossAxisAlignment.center
         : CrossAxisAlignment.start;
@@ -189,6 +190,9 @@ class Oito2ListTile extends StatelessWidget {
                     DefaultTextStyle.merge(
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: foreground,
+                        fontWeight: selected
+                            ? Oito2Typography.emphasisWeight
+                            : null,
                       ),
                       textAlign: centerTitle ? TextAlign.center : null,
                       child: title,
@@ -224,7 +228,7 @@ class Oito2ListTile extends StatelessWidget {
       child: Oito2FocusBorder(
         borderRadius: borderRadius,
         child: Material(
-          color: selected ? scheme.secondaryContainer : Colors.transparent,
+          color: selection?.selection ?? Colors.transparent,
           shape: RoundedRectangleBorder(borderRadius: borderRadius),
           clipBehavior: Clip.antiAlias,
           child: InkWell(

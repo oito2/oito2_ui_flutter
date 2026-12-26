@@ -20,6 +20,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat, Intl;
 import 'package:material_ui/material_ui.dart';
 
+import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
@@ -635,10 +636,7 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
         );
         final selection = _focus.hasFocus ? _selection : null;
         final preview = _preview;
-        final showFocus =
-            _focus.hasFocus &&
-            FocusManager.instance.highlightMode ==
-                FocusHighlightMode.traditional;
+        final showFocus = Oito2FocusVisibility.isOn && _focus.hasFocus;
         final ring = semanticColorsOf(context).primaryText;
         final brush = _brush;
         final brushEntry = brush == null ? null : byValue[brush];

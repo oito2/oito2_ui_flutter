@@ -15,12 +15,15 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../foundation/focus_visibility.dart';
+import '../../tokens/colors.dart';
 import '../../tokens/geometry.dart';
 import 'component_context.dart';
 
 /// Returns the surface shared by menus and dropdown lists: the container
 /// surface with a thin `outlineVariant` border, the `xs` radius of the
-/// shape theme, a small shadow and no surface tint.
+/// shape theme, a small shadow, no surface tint and the items inset by
+/// `spacing.xs`.
 MenuStyle buildMenuStyle(ComponentThemeContext c) {
   return MenuStyle(
     backgroundColor: WidgetStatePropertyAll(c.scheme.surfaceContainer),
@@ -32,9 +35,9 @@ MenuStyle buildMenuStyle(ComponentThemeContext c) {
         side: BorderSide(color: c.scheme.outlineVariant),
       ),
     ),
-    padding: WidgetStatePropertyAll(
-      EdgeInsets.symmetric(vertical: c.spacing.xs),
-    ),
+    // The items sit `xs` away from every edge, so their hover, focus
+    // and selection backgrounds never touch the menu border.
+    padding: WidgetStatePropertyAll(EdgeInsets.all(c.spacing.xs)),
   );
 }
 
@@ -55,12 +58,14 @@ MenuBarThemeData buildMenuBarTheme(ComponentThemeContext c) {
 }
 
 /// Returns the theme of menu items: at least the control height,
-/// offsetting the visual density the item applies on top of it, the `xs`
-/// radius of the menus and the medium body text. Hover and the selected
-/// item show the highlighted background; keyboard focus adds the focus
-/// ring inside the item, so the menu's edge doesn't cut it. Menus move
-/// the focus to the hovered item, so the ring shows only while the focus
-/// highlight follows the keyboard.
+/// offsetting the visual density the item applies on top of it, the `s`
+/// radius and the medium body text. Hover shows the hover overlay; the
+/// keyboard focus shows the focus layer, the primary text color at
+/// [Oito2Opacity.focus], and, at the high contrast level, the focus ring
+/// inside the item, so the menu's edge doesn't cut it. Menus move the
+/// focus to the hovered item, so the focus shows only while the keyboard
+/// modality of [Oito2FocusVisibility] is on. A checked item shows a
+/// check or radio mark, never a selection background.
 MenuButtonThemeData buildMenuButtonTheme(ComponentThemeContext c) {
   final density = c.platform.visualDensity.baseSizeAdjustment;
   return MenuButtonThemeData(
@@ -74,13 +79,21 @@ MenuButtonThemeData buildMenuButtonTheme(ComponentThemeContext c) {
       iconSize: WidgetStatePropertyAll(c.iconSize),
       textStyle: WidgetStatePropertyAll(c.textTheme.bodyMedium),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: c.shape.xsAll),
+        RoundedRectangleBorder(borderRadius: c.shape.sAll),
+      ),
+      // The focus layer, which the item shows only while the focus
+      // highlight follows the keyboard; other states keep the default
+      // overlays.
+      overlayColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.focused)
+            ? ComponentThemeContext.fade(c.indicator, Oito2Opacity.focus)
+            : null,
       ),
       side: WidgetStateProperty.resolveWith(
         (states) =>
-            states.contains(WidgetState.focused) &&
-                FocusManager.instance.highlightMode ==
-                    FocusHighlightMode.traditional
+            Oito2FocusVisibility.isOn &&
+                states.contains(WidgetState.focused) &&
+                c.colors.highContrast
             ? BorderSide(color: c.indicator, width: Oito2Sizes.focusBorderWidth)
             : BorderSide.none,
       ),

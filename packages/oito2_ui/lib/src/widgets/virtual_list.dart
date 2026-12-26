@@ -746,45 +746,52 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
           child: MouseRegion(
             key: _viewportKey,
             cursor: reorderCursor,
-            child: CustomScrollView(
-              controller: _scroll,
-              scrollCacheExtent: switch (widget.cacheExtent) {
-                final extent? => ScrollCacheExtent.pixels(extent),
-                null => null,
-              },
-              semanticChildCount: _collection.length,
-              slivers: [
-                if (widget.header case final header?)
-                  SliverToBoxAdapter(
-                    child: KeyedSubtree(key: _headerKey, child: header),
-                  ),
-                SliverPadding(
-                  padding: EdgeInsets.all(_padding),
-                  sliver: widget.variableHeight
-                      ? SliverList(delegate: delegate)
-                      : SliverFixedExtentList(
-                          itemExtent: _extent,
-                          delegate: delegate,
-                        ),
-                ),
-                if (status != null) SliverToBoxAdapter(child: status),
-                if (empty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child:
-                          widget.placeholder ??
-                          Text(
-                            Oito2Localizations.of(context).noItems,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
+            // The rows paint their hover and press ink on this clipped
+            // surface, so a row scrolled partly out of view never paints
+            // over a header or a toolbar placed above the list.
+            child: Material(
+              type: MaterialType.transparency,
+              clipBehavior: Clip.hardEdge,
+              child: CustomScrollView(
+                controller: _scroll,
+                scrollCacheExtent: switch (widget.cacheExtent) {
+                  final extent? => ScrollCacheExtent.pixels(extent),
+                  null => null,
+                },
+                semanticChildCount: _collection.length,
+                slivers: [
+                  if (widget.header case final header?)
+                    SliverToBoxAdapter(
+                      child: KeyedSubtree(key: _headerKey, child: header),
                     ),
+                  SliverPadding(
+                    padding: EdgeInsets.all(_padding),
+                    sliver: widget.variableHeight
+                        ? SliverList(delegate: delegate)
+                        : SliverFixedExtentList(
+                            itemExtent: _extent,
+                            delegate: delegate,
+                          ),
                   ),
-                if (widget.footer case final footer?)
-                  SliverToBoxAdapter(child: footer),
-              ],
+                  if (status != null) SliverToBoxAdapter(child: status),
+                  if (empty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child:
+                            widget.placeholder ??
+                            Text(
+                              Oito2Localizations.of(context).noItems,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                      ),
+                    ),
+                  if (widget.footer case final footer?)
+                    SliverToBoxAdapter(child: footer),
+                ],
+              ),
             ),
           ),
         ),

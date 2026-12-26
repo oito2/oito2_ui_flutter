@@ -81,7 +81,7 @@ class Oito2Expandable extends StatefulWidget {
   final double? gap;
 
   /// Space around the header, inside its hover and press highlight, and
-  /// around the content; with it, the highlight spans the whole width of
+  /// at the sides and bottom of the content; with it, the highlight spans the whole width of
   /// an expandable placed in a container, as a list row does.
   final EdgeInsetsGeometry padding;
 
@@ -138,8 +138,9 @@ class _Oito2ExpandableState extends State<Oito2Expandable> {
     final atStart = widget.buttonPosition == Oito2ExpandButtonPosition.start;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final collapsedChild = widget.collapsedChild;
-    // The content keeps the side and bottom padding; the header keeps
-    // the top one.
+    // The header keeps the vertical padding in every state, so its
+    // height doesn't change when it opens; the content keeps the side and
+    // bottom padding.
     final bodyPadding = EdgeInsets.fromLTRB(
       padding.left,
       widget.gap ?? Oito2SpacingTheme.of(context).xs,
@@ -151,11 +152,6 @@ class _Oito2ExpandableState extends State<Oito2Expandable> {
         : collapsedChild == null
         ? const SizedBox(width: double.infinity)
         : Padding(padding: bodyPadding, child: collapsedChild);
-    // Without content below, the header also keeps the bottom padding,
-    // so its highlight is even.
-    final headerBottom =
-        Oito2SpacingTheme.of(context).xs +
-        (_expanded || collapsedChild != null ? 0 : padding.bottom);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,7 +176,7 @@ class _Oito2ExpandableState extends State<Oito2Expandable> {
                     padding.left,
                     padding.top + Oito2SpacingTheme.of(context).xs,
                     padding.right,
-                    headerBottom,
+                    padding.bottom + Oito2SpacingTheme.of(context).xs,
                   ),
                   child: _HeaderHeight(
                     child: Row(

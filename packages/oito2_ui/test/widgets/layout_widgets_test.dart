@@ -1080,9 +1080,14 @@ void main() {
           ],
         ),
       );
-      final scheme = Theme.of(tester.element(find.text('Home'))).colorScheme;
+      final context = tester.element(find.text('Home'));
+      // The selection color over the rail background.
+      final selection = Oito2SelectionColors.of(
+        context,
+        Oito2ChromeColors.maybeOf(context)!.sidebar,
+      );
       final pill = find.byWidgetPredicate(
-        (w) => w is Material && w.color == scheme.secondaryContainer,
+        (w) => w is Material && w.color == selection.selection,
       );
       expect(pill, findsOneWidget);
       expect(

@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../foundation/contrast.dart';
 import '../../theme/extensions/chrome_colors.dart';
 import '../../theme/extensions/semantic_colors.dart';
+import '../../theme/selection_colors.dart';
 
 /// Returns the semantic colors of the closest theme; see
 /// [Oito2SemanticColors.of].
@@ -29,6 +30,45 @@ Oito2SemanticColors semanticColorsOf(BuildContext context) =>
 Oito2ChromeColors chromeColorsOf(BuildContext context) {
   return Oito2ChromeColors.maybeOf(context) ??
       Oito2ChromeColors.fromTheme(Theme.of(context));
+}
+
+/// Returns whether the closest theme is at the high contrast level, as
+/// its [Oito2ChromeColors] record it.
+bool highContrastOf(BuildContext context) =>
+    Oito2ChromeColors.maybeOf(context)?.highContrast ?? false;
+
+/// Returns the selection colors over [background] in the closest theme;
+/// see [Oito2SelectionColors.of].
+Oito2SelectionColors selectionColorsOf(
+  BuildContext context,
+  Color background,
+) => Oito2SelectionColors.of(context, background);
+
+/// Returns the opaque color behind [context]: the color of the closest
+/// opaque [Material], [ColoredBox] or background [DecoratedBox] above it, or the scheme's surface
+/// when there is none.
+Color backgroundColorOf(BuildContext context) {
+  Color? found;
+  context.visitAncestorElements((element) {
+    final color = switch (element.widget) {
+      Material(:final color?, :final type)
+          when type != MaterialType.transparency =>
+        color,
+      ColoredBox(:final color) => color,
+      DecoratedBox(
+        decoration: BoxDecoration(:final color?),
+        position: DecorationPosition.background,
+      ) =>
+        color,
+      _ => null,
+    };
+    if (color != null && color.a == 1) {
+      found = color;
+      return false;
+    }
+    return true;
+  });
+  return found ?? Theme.of(context).colorScheme.surface;
 }
 
 /// Returns the fill and mark colors of selected controls and progress

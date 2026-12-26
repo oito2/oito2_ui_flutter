@@ -25,7 +25,7 @@ flutter test
 When the product publishes a new release, copy its vectors from a local checkout of the product repository, then run the tests:
 
 ```bash
-dart run tool/sync_conformance.dart ../oito2_ui v0.7.0
+dart run tool/sync_conformance.dart ../oito2_ui v0.8.0
 ```
 
 The script, run from the workspace root, reads the files of the tag with `git show`, so the checkout may be on any branch. It replaces `vectors/` and the message manifest and writes `vectors/source.json`. Until 1.0.0 the minor version of the packages follows the minor version of the specification they pass.

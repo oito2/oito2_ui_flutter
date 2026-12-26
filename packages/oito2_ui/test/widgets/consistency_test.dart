@@ -103,21 +103,40 @@ void main() {
       );
     });
 
-    testWidgets('menu items show the focus ring under keyboard focus', (
+    testWidgets('menu items show the focus layer, without a ring', (
       tester,
     ) async {
-      FocusManager.instance.highlightStrategy =
-          FocusHighlightStrategy.alwaysTraditional;
-      addTearDown(
-        () => FocusManager.instance.highlightStrategy =
-            FocusHighlightStrategy.automatic,
-      );
       await pumpOito2(tester, const SizedBox());
+      Oito2FocusVisibility.instance.debugSet(true);
+      final context = tester.element(find.byType(SizedBox).first);
+      final style = Theme.of(context).menuButtonTheme.style!;
+      expect(style.side!.resolve({WidgetState.focused}), BorderSide.none);
+      final layer = style.overlayColor!.resolve({WidgetState.focused})!;
+      expect(layer.a, closeTo(Oito2Opacity.focus, 0.01));
+      expect(
+        layer.withValues(alpha: 1),
+        Oito2SemanticColors.of(context).primaryText,
+      );
+    });
+
+    testWidgets('menu items show the focus ring at the high contrast level', (
+      tester,
+    ) async {
+      await pumpOito2(
+        tester,
+        const SizedBox(),
+        theme: Oito2Theme.fromColors(Oito2ColorTheme.light(highContrast: true)),
+      );
       final style = Theme.of(tester.element(find.byType(SizedBox).first))
           .menuButtonTheme
           .style!;
-      final focused = style.side!.resolve({WidgetState.focused});
-      expect(focused?.width, Oito2Sizes.focusBorderWidth);
+      Oito2FocusVisibility.instance.debugSet(true);
+      expect(
+        style.side!.resolve({WidgetState.focused})?.width,
+        Oito2Sizes.focusBorderWidth,
+      );
+      Oito2FocusVisibility.instance.debugSet(false);
+      expect(style.side!.resolve({WidgetState.focused}), BorderSide.none);
       expect(style.side!.resolve({}), BorderSide.none);
     });
 

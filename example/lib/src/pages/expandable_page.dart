@@ -130,6 +130,9 @@ class _ExpandablePageState extends State<ExpandablePage> {
                 ),
                 Oito2Expandable(
                   header: const Text('Details'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Oito2Spacing.md,
+                  ),
                   isExpanded: _details,
                   onChanged: (value) => setState(() => _details = value),
                   child: const Text('Size 2.4 MB, modified today.'),

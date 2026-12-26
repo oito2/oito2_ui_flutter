@@ -17,6 +17,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/contrast.dart';
+import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
@@ -447,8 +448,7 @@ class _Oito2ColorDiskState extends State<Oito2ColorDisk> {
 
   @override
   Widget build(BuildContext context) {
-    final keyboard =
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    final keyboard = Oito2FocusVisibility.isOn;
     final ringAlpha = widget.selected
         ? 1.0
         : _hovered || (_focused && keyboard)

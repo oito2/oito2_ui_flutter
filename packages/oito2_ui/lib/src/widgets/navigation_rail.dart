@@ -19,6 +19,7 @@ import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
+import '../tokens/typography.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
 
@@ -68,8 +69,9 @@ enum Oito2NavigationRailStyle {
 
 /// A destination button of an [Oito2NavigationRail].
 ///
-/// The selected destination sits on a rounded pill in the secondary
-/// container color. The button shows the keyboard focus ring and reads as
+/// The selected destination sits on a rounded pill in the selection color
+/// over the rail background, with its label in the emphasis weight; with the keyboard focus it takes the focused
+/// selection color. The button shows the keyboard focus ring and reads as
 /// a selectable button with its label to assistive technologies.
 class Oito2NavigationRailItem extends StatelessWidget {
   /// Creates a rail item.
@@ -97,19 +99,8 @@ class Oito2NavigationRailItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final foreground = selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurfaceVariant;
     final touch = padsTapTargets(context);
-    // Touch platforms use the larger touch icon size.
-    final icon = IconTheme.merge(
-      data: IconThemeData(
-        color: foreground,
-        size: touch ? Oito2Sizes.iconSizeTouch : Oito2Sizes.iconSizeLarge,
-      ),
-      child: selected ? item.selectedIcon ?? item.icon : item.icon,
-    );
-    final pillColor = selected ? scheme.secondaryContainer : null;
+    final colors = selectionColorsOf(context, backgroundColorOf(context));
     final pillRadius = Oito2ShapeTheme.of(context).sAll;
     // The height of the compact and extended pills: the 48-pixel minimum
     // tap target on touch platforms, 40 pixels elsewhere.
@@ -117,29 +108,42 @@ class Oito2NavigationRailItem extends StatelessWidget {
         ? Oito2Sizes.minTouchTarget
         : Oito2Sizes.buttonHeight;
 
-    Widget pill(Widget child, {double? width, double? height}) =>
-        Oito2FocusBorder(
-          borderRadius: pillRadius,
-          child: Material(
-            color: pillColor ?? Colors.transparent,
-            shape: RoundedRectangleBorder(borderRadius: pillRadius),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              mouseCursor: WidgetStateMouseCursor.clickable,
-              onTap: onTap,
-              focusColor: Colors.transparent,
-              child: SizedBox(width: width, height: height, child: child),
-            ),
+    Widget pill(
+      Widget Function(Widget icon, Color foreground) child, {
+      double? width,
+      double? height,
+    }) => NavigationPill(
+      selected: selected,
+      colors: colors,
+      borderRadius: pillRadius,
+      onTap: onTap,
+      width: width,
+      height: height,
+      builder: (context, accent) {
+        final foreground = accent ?? scheme.onSurfaceVariant;
+        // Touch platforms use the larger touch icon size.
+        final icon = IconTheme.merge(
+          data: IconThemeData(
+            color: foreground,
+            size: touch ? Oito2Sizes.iconSizeTouch : Oito2Sizes.iconSizeLarge,
           ),
+          child: selected ? item.selectedIcon ?? item.icon : item.icon,
         );
+        return child(icon, foreground);
+      },
+    );
 
     final Widget content = switch (style) {
       Oito2NavigationRailStyle.compact => Tooltip(
         message: item.tooltip ?? item.label,
-        child: pill(Center(child: icon), width: 48, height: rowHeight),
+        child: pill(
+          (icon, _) => Center(child: icon),
+          width: 48,
+          height: rowHeight,
+        ),
       ),
       Oito2NavigationRailStyle.labelled => pill(
-        ConstrainedBox(
+        (icon, foreground) => ConstrainedBox(
           constraints: BoxConstraints(minHeight: rowHeight),
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -159,7 +163,9 @@ class Oito2NavigationRailItem extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: foreground,
-                    fontWeight: selected ? FontWeight.w600 : null,
+                    fontWeight: selected
+                        ? Oito2Typography.emphasisWeight
+                        : null,
                   ),
                 ),
               ],
@@ -169,7 +175,7 @@ class Oito2NavigationRailItem extends StatelessWidget {
         width: double.infinity,
       ),
       Oito2NavigationRailStyle.labelledExtended => pill(
-        Padding(
+        (icon, foreground) => Padding(
           padding: EdgeInsets.symmetric(
             horizontal: Oito2SpacingTheme.of(context).md,
           ),
@@ -185,6 +191,9 @@ class Oito2NavigationRailItem extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: foreground,
+                    fontWeight: selected
+                        ? Oito2Typography.emphasisWeight
+                        : null,
                   ),
                 ),
               ),

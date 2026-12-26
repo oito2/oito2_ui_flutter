@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/contrast.dart';
+import '../../foundation/focus_visibility.dart';
 import '../../foundation/platform_info.dart';
 import '../../tokens/geometry.dart';
 import '../color_theme.dart';
@@ -110,12 +111,15 @@ class ComponentThemeContext {
   /// The foreground drawn on top of [indicator].
   Color get onIndicator => Oito2Contrast.foregroundFor(indicator);
 
-  /// A border that shows only while the control has keyboard focus: a
+  /// A border that shows only while the control has the focus and the
+  /// keyboard modality of [Oito2FocusVisibility] is on: a
   /// [Oito2Sizes.focusBorderWidth] ring in [indicator], drawn outside the
   /// control. Other states use [otherwise].
   WidgetStateProperty<BorderSide?> focusRing({BorderSide? otherwise}) {
     return WidgetStateProperty.resolveWith((states) {
-      if (states.contains(WidgetState.focused)) {
+      // The modality is read first, so that building any control starts
+      // tracking it.
+      if (Oito2FocusVisibility.isOn && states.contains(WidgetState.focused)) {
         return BorderSide(
           color: indicator,
           width: Oito2Sizes.focusBorderWidth,

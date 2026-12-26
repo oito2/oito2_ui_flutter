@@ -2033,16 +2033,14 @@ void main() {
 
   for (final MapEntry(key: name, value: colors) in goldenSchemes.entries) {
     testWidgets('toggles in $name', (tester) async {
-      final strategy = FocusManager.instance.highlightStrategy;
-      FocusManager.instance.highlightStrategy =
-          FocusHighlightStrategy.alwaysTraditional;
-      addTearDown(() => FocusManager.instance.highlightStrategy = strategy);
       await expectGoldenScene(
         tester,
         const _TogglesScene(),
         name: 'toggles_$name',
         colors: colors,
         size: const Size(640, 360),
+        // The autofocused check box shows its ring under the keyboard.
+        setup: () async => Oito2FocusVisibility.instance.debugSet(true),
       );
     });
   }
@@ -2465,12 +2463,6 @@ void main() {
         colors: goldenSchemes[name]!,
         size: const Size(760, 340),
         setup: () async {
-          FocusManager.instance.highlightStrategy =
-              FocusHighlightStrategy.alwaysTraditional;
-          addTearDown(
-            () => FocusManager.instance.highlightStrategy =
-                FocusHighlightStrategy.automatic,
-          );
           await tester.tap(find.byType(Oito2WeekScheduleGrid<_Bandwidth>));
           await tester.sendKeyEvent(LogicalKeyboardKey.home);
           await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);

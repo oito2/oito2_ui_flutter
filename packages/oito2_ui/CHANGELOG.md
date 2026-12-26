@@ -22,11 +22,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `oito2CodeLineHeight(style)` returns the height of one line of code, as code blocks and editors lay out their lines.
 - `Oito2ChromeColors.selection`, `onSelection` and `islandOutline`: the background and the readable text color of the selected item of sidebars, navigation bars and navigation rails (the primary text color at `Oito2Opacity.selected` over the frame, with the text at 4.5:1, or 7:1 at the high contrast level), and the 1-pixel outline of islands, which only shows at the high contrast level. `Oito2ChromeColors.fromColorScheme` takes `primaryText` and `highContrast` for them, and `Oito2ChromeColors.selectionOver` returns the selection over any background.
 - `Oito2Layout.sidebarItemHeight` (36), the height of a sidebar item on pointer platforms.
+- `Oito2FocusVisibility`, the keyboard modality of the app: a navigation key (Tab, an arrow key, Home, End, Page Up or Page Down) turns it on, and a mouse, touch or pen press turns it off; moving the pointer, scrolling and other keys leave it unchanged. It drives `FocusManager.highlightStrategy`, so every focus ring and focus highlight shows only while it is on. `Oito2FocusVisibilityBuilder` rebuilds when it changes.
+- `Oito2SelectionColors`: the colors of a selected or focused collection item over any background, from the OITO2 UI specification 0.8: `selection`, `focusedSelection` (the focus layer over the selection) and their readable text colors `onSelection` and `onFocusedSelection`. Over the frame they equal `Oito2ChromeColors.selection` and `onSelection`.
+- `Oito2ChromeColors.highContrast`, whether the scheme is at the high contrast level.
 
 ### Changed
 
 - The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
-- Depends on `oito2_ui_tokens` 0.7, and passes every conformance vector of the OITO2 UI specification 0.7.
+- Depends on `oito2_ui_tokens` 0.8, and passes every conformance vector of the OITO2 UI specification 0.8.
 - The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
 - Every component transition uses `Oito2Motion`, with the standard easing: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. The animated icons and the skeleton's pulse are illustrations and keep their own timing.
 - The widget texts come from the OITO2 UI text catalog: `Oito2Localizations` implements `Oito2Strings` of `oito2_ui_tokens`, and `Oito2LocalizationsEn` and `Oito2LocalizationsPtBr` return its English and Brazilian Portuguese texts. The texts, `localeName` (`en`, `pt_BR`) and the delegate are unchanged.
@@ -37,12 +40,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A disabled `Oito2Switch` fades to `Oito2Opacity.disabled` (0.5), as the other disabled controls do, instead of 0.38.
 - `Oito2TabBar`: the hover layer uses `Oito2Opacity.hover` (0.08) instead of 0.06.
 - `Oito2InfoBadge`, `Oito2StatusPill` and the legend chips of `Oito2WeekScheduleGrid` take the `full` radius step of the roundness, as buttons do, instead of always a stadium.
-- Menu items show the 2-pixel focus ring under keyboard focus, inside the item.
+- Focus rings follow the keyboard modality of `Oito2FocusVisibility`: a control focused by a click, by code or by hovering a menu shows no ring until a navigation key is pressed, and a click hides the ring again. Text fields keep their focus border after a click.
+- The items of a collection (menu items, the options of an autocomplete field, the results of the command palette, and the rows of `Oito2ListBox`, `Oito2TreeView`, `Oito2VirtualList` and `Oito2DataTable`) show the keyboard focus with the focus layer instead of the focus ring; at the high contrast level they also draw the ring. Controls and navigation items, `Oito2ToggleGroup` included, keep the ring.
+- The selected rows of `Oito2ListBox`, `Oito2TreeView`, `Oito2VirtualList` and `Oito2DataTable` use `Oito2SelectionColors` over the background behind the list instead of `secondaryContainer`, with the label in the emphasis weight; a selected row with the keyboard focus takes `focusedSelection`.
+- The highlighted option of `Oito2Autocomplete` and the highlighted result of the command palette, the one Enter picks, show the selection color over the menu or the dialog with the label in the emphasis weight.
+- The selected item of `Oito2Sidebar` and of `Oito2NavigationRail` takes `focusedSelection` and `onFocusedSelection` while it has the keyboard focus; `Oito2NavigationRail` uses the selection colors over its own background instead of `secondaryContainer`. Navigation bars show the focus layer over the indicator.
+- A selected `Oito2ListTile` uses the selection color over the background behind it, with the title in the emphasis weight, and the navigation drawer marks its selected destination with the selection colors over the drawer, instead of `secondaryContainer`.
+- Menu items have the `s` radius and show the focus layer under keyboard focus, with the focus ring only at the high contrast level. Menus and dropdown lists inset their items by `spacing.xs` (4 pixels), the autocomplete options by `spacing.xs` and the command palette results by `spacing.md` (12 pixels), with the `s` radius, so hover, focus and selection never touch the surface edge.
 - A tappable `Oito2Tile`, the header of `Oito2Expandable` and the segments of `Oito2ChoiceChipBar` show the 2-pixel focus ring under keyboard focus, over the highlighted background.
 - `Oito2NavigationRail` draws its icons at `Oito2Sizes.iconSizeTouch` (24) on touch platforms.
 - **Breaking:** the `Oito2ChromeColors` constructor requires `selection`, `onSelection` and `islandOutline`.
 - The selected item of `Oito2Sidebar` uses `Oito2ChromeColors.selection` and `onSelection`; at the high contrast level its label reaches 7:1 instead of 4.5:1. A sidebar with its own `backgroundColor` tints that background by the same rule.
-- Navigation bars and rails mark the selected destination with `Oito2ChromeColors.selection` and `onSelection` instead of `secondaryContainer` and `onSecondaryContainer`.
+- The Material navigation bars and rails mark the selected destination with `Oito2ChromeColors.selection` and `onSelection` instead of `secondaryContainer` and `onSecondaryContainer`.
 - The fill of a selected `ListTile` is the primary text color at `Oito2Opacity.selected`, the base of the sidebar selection, instead of the primary color.
 - `Oito2Island` draws a 1-pixel outline in `Oito2ChromeColors.islandOutline`: visible at the high contrast level, and in the island color otherwise.
 - The base syntax colors are the brand colors of `oito2_ui_tokens` 0.7: keywords purple, strings green, numbers orange, functions blue, types cyan and constants pink, raised to the text contrast target as before.
@@ -72,8 +81,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Tour`: the right arrow on the last step no longer finishes the tour; its button does.
 - `Oito2HoverCard`: Escape closes the card and still reaches the focused widget. A column drag of the data table consumes only Escape, which cancels it.
 - `Oito2TagsField`: resetting the form clears the text typed but not yet added as a tag.
+- `Oito2TreeView`: Enter and a double click on a branch open or close it, as its arrow does, also when `onActivate` is set; `onActivate` is called after it, for branches and leaves.
 
 ### Fixed
+
+- The hover and press ink of a row of `Oito2DataTable`, `Oito2VirtualList` or an `Oito2TreeView` with columns no longer paints over the column header when the row is scrolled partly under it.
+- Buttons focused without the keyboard no longer show the focus ring: the focused state alone turned it on.
+- The header of an `Oito2ExpansionPanel` section, and of an `Oito2Expandable` with vertical `padding`, keeps its height when the section opens; it lost the bottom padding.
 
 - Password strength: matches of the same length keep the order they were found in, so a long repeat such as `aaaaaaaaaaaaaaaa` rates level 0 instead of 2.
 - Password strength: the user inputs are read without accents, so the name `José` matches `jose` in a password.

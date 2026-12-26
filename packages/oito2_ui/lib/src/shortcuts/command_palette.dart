@@ -18,10 +18,15 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../collections/text_folding.dart';
+import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
+import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/geometry.dart';
+import '../tokens/typography.dart';
 import '../widgets/highlighted_text.dart';
 import '../widgets/search.dart';
+import '../widgets/widget_helpers.dart';
 import 'commands.dart';
 import 'shortcut_widgets.dart';
 
@@ -148,6 +153,11 @@ class _CommandPaletteState extends State<_CommandPalette> {
     final l10n = Oito2Localizations.of(context);
     final matches = _matches;
     if (_highlight >= matches.length) _highlight = 0;
+    // The results sit on the dialog surface, inset from its edges like the
+    // search field.
+    final colors = selectionColorsOf(context, chromeColorsOf(context).dialog);
+    final inset = Oito2SpacingTheme.of(context).md;
+    final radius = Oito2ShapeTheme.of(context).sAll;
     return Align(
       alignment: const Alignment(0, -0.6),
       child: Dialog(
@@ -204,21 +214,51 @@ class _CommandPaletteState extends State<_CommandPalette> {
                         final description = command.description;
                         final group = command.group;
                         final subtitle = [?group, ?description].join(' · ');
-                        return ListTile(
-                          key: index == _highlight ? _highlightKey : null,
-                          selected: index == _highlight,
-                          leading: command.icon == null
-                              ? null
-                              : Icon(command.icon),
-                          title: Oito2HighlightedText(
-                            command.label,
-                            query: _query,
+                        final highlighted = index == _highlight;
+                        // The highlighted command is the one Enter runs, so
+                        // it shows whatever the keyboard modality; at the
+                        // high contrast level it also draws the focus ring
+                        // while the modality is on.
+                        final ring =
+                            Oito2FocusVisibility.isOn &&
+                            highlighted &&
+                            highContrastOf(context);
+                        return Padding(
+                          key: highlighted ? _highlightKey : null,
+                          padding: EdgeInsets.symmetric(horizontal: inset),
+                          child: ListTile(
+                            selected: highlighted,
+                            selectedTileColor: colors.selection,
+                            selectedColor: colors.onSelection,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: radius,
+                              side: ring
+                                  ? BorderSide(
+                                      color: semanticColorsOf(context)
+                                          .primaryText,
+                                      width: Oito2Sizes.focusBorderWidth,
+                                    )
+                                  : BorderSide.none,
+                            ),
+                            leading: command.icon == null
+                                ? null
+                                : Icon(command.icon),
+                            title: Oito2HighlightedText(
+                              command.label,
+                              query: _query,
+                              style: highlighted
+                                  ? const TextStyle(
+                                      fontWeight:
+                                          Oito2Typography.emphasisWeight,
+                                    )
+                                  : null,
+                            ),
+                            subtitle: subtitle.isEmpty ? null : Text(subtitle),
+                            trailing: shortcut == null
+                                ? null
+                                : Oito2ShortcutLabel(shortcut),
+                            onTap: () => _run(command),
                           ),
-                          subtitle: subtitle.isEmpty ? null : Text(subtitle),
-                          trailing: shortcut == null
-                              ? null
-                              : Oito2ShortcutLabel(shortcut),
-                          onTap: () => _run(command),
                         );
                       },
                     ),

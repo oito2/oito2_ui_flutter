@@ -1323,6 +1323,25 @@ void main() {
       expect(controller.isExpanded('src'), isTrue);
     });
 
+    testWidgets('with onActivate, a double click or Enter on a branch also '
+        'toggles it', (tester) async {
+      final activated = <String>[];
+      final controller = await pumpTree(
+        tester,
+        onActivate: (n) => activated.add(n.value),
+      );
+      await tester.tap(find.text('src'));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text('src'));
+      await tester.pumpAndSettle();
+      expect(controller.isExpanded('src'), isTrue);
+      expect(activated, ['src']);
+      await _key(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(controller.isExpanded('src'), isFalse);
+      expect(activated, ['src', 'src']);
+    });
+
     testWidgets('two slow clicks are not a double click', (tester) async {
       final activated = <String>[];
       await pumpTree(tester, onActivate: (n) => activated.add(n.value));

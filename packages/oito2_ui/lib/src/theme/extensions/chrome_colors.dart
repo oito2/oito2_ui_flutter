@@ -38,6 +38,7 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
     required this.selection,
     required this.onSelection,
     required this.islandOutline,
+    this.highContrast = false,
   });
 
   /// Takes the chrome colors from the surface roles of [colorScheme],
@@ -97,6 +98,7 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
         selection,
       ], highContrast ? Oito2Contrast.textAAA : Oito2Contrast.textAA),
       islandOutline: highContrast ? colorScheme.outline : island,
+      highContrast: highContrast,
     );
   }
 
@@ -159,6 +161,11 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
   /// high contrast level, and the [island] color otherwise.
   final Color islandOutline;
 
+  /// Whether the scheme is at the high contrast level, which raises the
+  /// text target of the selection colors to 7:1 and makes collection
+  /// items draw the focus ring.
+  final bool highContrast;
+
   /// The frame of an oito2 layout, around its islands: the full-width
   /// bar and the sidebar. It is the darker of [background] and [mainbar],
   /// which keep the widest step of the chrome surfaces apart, so the frame
@@ -184,6 +191,7 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
     Color? selection,
     Color? onSelection,
     Color? islandOutline,
+    bool? highContrast,
   }) {
     return Oito2ChromeColors(
       background: background ?? this.background,
@@ -194,6 +202,7 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       selection: selection ?? this.selection,
       onSelection: onSelection ?? this.onSelection,
       islandOutline: islandOutline ?? this.islandOutline,
+      highContrast: highContrast ?? this.highContrast,
     );
   }
 
@@ -209,6 +218,7 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       selection: Color.lerp(selection, other.selection, t)!,
       onSelection: Color.lerp(onSelection, other.onSelection, t)!,
       islandOutline: Color.lerp(islandOutline, other.islandOutline, t)!,
+      highContrast: t < 0.5 ? highContrast : other.highContrast,
     );
   }
 
@@ -222,7 +232,8 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       other.dialog == dialog &&
       other.selection == selection &&
       other.onSelection == onSelection &&
-      other.islandOutline == islandOutline;
+      other.islandOutline == islandOutline &&
+      other.highContrast == highContrast;
 
   @override
   int get hashCode => Object.hash(
@@ -234,5 +245,6 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
     selection,
     onSelection,
     islandOutline,
+    highContrast,
   );
 }
