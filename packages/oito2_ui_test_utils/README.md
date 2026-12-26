@@ -33,7 +33,7 @@ Add the package to `dev_dependencies`:
 
 ```yaml
 dev_dependencies:
-  oito2_ui_test_utils: ^0.3.0
+  oito2_ui_test_utils: ^0.8.1
 ```
 
 Then run `flutter pub get`.

@@ -96,8 +96,8 @@ OITO2_SCREENSHOTS=1 flutter test test/screenshots
 Each package is published to pub.dev by the `Publish to pub.dev` workflow when its tag is pushed, after a reviewer approves the run in the `pub.dev` environment:
 
 ```bash
-git tag oito2_ui_syntax-v0.6.0
-git push origin oito2_ui_syntax-v0.6.0
+git tag oito2_ui_syntax-v0.8.1
+git push origin oito2_ui_syntax-v0.8.1
 ```
 
 The tag is `<package>-v<version>`; the workflow checks that the version is the one in the package's `pubspec.yaml` and that its `CHANGELOG.md` has a section for it. Publish the packages in dependency order: `oito2_ui_test_utils`, `oito2_ui`, `oito2_ui_syntax`, then `oito2_ui_themes`, `oito2_ui_settings`, `oito2_ui_window`, `oito2_ui_extras` and `oito2_ui_files`, and `oito2_ui_code_editor` last.

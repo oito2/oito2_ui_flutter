@@ -6,16 +6,17 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-26
+
 ### Changed
 
-- The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
+- The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.8.1, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 
 ### Fixed
 
 - `Oito2SystemSettingsScope`: a read that ends after a newer change, or after a newer read, no longer replaces the newer settings.
 - A malformed D-Bus address leaves the GSettings and desktop portal sources empty instead of stopping the reader; the other sources still work.
 - `Oito2SystemSettingsReader.close` closes every store even when one fails to close, and the scope reports a failure to close instead of letting it escape.
-
 - On COSMIC, the watched settings follow changes to the `v1` corner radii files too, not only the `v2` ones.
 - A configuration path that is not a regular file, such as a pipe or a device, or a file larger than 1 MiB, reads as missing instead of blocking or filling the memory.
 

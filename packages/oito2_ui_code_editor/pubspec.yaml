@@ -1,6 +1,6 @@
 name: oito2_ui_code_editor
 description: "Code editor for oito2_ui: an editable code field built on re_editor, colored with the oito2 syntax palette, with line numbers, highlighted lines and line markers."
-version: 0.3.1
+version: 0.8.1
 homepage: https://oito2.github.io/oito2_ui_flutter/
 repository: https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui_code_editor
 issue_tracker: https://github.com/oito2/oito2_ui_flutter/issues
@@ -19,10 +19,10 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.13.0
-  oito2_ui: ^0.3.0
-  oito2_ui_syntax: ^0.3.0
+  oito2_ui: ^0.8.1
+  oito2_ui_syntax: ^0.8.1
   re_editor: ^0.10.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  oito2_ui_test_utils: ^0.3.0
+  oito2_ui_test_utils: ^0.8.1

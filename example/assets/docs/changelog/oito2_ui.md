@@ -6,6 +6,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-26
+
 ### Added
 
 - `Oito2ColorTheme.defaultAccent`: the default accent, `Oito2AccentColor.blue`.
@@ -17,7 +19,6 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2Opacity`: the opacities of OITO2 UI, from `oito2_ui_tokens`: `disabled` 0.5 for a disabled control as a whole, `disabledContent` 0.38 for its text and icons, the `hover` (0.08), `focus`, `pressed` and `selected` (0.12) state layers, `scrim` 0.5 and `inactiveWindow` 0.7.
 - `Oito2Layout`: the widths and breakpoints of the layouts, from `oito2_ui_tokens`: the rail widths (64, 88 and 240), the sidebar widths (220 and 56), the master-detail breakpoint (620), the pane sizes (280, 180 and 320) and the 16-pixel keyboard step of the pane dividers.
 - `Oito2Sizes.iconSizeTouch` (24), `Oito2Typography.codeLineHeight` (18) and `Oito2Motion.tooltipDelay` (500 ms).
-
 - `Oito2SemanticColors.of(context)` returns the semantic colors of the theme, or colors derived from its `ColorScheme` when the theme wasn't built by `Oito2Theme`.
 - `Oito2SpacingTheme.controlHeight`, the height of buttons and single-line fields: 40, or 32 for the controls inside a title bar on pointer platforms.
 - `oito2CodeLineHeight(style)` returns the height of one line of code, as code blocks and editors lay out their lines.
@@ -30,7 +31,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.6.0, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
+- The version follows the OITO2 UI specification: the packages of OITO2 UI for Flutter go from 0.3 to 0.8.1, the specification version they implement, and the README presents the package as part of the Flutter SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system.
 - Depends on `oito2_ui_tokens` 0.8.1, and passes every conformance vector of the OITO2 UI specification 0.8.1.
 - The design values come from the `oito2_ui_tokens` package of the OITO2 UI design system: the neutral, status and accent colors, the base syntax colors, spacing, sizes, the radii of each roundness, the spacing of each density and the type scale. The values and the public classes are unchanged.
 - Every component transition uses `Oito2Motion`, with the standard easing: hover, press and small state changes take 100 ms; markers, sections and fades 160 ms; panels, sheets, the sidebar, toasts, the tour, scrolling to a position and the desktop page transition 240 ms; the carousel 360 ms. The animated icons and the skeleton's pulse are illustrations and keep their own timing.
@@ -90,7 +91,6 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The hover and press ink of a row of `Oito2DataTable`, `Oito2VirtualList` or an `Oito2TreeView` with columns no longer paints over the column header when the row is scrolled partly under it.
 - Buttons focused without the keyboard no longer show the focus ring: the focused state alone turned it on.
 - The header of an `Oito2ExpansionPanel` section, and of an `Oito2Expandable` with vertical `padding`, keeps its height when the section opens; it lost the bottom padding.
-
 - Password strength: matches of the same length keep the order they were found in, so a long repeat such as `aaaaaaaaaaaaaaaa` rates level 0 instead of 2.
 - Password strength: the user inputs are read without accents, so the name `José` matches `jose` in a password.
 - The title bar dims its content at once when the window turns inactive and animations are disabled.
