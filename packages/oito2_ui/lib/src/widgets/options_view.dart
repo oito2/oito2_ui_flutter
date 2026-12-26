@@ -87,30 +87,20 @@ class AutocompleteOptionsView<T extends Object> extends StatelessWidget {
               itemBuilder: (context, index) {
                 final option = options[index];
                 final selected = index == highlighted;
-                return Builder(
-                  builder: (context) {
-                    // The context of this builder is the row's own, so the
-                    // row, not the whole list, scrolls into view.
-                    if (selected) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (context.mounted) {
-                          Scrollable.ensureVisible(context, alignment: 0.5);
-                        }
-                      });
-                    }
-                    // The ring of the highlighted option follows the
-                    // keyboard modality as it changes.
-                    return Oito2FocusVisibilityBuilder(
-                      builder: (context, keyboard, _) => _option(
-                        context,
-                        option,
-                        selected,
-                        touch,
-                        colors,
-                        keyboard: keyboard,
-                      ),
-                    );
-                  },
+                return _RevealWhenSelected(
+                  selected: selected,
+                  // The ring of the highlighted option follows the
+                  // keyboard modality as it changes.
+                  child: Oito2FocusVisibilityBuilder(
+                    builder: (context, keyboard, _) => _option(
+                      context,
+                      option,
+                      selected,
+                      touch,
+                      colors,
+                      keyboard: keyboard,
+                    ),
+                  ),
                 );
               },
             ),
@@ -186,4 +176,44 @@ class AutocompleteOptionsView<T extends Object> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Scrolls its row into view after the frame in which it becomes
+/// selected, or is built selected; its own context makes the row, not the
+/// whole list, scroll.
+class _RevealWhenSelected extends StatefulWidget {
+  const _RevealWhenSelected({required this.selected, required this.child});
+
+  /// Whether the row is the highlighted option.
+  final bool selected;
+
+  /// The row.
+  final Widget child;
+
+  @override
+  State<_RevealWhenSelected> createState() => _RevealWhenSelectedState();
+}
+
+class _RevealWhenSelectedState extends State<_RevealWhenSelected> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_RevealWhenSelected oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected && !oldWidget.selected) _reveal();
+  }
+
+  /// Scrolls the row to the middle of the list after the frame.
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Scrollable.ensureVisible(context, alignment: 0.5);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

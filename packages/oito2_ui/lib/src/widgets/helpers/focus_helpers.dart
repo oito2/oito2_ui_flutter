@@ -101,7 +101,7 @@ mixin OwnedFocusNodeMixin<W extends StatefulWidget> on State<W> {
     if (owned != null && !identical(owned, current)) {
       _ownedFocusNode = null;
       // The node may still be attached until this frame rebuilds.
-      WidgetsBinding.instance.addPostFrameCallback((_) => owned.dispose());
+      disposeAfterFrame([owned]);
     }
   }
 
@@ -373,4 +373,23 @@ class _OwnFocusBorderState extends State<OwnFocusBorder> {
     ),
     child: widget.builder(_node),
   );
+}
+
+/// One [GlobalKey] per item of a list of items, kept while the selection
+/// moves, so the focused item keeps its element and its focus.
+mixin ItemKeysMixin<W extends StatefulWidget> on State<W> {
+  final Map<int, GlobalKey> _itemKeys = {};
+
+  /// Returns the key of the item at [index], made on first use.
+  GlobalKey keyForItem(int index) =>
+      _itemKeys.putIfAbsent(index, GlobalKey.new);
+
+  /// Drops the keys of the items at [length] and after, which no longer
+  /// exist.
+  void pruneItemKeys(int length) =>
+      _itemKeys.removeWhere((index, _) => index >= length);
+
+  /// Returns the context of the item at [index], or null when it isn't
+  /// built.
+  BuildContext? itemContext(int index) => _itemKeys[index]?.currentContext;
 }

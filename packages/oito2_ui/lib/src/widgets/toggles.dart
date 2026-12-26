@@ -29,11 +29,6 @@ import 'widget_helpers.dart';
 /// The duration of the toggle state animations.
 const _toggleDuration = Oito2Motion.fast;
 
-/// Whether [theme] targets touch input, which the oito2 theme marks with
-/// padded tap targets.
-bool _isTouch(ThemeData theme) =>
-    theme.materialTapTargetSize == MaterialTapTargetSize.padded;
-
 /// The colors a painted toggle uses in its current [Theme].
 @immutable
 class _ToggleColors {
@@ -336,7 +331,7 @@ class Oito2Checkbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
-    final touch = _isTouch(Theme.of(context));
+    final touch = padsTapTargets(context);
     final colors = _ToggleColors.of(context);
     final box = touch ? 24.0 : 20.0;
     final radius = Oito2ShapeTheme.of(context).xs;
@@ -509,7 +504,7 @@ class Oito2Radio<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
-    final touch = _isTouch(Theme.of(context));
+    final touch = padsTapTargets(context);
     final colors = _ToggleColors.of(context);
     final ring = touch ? 24.0 : 20.0;
     final target = touch ? Oito2Sizes.minTouchTarget : Oito2Sizes.buttonHeight;
@@ -623,7 +618,7 @@ class Oito2Switch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
-    final touch = _isTouch(Theme.of(context));
+    final touch = padsTapTargets(context);
     final colors = _ToggleColors.of(context);
     final track = touch ? const Size(52, 30) : const Size(42, 24);
     final target = touch ? Oito2Sizes.minTouchTarget : Oito2Sizes.buttonHeight;

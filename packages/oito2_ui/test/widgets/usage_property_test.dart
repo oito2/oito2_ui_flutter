@@ -244,5 +244,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(opacity(), 1);
     });
+
+    testWidgets('a mouse connected later hides the copy button until hover', (
+      tester,
+    ) async {
+      await pumpOito2(
+        tester,
+        SizedBox(width: 400, child: Oito2PropertyList(properties: _properties)),
+      );
+      double opacity() =>
+          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+      expect(opacity(), 1);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+      expect(opacity(), 0);
+    });
   });
 }

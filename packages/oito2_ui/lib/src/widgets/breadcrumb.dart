@@ -303,17 +303,13 @@ class _Oito2BreadcrumbState<T> extends State<Oito2Breadcrumb<T>>
   }
 
   /// Returns the width of [label] in [style] at [scaler], rounded up.
-  double _labelWidth(String label, TextStyle? style, TextScaler scaler) {
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width.ceilToDouble();
-  }
+  double _labelWidth(String label, TextStyle? style, TextScaler scaler) =>
+      measureTextWidth(
+        label,
+        style,
+        scaler: scaler,
+        direction: Directionality.of(context),
+      ).ceilToDouble();
 
   /// Returns the range of segment indexes, start inclusive and end
   /// exclusive, that collapse into the "…" button for [maxWidth], or null

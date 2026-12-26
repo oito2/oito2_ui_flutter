@@ -18,6 +18,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/motion.dart';
+import 'widget_helpers.dart';
 
 /// How an [Oito2Swap] changes between its two widgets.
 enum Oito2SwapEffect {
@@ -67,9 +68,8 @@ class Oito2Swap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final instant = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return AnimatedSwitcher(
-      duration: instant ? Duration.zero : duration,
+      duration: motionDuration(context, duration),
       switchInCurve: Oito2Motion.standard,
       switchOutCurve: Oito2Motion.standard,
       transitionBuilder: (child, animation) => switch (effect) {

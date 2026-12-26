@@ -52,6 +52,25 @@ class RenderSizeReporter extends RenderProxyBox {
   }
 }
 
+/// Returns the width of [text] laid out on one line in [style] at
+/// [scaler], in [direction].
+double measureTextWidth(
+  String text,
+  TextStyle? style, {
+  required TextScaler scaler,
+  TextDirection direction = TextDirection.ltr,
+}) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: direction,
+    textScaler: scaler,
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
 /// Returns [duration], or zero when [context] asks to disable animations.
 Duration motionDuration(BuildContext context, Duration duration) =>
     (MediaQuery.maybeDisableAnimationsOf(context) ?? false)

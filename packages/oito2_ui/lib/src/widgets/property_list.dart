@@ -139,14 +139,15 @@ class Oito2PropertyList extends StatelessWidget {
         if (!stacked) {
           for (final group in groups) {
             for (final property in group.properties) {
-              final painter = TextPainter(
-                text: TextSpan(text: property.label, style: labelStyle),
-                textDirection: Directionality.of(context),
-                textScaler: textScaler,
-                maxLines: 1,
-              )..layout();
-              labelWidth = math.max(labelWidth, painter.width);
-              painter.dispose();
+              labelWidth = math.max(
+                labelWidth,
+                measureTextWidth(
+                  property.label,
+                  labelStyle,
+                  scaler: textScaler,
+                  direction: Directionality.of(context),
+                ),
+              );
             }
           }
           labelWidth = math.min(labelWidth.ceilToDouble() + 1, width * 0.4);
@@ -213,6 +214,27 @@ class _PropertyRowState extends State<_PropertyRow> {
   bool _hovered = false;
   bool _focused = false;
 
+  /// The mouse tracker, followed so the copy button shows for good when
+  /// the last mouse leaves and hides until a hover when one connects.
+  final MouseTracker _tracker = RendererBinding.instance.mouseTracker;
+
+  @override
+  void initState() {
+    super.initState();
+    _tracker.addListener(_onMouse);
+  }
+
+  @override
+  void dispose() {
+    _tracker.removeListener(_onMouse);
+    super.dispose();
+  }
+
+  /// Rebuilds when a mouse connects or disconnects.
+  void _onMouse() {
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final property = widget.property;
@@ -259,7 +281,7 @@ class _PropertyRowState extends State<_PropertyRow> {
     );
     Widget row = labelled;
     if (copied != null) {
-      final mouse = RendererBinding.instance.mouseTracker.mouseIsConnected;
+      final mouse = _tracker.mouseIsConnected;
       final shown = _hovered || _focused || !mouse;
       row = MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),

@@ -44,8 +44,7 @@ class Oito2Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final touch =
-        Theme.of(context).materialTapTargetSize == MaterialTapTargetSize.padded;
+    final touch = padsTapTargets(context);
     // The tab bar puts the tab inside the focusable ink of the tab, so the
     // ring follows the focus of that ancestor and the keyboard modality.
     final focused = Focus.maybeOf(context)?.hasFocus ?? false;
@@ -353,7 +352,7 @@ class _Oito2VerticalTabBarState extends State<Oito2VerticalTabBar> {
     final scheme = theme.colorScheme;
     final subtle = widget.style == Oito2TabBarStyle.subtle;
     final accent = semanticColorsOf(context).primaryText;
-    final touch = theme.materialTapTargetSize == MaterialTapTargetSize.padded;
+    final touch = padsTapTargets(context);
     // On touch platforms each tab reaches the 48-pixel minimum tap target.
     final height = touch ? Oito2Sizes.minTouchTarget : controlHeightOf(context);
     const gap = Oito2Spacing.xxs;

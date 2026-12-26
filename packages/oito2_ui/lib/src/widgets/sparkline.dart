@@ -15,7 +15,6 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -582,7 +581,7 @@ class _SparklinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SparklinePainter oldDelegate) =>
-      !listEquals(oldDelegate.values, values) ||
+      !_sameValues(oldDelegate.values, values) ||
       oldDelegate.type != type ||
       oldDelegate.color != color ||
       oldDelegate.ring != ring ||
@@ -593,11 +592,29 @@ class _SparklinePainter extends CustomPainter {
       oldDelegate.showLast != showLast ||
       oldDelegate.strokeWidth != strokeWidth ||
       oldDelegate.rtl != rtl;
+
+  /// Whether [a] and [b] hold the same values, with NaN equal to NaN, so
+  /// a gap in the data doesn't repaint the sparkline on every frame.
+  static bool _sameValues(List<double> a, List<double> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i] && !(a[i].isNaN && b[i].isNaN)) return false;
+    }
+    return true;
+  }
 }
+
+/// The sparkline number formats built so far, by locale.
+final Map<String, String Function(double value)> _sparklineFormats = {};
 
 /// Returns the decimal number format of [locale] for sparkline summaries:
 /// a value that rounds to zero, such as -0.0004, reads "0" without a sign.
-String Function(double value) _sparklineNumberFormat(String locale) {
+String Function(double value) _sparklineNumberFormat(String locale) =>
+    _sparklineFormats.putIfAbsent(locale, () => _buildNumberFormat(locale));
+
+/// Builds the sparkline number format of [locale].
+String Function(double value) _buildNumberFormat(String locale) {
   final format = NumberFormat.decimalPattern(locale);
   final zero = format.format(0);
   return (value) {

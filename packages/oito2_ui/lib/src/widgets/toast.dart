@@ -478,8 +478,7 @@ class _ToastViewState extends State<_ToastView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _controller.duration = reduced ? Duration.zero : Oito2Motion.slow;
+    _controller.duration = motionDuration(context, Oito2Motion.slow);
     if (_controller.isDismissed && !widget.closing) _controller.forward();
   }
 

@@ -196,13 +196,7 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
 
   /// Cycles the theme mode: system, light, dark.
   void _cycleThemeMode() => widget.controller.updateAppearance(
-    (a) => a.copyWith(
-      themeMode: switch (a.themeMode) {
-        ThemeMode.system => ThemeMode.light,
-        ThemeMode.light => ThemeMode.dark,
-        ThemeMode.dark => ThemeMode.system,
-      },
-    ),
+    (a) => a.copyWith(themeMode: _nextThemeMode(a.themeMode)),
   );
 
   /// The app-wide commands: palette, shortcuts help, search, settings,
@@ -600,20 +594,17 @@ class _ThemeModeButton extends StatelessWidget {
 
   Widget _build(BuildContext context, ShowcaseOptions options) {
     if (options.preset != null) return const SizedBox.shrink();
-    final (icon, label, next) = switch (options.appearance.themeMode) {
-      ThemeMode.system => (
-        LucideIcons.sun_moon,
-        'System style',
-        ThemeMode.light,
-      ),
-      ThemeMode.light => (LucideIcons.sun, 'Light style', ThemeMode.dark),
-      ThemeMode.dark => (LucideIcons.moon, 'Dark style', ThemeMode.system),
+    final (icon, label) = switch (options.appearance.themeMode) {
+      ThemeMode.system => (LucideIcons.sun_moon, 'System style'),
+      ThemeMode.light => (LucideIcons.sun, 'Light style'),
+      ThemeMode.dark => (LucideIcons.moon, 'Dark style'),
     };
     return IconButton(
       tooltip: label,
       icon: Icon(icon),
-      onPressed: () =>
-          controller.updateAppearance((a) => a.copyWith(themeMode: next)),
+      onPressed: () => controller.updateAppearance(
+        (a) => a.copyWith(themeMode: _nextThemeMode(a.themeMode)),
+      ),
     );
   }
 }
@@ -933,3 +924,10 @@ class _ShowcaseSettings extends StatelessWidget {
     );
   }
 }
+
+/// Returns the theme mode after [mode] in the cycle system, light, dark.
+ThemeMode _nextThemeMode(ThemeMode mode) => switch (mode) {
+  ThemeMode.system => ThemeMode.light,
+  ThemeMode.light => ThemeMode.dark,
+  ThemeMode.dark => ThemeMode.system,
+};

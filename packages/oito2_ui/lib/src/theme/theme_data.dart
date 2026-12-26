@@ -107,26 +107,15 @@ abstract final class Oito2Theme {
     Oito2Density? density,
     String fontFamily = Oito2Typography.fontFamily,
   }) {
-    final color = followSystemAccent ? settings.accentColor ?? accent : accent;
-    final shape = roundness ?? settings.roundness ?? Oito2Roundness.round;
-    final spacing = density ?? settings.density ?? Oito2Density.standard;
-    return brightness == Brightness.dark
-        ? dark(
-            accent: color,
-            highContrast: settings.highContrast,
-            platform: settings.platform,
-            roundness: shape,
-            density: spacing,
-            fontFamily: fontFamily,
-          )
-        : light(
-            accent: color,
-            highContrast: settings.highContrast,
-            platform: settings.platform,
-            roundness: shape,
-            density: spacing,
-            fontFamily: fontFamily,
-          );
+    return _withSystem(
+      settings,
+      brightness: brightness,
+      accent: (followSystemAccent ? settings.accentColor : null) ?? accent,
+      highContrast: settings.highContrast,
+      roundness: roundness,
+      density: density,
+      fontFamily: fontFamily,
+    );
   }
 
   /// The theme of the user's [preferences] for [brightness], with the
@@ -148,21 +137,40 @@ abstract final class Oito2Theme {
     required Brightness brightness,
     String fontFamily = Oito2Typography.fontFamily,
   }) {
-    final accent =
-        (preferences.followSystemAccent ? settings.accentColor : null) ??
-        preferences.accent.color;
-    final highContrast = preferences.highContrast || settings.highContrast;
-    return fromColors(
-      brightness == Brightness.dark
-          ? Oito2ColorTheme.dark(accent: accent, highContrast: highContrast)
-          : Oito2ColorTheme.light(accent: accent, highContrast: highContrast),
-      platform: settings.platform,
-      roundness:
-          preferences.roundness ?? settings.roundness ?? Oito2Roundness.round,
-      density: preferences.density ?? settings.density ?? Oito2Density.standard,
+    return _withSystem(
+      settings,
+      brightness: brightness,
+      accent:
+          (preferences.followSystemAccent ? settings.accentColor : null) ??
+          preferences.accent.color,
+      highContrast: preferences.highContrast || settings.highContrast,
+      roundness: preferences.roundness,
+      density: preferences.density,
       fontFamily: fontFamily,
     );
   }
+
+  /// The theme for [brightness] with [accent] and [highContrast], on the
+  /// platform of [settings], with [roundness] and [density], otherwise
+  /// those [settings] report, otherwise [Oito2Roundness.round] and
+  /// [Oito2Density.standard].
+  static ThemeData _withSystem(
+    Oito2SystemSettings settings, {
+    required Brightness brightness,
+    required Color? accent,
+    required bool highContrast,
+    required Oito2Roundness? roundness,
+    required Oito2Density? density,
+    required String fontFamily,
+  }) => fromColors(
+    brightness == Brightness.dark
+        ? Oito2ColorTheme.dark(accent: accent, highContrast: highContrast)
+        : Oito2ColorTheme.light(accent: accent, highContrast: highContrast),
+    platform: settings.platform,
+    roundness: roundness ?? settings.roundness ?? Oito2Roundness.round,
+    density: density ?? settings.density ?? Oito2Density.standard,
+    fontFamily: fontFamily,
+  );
 
   /// The theme for already resolved [colors].
   ///

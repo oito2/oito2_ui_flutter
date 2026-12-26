@@ -349,14 +349,9 @@ class Oito2MasterListView extends StatefulWidget {
   State<Oito2MasterListView> createState() => _Oito2MasterListViewState();
 }
 
-class _Oito2MasterListViewState extends State<Oito2MasterListView> {
+class _Oito2MasterListViewState extends State<Oito2MasterListView>
+    with ItemKeysMixin {
   final _scroll = ScrollController();
-
-  /// One key per built tile, kept while the selection moves, so the focused
-  /// tile keeps its element and its focus.
-  final Map<int, GlobalKey> _tileKeys = {};
-
-  GlobalKey _keyFor(int index) => _tileKeys.putIfAbsent(index, GlobalKey.new);
 
   @override
   void initState() {
@@ -367,7 +362,7 @@ class _Oito2MasterListViewState extends State<Oito2MasterListView> {
   @override
   void didUpdateWidget(Oito2MasterListView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _tileKeys.removeWhere((index, _) => index >= widget.length);
+    pruneItemKeys(widget.length);
     if (oldWidget.selectedIndex != widget.selectedIndex) _revealSoon();
   }
 
@@ -400,7 +395,7 @@ class _Oito2MasterListViewState extends State<Oito2MasterListView> {
       }
       return;
     }
-    final tile = _tileKeys[widget.selectedIndex]?.currentContext;
+    final tile = itemContext(widget.selectedIndex);
     if (tile == null || tile.findRenderObject() == null) {
       if (retries == 0 || widget.length == 0) return;
       final extent = position.maxScrollExtent + position.viewportDimension;
@@ -431,7 +426,7 @@ class _Oito2MasterListViewState extends State<Oito2MasterListView> {
         itemBuilder: (context, index) {
           final selected = index == widget.selectedIndex;
           return Padding(
-            key: _keyFor(index),
+            key: keyForItem(index),
             padding: EdgeInsets.only(top: index == 0 ? 0 : spacing),
             child: Oito2MasterTileScope(
               index: index,

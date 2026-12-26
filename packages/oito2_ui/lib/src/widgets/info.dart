@@ -181,7 +181,7 @@ class InfoFrame extends StatelessWidget {
           borderRadius: Oito2ShapeTheme.of(context).mAll,
           border: Border.all(color: foreground.withValues(alpha: 0.5)),
         ),
-        child: builder(context, InfoFrameParts._(context, type, foreground)),
+        child: builder(context, InfoFrameParts._of(context, type, foreground)),
       ),
     );
   }
@@ -189,10 +189,35 @@ class InfoFrame extends StatelessWidget {
 
 /// The icon, title and message of an [InfoFrame], styled for its type.
 class InfoFrameParts {
-  InfoFrameParts._(this._context, this._type, this.foreground);
+  InfoFrameParts._(
+    this.foreground,
+    this._typeIcon,
+    this._typeLabel,
+    this._titleStyle,
+    this._messageStyle,
+  );
 
-  final BuildContext _context;
-  final Oito2InfoType _type;
+  /// Resolves the parts of [type] with [foreground] from the theme and the
+  /// strings of [context], keeping only the values.
+  factory InfoFrameParts._of(
+    BuildContext context,
+    Oito2InfoType type,
+    Color foreground,
+  ) {
+    final theme = Theme.of(context);
+    return InfoFrameParts._(
+      foreground,
+      type.icon,
+      type.labelIn(Oito2Localizations.of(context)),
+      theme.textTheme.titleSmall?.copyWith(color: foreground),
+      theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
+    );
+  }
+
+  final IconData _typeIcon;
+  final String _typeLabel;
+  final TextStyle? _titleStyle;
+  final TextStyle? _messageStyle;
 
   /// The type color, adjusted to reach 4.5:1 on the frame background.
   final Color foreground;
@@ -202,33 +227,18 @@ class InfoFrameParts {
   Widget icon(Widget? icon) => IconTheme.merge(
     data: IconThemeData(color: foreground, size: Oito2Sizes.iconSize),
     // The kind is read out, not only shown by color and icon.
-    child:
-        icon ??
-        Icon(
-          _type.icon,
-          semanticLabel: _type.labelIn(Oito2Localizations.of(_context)),
-        ),
+    child: icon ?? Icon(_typeIcon, semanticLabel: _typeLabel),
   );
 
   /// Returns [title] in the small title style and [foreground], or null.
   Widget? title(Widget? title) => title == null
       ? null
-      : DefaultTextStyle.merge(
-          style: Theme.of(_context).textTheme.titleSmall
-              ?.copyWith(color: foreground),
-          child: title,
-        );
+      : DefaultTextStyle.merge(style: _titleStyle, child: title);
 
   /// Returns [message] in the medium body style on the surface, or null.
   Widget? message(Widget? message) {
     if (message == null) return null;
-    final theme = Theme.of(_context);
-    return DefaultTextStyle.merge(
-      style: theme.textTheme.bodyMedium?.copyWith(
-        color: theme.colorScheme.onSurface,
-      ),
-      child: message,
-    );
+    return DefaultTextStyle.merge(style: _messageStyle, child: message);
   }
 }
 

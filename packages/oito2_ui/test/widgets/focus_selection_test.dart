@@ -172,6 +172,31 @@ void main() {
       );
     });
 
+    testWidgets('a change of modality stops rebuilding at a scrollable', (
+      tester,
+    ) async {
+      var builds = 0;
+      await pumpOito2(
+        tester,
+        Builder(
+          builder: (context) {
+            builds++;
+            return SingleChildScrollView(
+              child: Focus(autofocus: true, child: const SizedBox(height: 20)),
+            );
+          },
+        ),
+      );
+      await tester.pump();
+      // Reading the modality starts tracking the keyboard.
+      Oito2FocusVisibility.instance;
+      final before = builds;
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(Oito2FocusVisibility.isOn, isTrue);
+      expect(builds, before);
+    });
+
     testWidgets('the shared modality cannot be broken from outside', (
       tester,
     ) async {

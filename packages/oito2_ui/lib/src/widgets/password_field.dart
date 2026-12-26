@@ -113,6 +113,9 @@ class Oito2PasswordField extends StatefulWidget {
   /// Rates the password for the strength meter; when null,
   /// [Oito2PasswordStrength.estimate] rates it with
   /// [strengthUserInputs].
+  ///
+  /// Pass a stable function, such as a tear-off or a final field: a new
+  /// function on each build of the parent rates the same text again.
   final Oito2PasswordStrength Function(String password)? strengthEstimator;
 
   /// Words the default estimator treats as easy to guess, such as the

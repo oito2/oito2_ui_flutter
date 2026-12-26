@@ -362,6 +362,25 @@ void main() {
       return chosen;
     }
 
+    testWidgets('a rebuild leaves a list the user scrolled where it is', (
+      tester,
+    ) async {
+      final highlight = ValueNotifier(0);
+      addTearDown(highlight.dispose);
+      await pumpView(tester, count: 30, maxHeight: 200, highlight: highlight);
+      await tester.drag(find.byType(ListView), const Offset(0, -60));
+      await tester.pumpAndSettle();
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      final scrolled = position.pixels;
+      expect(scrolled, greaterThan(0));
+      // The same highlight, built again by the parent.
+      await pumpView(tester, count: 30, maxHeight: 200, highlight: highlight);
+      await tester.pumpAndSettle();
+      expect(position.pixels, scrolled);
+    });
+
     testWidgets('highlights the query and chooses the tapped option', (
       tester,
     ) async {

@@ -305,8 +305,9 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
     final slots = widget.slotsPerDay;
     final next = List<T>.of(widget.schedule);
     var changed = false;
+    final days = _texts?.days;
     for (var row = rect.top; row <= rect.bottom; row++) {
-      final day = _dayOfRow(row);
+      final day = days?[row] ?? _dayOfRow(row);
       for (var slot = rect.start; slot <= rect.end; slot++) {
         final index = day * slots + slot;
         if (next[index] != brush) {
@@ -488,17 +489,8 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
   }
 
   /// Returns the width of [text] in [style].
-  double _textWidth(String text, TextStyle? style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
-  }
+  double _textWidth(String text, TextStyle? style) =>
+      measureTextWidth(text, style, scaler: MediaQuery.textScalerOf(context));
 
   /// Returns how many slots apart header labels show so that each fits
   /// in the slots up to the next one: the smallest divisor of the slot
@@ -552,6 +544,7 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
     ];
     _textsKey = key;
     return _texts = (
+      days: days,
       shortNames: shortNames,
       fullNames: [for (final day in days) _dayName(day, short: false)],
       times: [for (var slot = 0; slot <= slots; slot++) _time(_minuteOf(slot))],
@@ -594,7 +587,7 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
         value.value: (value, index),
     };
     final texts = _textsFor(dayStyle, muted);
-    final days = [for (var row = 0; row < 7; row++) _dayOfRow(row)];
+    final days = texts.days;
     final shortNames = texts.shortNames;
     final fullNames = texts.fullNames;
     final times = texts.times;
@@ -915,10 +908,11 @@ class _LegendChip extends StatelessWidget {
 }
 
 /// The texts of an [Oito2WeekScheduleGrid] that depend on the locale and
-/// the slot count: the short and full day names in row order, the time
-/// at every slot boundary, the default slot labels, the width of the day
-/// column and the width of the widest label.
+/// the slot count: the day of each row, the short and full day names in
+/// row order, the time at every slot boundary, the default slot labels,
+/// the width of the day column and the width of the widest label.
 typedef _WeekTexts = ({
+  List<int> days,
   List<String> shortNames,
   List<String> fullNames,
   List<String> times,

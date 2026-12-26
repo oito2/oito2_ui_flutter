@@ -256,6 +256,21 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
   CodeLines? _semanticsLines;
   String _semanticsText = '';
 
+  /// The lines [_text] was joined from, and the text they join to.
+  CodeLines? _textLines;
+  String _text = '';
+
+  /// The whole text, joined again only when the lines change, so an edit
+  /// joins it once for [Oito2CodeEditor.onChanged] and the semantics.
+  String get _currentText {
+    final lines = _controller.codeLines;
+    if (!identical(lines, _textLines)) {
+      _textLines = lines;
+      _text = _controller.text;
+    }
+    return _text;
+  }
+
   /// The accessibility value: the code up to [_maxSemanticsLength] code
   /// units, without splitting a surrogate pair, taken again only when the
   /// lines change.
@@ -263,7 +278,7 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     final lines = _controller.codeLines;
     if (!identical(lines, _semanticsLines)) {
       _semanticsLines = lines;
-      final text = _controller.text;
+      final text = _currentText;
       if (text.length <= _maxSemanticsLength) {
         _semanticsText = text;
       } else {
@@ -287,7 +302,7 @@ class _Oito2CodeEditorState extends State<Oito2CodeEditor> {
     final lines = _controller.codeLines;
     if (identical(lines, _lines)) return;
     _lines = lines;
-    widget.onChanged?.call(_controller.text);
+    widget.onChanged?.call(_currentText);
     if (!mounted) return;
     _edits.value++;
     final sized = widget.minLines != null || widget.maxLines != null;

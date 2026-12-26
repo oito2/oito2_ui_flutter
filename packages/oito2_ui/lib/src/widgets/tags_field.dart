@@ -238,12 +238,7 @@ class _Oito2TagsFieldState extends State<Oito2TagsField>
     while (_tagNodes.length > widget.tags.length) {
       removed.add(_tagNodes.removeLast());
     }
-    if (removed.isEmpty) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      for (final node in removed) {
-        node.dispose();
-      }
-    });
+    disposeAfterFrame(removed);
   }
 
   /// Whether [tag] can be appended to [tags] under the field's rules.

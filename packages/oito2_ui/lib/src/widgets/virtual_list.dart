@@ -29,6 +29,7 @@ import '../collections/selection_controller.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../theme/selection_colors.dart';
 import '../tokens/geometry.dart';
 import 'list_box.dart';
 import 'list_reorder.dart';
@@ -186,6 +187,10 @@ class Oito2VirtualList<T> extends StatefulWidget {
 /// and clicks into selection changes.
 class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
     with ListReorderMixin<T, Oito2VirtualList<T>> {
+  /// The selection colors of the rows, over the background behind the
+  /// list, taken once per build instead of once per row.
+  Oito2SelectionColors? _rowColors;
+
   final _focusNode = FocusNode(debugLabel: 'Oito2VirtualList');
   final _scroll = ScrollController();
   final _headerKey = GlobalKey();
@@ -614,6 +619,7 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
             selected: selected,
             disabled: disabled,
             focused: active,
+            colors: _rowColors,
             constraints: BoxConstraints(
               minHeight: padsTapTargets(context)
                   ? Oito2Sizes.minTouchTarget
@@ -715,6 +721,7 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
 
   @override
   Widget build(BuildContext context) {
+    _rowColors = selectionColorsOf(context, backgroundColorOf(context));
     final async = widget.asyncController;
     final status = _statusRow(context);
     final empty =

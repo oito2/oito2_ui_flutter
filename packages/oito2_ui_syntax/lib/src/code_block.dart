@@ -175,6 +175,20 @@ class Oito2CodeBlock extends StatefulWidget {
 }
 
 class _Oito2CodeBlockState extends State<Oito2CodeBlock> {
+  /// The code [_lineCount] was counted in, and its number of lines.
+  String? _countedCode;
+  int _lineCount = 1;
+
+  /// Returns the number of lines of [code], counted again only when the
+  /// code changes.
+  int _lineCountOf(String code) {
+    if (!identical(code, _countedCode)) {
+      _countedCode = code;
+      _lineCount = '\n'.allMatches(code).length + 1;
+    }
+    return _lineCount;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -325,7 +339,7 @@ class _Oito2CodeBlockState extends State<Oito2CodeBlock> {
     final palette = Oito2SyntaxTheme.of(context);
     final style = Oito2CodeBlock.defaultTextStyle.merge(textStyle);
     final span = _highlighted(palette, style);
-    final lineCount = '\n'.allMatches(code).length + 1;
+    final lineCount = _lineCountOf(code);
     final highlightedLines = {
       for (final line in widget.highlightedLines)
         if (line >= 1 && line <= lineCount) line,

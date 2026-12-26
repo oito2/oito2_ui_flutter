@@ -142,12 +142,19 @@ class Oito2FocusVisibility extends ChangeNotifier
   /// Rebuilds the closest ancestors of the focused widget, so that
   /// controls that resolve their focus ring from their focused state
   /// draw or drop it although the focus itself did not move.
+  ///
+  /// It stops at a scrollable, an overlay or a navigator, which hold whole
+  /// lists and pages that a change of the ring never needs to rebuild.
   void _rebuildAroundFocus() {
     final context = _manager?.primaryFocus?.context;
     if (context is! Element || !context.mounted) return;
     var depth = 0;
     context.markNeedsBuild();
     context.visitAncestorElements((element) {
+      final widget = element.widget;
+      if (widget is Scrollable || widget is Overlay || widget is Navigator) {
+        return false;
+      }
       element.markNeedsBuild();
       return ++depth < _rebuildDepth;
     });

@@ -76,12 +76,22 @@ class SelectableRowFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Every row keeps the same structure, so a row that becomes the active
+    // one during a drag keeps its state; a change of modality rebuilds the
+    // rows, not the list around them.
+    return Oito2FocusVisibilityBuilder(
+      builder: (context, keyboard, _) =>
+          _frame(context, focusShown: keyboard && focused),
+    );
+  }
+
+  /// Builds the row box, showing the focus when [focusShown].
+  Widget _frame(BuildContext context, {required bool focusShown}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final radius = Oito2ShapeTheme.of(context).sAll;
     final colors =
         this.colors ?? selectionColorsOf(context, backgroundColorOf(context));
-    final focusShown = Oito2FocusVisibility.isOn && focused;
     final ring = focusShown && highContrastOf(context);
     final foreground = disabled
         ? scheme.onSurface.withValues(alpha: Oito2Opacity.disabledContent)

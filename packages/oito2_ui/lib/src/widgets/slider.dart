@@ -455,13 +455,13 @@ class _SliderFrame extends StatelessWidget {
     for (final mark in marks) {
       final label = mark.label;
       if (label == null) continue;
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      )..layout();
-      if (painter.width > widest) widest = painter.width;
-      painter.dispose();
+      final width = measureTextWidth(
+        label,
+        style,
+        scaler: MediaQuery.textScalerOf(context),
+        direction: Directionality.of(context),
+      );
+      if (width > widest) widest = width;
     }
     return widest == 0
         ? 4

@@ -38,9 +38,7 @@ class Oito2LineHighlight {
       tint: theme.colorScheme.primary.withValues(
         alpha: Oito2SyntaxPalette.highlightedLineOpacity,
       ),
-      bar:
-          Oito2SemanticColors.maybeOf(context)?.primaryText ??
-          theme.colorScheme.primary,
+      bar: Oito2SemanticColors.of(context).primaryText,
     );
   }
 

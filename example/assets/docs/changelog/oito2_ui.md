@@ -179,6 +179,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Oito2PasswordField`: an error shown with the Caps Lock warning keeps the error color when the theme has no error style.
 - `Oito2ShortcutRecorder` draws its recording border in the accent text color and the focus ring width.
 - `Oito2FocusVisibility.navigationKeys` is unmodifiable, and `dispose` on the shared modality does nothing.
+- `Oito2Autocomplete` scrolls the highlighted option into view only when the highlight moves, so a list the user scrolled stays where it is when the field rebuilds.
+- `Oito2PropertyList` hides the copy buttons until a hover when a mouse connects after the list is shown, and shows them when the last mouse leaves.
+- A change of the keyboard modality rebuilds less of the app: it stops at the closest list, overlay or page, and the rows of lists and trees follow the modality on their own.
+- `Oito2PasswordField`: the docs of `strengthEstimator` ask for a stable function, since a new one rates the same text again.
 
 ### Removed
 

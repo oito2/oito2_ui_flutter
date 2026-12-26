@@ -13,7 +13,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../format/format.dart';
@@ -122,8 +121,7 @@ class Oito2UsageBar extends StatelessWidget {
     if (units != null) {
       return Oito2Format.of(context).bytes(amount.round(), units: units);
     }
-    final locale = Oito2Format.of(context).locale;
-    return NumberFormat.decimalPattern(locale).format(amount);
+    return formatDecimal(context, amount);
   }
 
   @override
@@ -131,10 +129,8 @@ class Oito2UsageBar extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final strings = Oito2Localizations.of(context);
-    final locale = Oito2Format.of(context).locale;
     final tone = this.tone;
-    final percent = NumberFormat.percentPattern(locale)
-        .format(fraction.isFinite ? fraction : 0);
+    final percent = formatPercent(context, fraction.isFinite ? fraction : 0);
     final text = total == 1 && formatValue == null && byteUnits == null
         ? percent
         : strings.usageOf(_format(context, value), _format(context, total));

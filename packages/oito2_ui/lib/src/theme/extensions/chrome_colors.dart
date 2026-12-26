@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../foundation/contrast.dart';
 import '../../tokens/colors.dart';
+import '../selection_colors.dart';
 import 'semantic_colors.dart';
 
 /// Colors of the structural window chrome: the page background, a narrow
@@ -83,8 +84,11 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
     final frameIsMainbar = _isDarker(mainbar, background);
     final frame = frameIsMainbar ? mainbar : background;
     final island = frameIsMainbar ? background : mainbar;
-    final text = primaryText ?? colorScheme.primary;
-    final selection = selectionOver(text, frame);
+    final picked = Oito2SelectionColors.over(
+      frame,
+      primaryText: primaryText ?? colorScheme.primary,
+      highContrast: highContrast,
+    );
     return Oito2ChromeColors(
       background: background,
       sidebar: sidebar,
@@ -93,10 +97,8 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
       dialog: colorScheme.brightness == Brightness.dark
           ? colorScheme.surfaceContainerHigh
           : colorScheme.surface,
-      selection: selection,
-      onSelection: Oito2Contrast.ensure(text, [
-        selection,
-      ], highContrast ? Oito2Contrast.textAAA : Oito2Contrast.textAA),
+      selection: picked.selection,
+      onSelection: picked.onSelection,
       islandOutline: highContrast ? colorScheme.outline : island,
       highContrast: highContrast,
     );
@@ -107,23 +109,25 @@ class Oito2ChromeColors extends ThemeExtension<Oito2ChromeColors> {
   /// color of its [Oito2SemanticColors], when it has them, for the
   /// selection.
   factory Oito2ChromeColors.fromTheme(ThemeData theme, {Color? titleBar}) {
-    return Oito2ChromeColors.fromColorScheme(
+    Oito2ChromeColors build() => Oito2ChromeColors.fromColorScheme(
       theme.colorScheme,
       background: theme.scaffoldBackgroundColor,
       titleBar: titleBar,
       primaryText: theme.extension<Oito2SemanticColors>()?.primaryText,
     );
+    // A theme is immutable, so its colors are computed once per theme.
+    return titleBar == null ? (_fromThemeCache[theme] ??= build()) : build();
   }
+
+  /// The colors [Oito2ChromeColors.fromTheme] computed for each theme
+  /// without a title bar color.
+  static final Expando<Oito2ChromeColors> _fromThemeCache = Expando();
 
   /// Returns the background of a selected item over [background]:
   /// [primaryText] at [Oito2Opacity.selected] over it, quantized to 8
   /// bits.
-  static Color selectionOver(Color primaryText, Color background) => Color(
-    Color.alphaBlend(
-      primaryText.withValues(alpha: Oito2Opacity.selected),
-      background,
-    ).toARGB32(),
-  );
+  static Color selectionOver(Color primaryText, Color background) =>
+      Oito2SelectionColors.over(background, primaryText: primaryText).selection;
 
   /// The minimum contrast ratio between adjacent chrome surfaces: the
   /// page background, the sidebar and the mainbar.

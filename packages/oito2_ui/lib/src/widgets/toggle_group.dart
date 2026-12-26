@@ -118,10 +118,11 @@ class _Oito2ToggleGroupState<T> extends State<Oito2ToggleGroup<T>> {
     while (_nodes.length < widget.items.length) {
       _nodes.add(FocusNode(debugLabel: 'Oito2ToggleGroup item'));
     }
+    final removed = <FocusNode>[];
     while (_nodes.length > widget.items.length) {
-      final node = _nodes.removeLast();
-      WidgetsBinding.instance.addPostFrameCallback((_) => node.dispose());
+      removed.add(_nodes.removeLast());
     }
+    disposeAfterFrame(removed);
   }
 
   /// Whether the item at [index] responds to input.

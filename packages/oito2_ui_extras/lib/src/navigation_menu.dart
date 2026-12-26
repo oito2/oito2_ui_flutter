@@ -91,8 +91,7 @@ class Oito2NavigationMenu extends StatefulWidget {
 /// The text-safe accent of the theme, or its primary color when the
 /// theme wasn't built by `Oito2Theme`.
 Color _accent(BuildContext context) =>
-    Oito2SemanticColors.maybeOf(context)?.primaryText ??
-    Theme.of(context).colorScheme.primary;
+    Oito2SemanticColors.of(context).primaryText;
 
 class _Oito2NavigationMenuState extends State<Oito2NavigationMenu> {
   final _stackKey = GlobalKey();

@@ -277,16 +277,8 @@ class Oito2NavigationRail extends StatefulWidget {
   State<Oito2NavigationRail> createState() => _Oito2NavigationRailState();
 }
 
-class _Oito2NavigationRailState extends State<Oito2NavigationRail> {
-  /// One key per item, kept while the selection moves, so the focused item
-  /// keeps its element and its focus.
-  final Map<int, GlobalKey> _itemKeys = {};
-
-  GlobalKey _keyFor(int index) => _itemKeys.putIfAbsent(index, GlobalKey.new);
-
-  BuildContext? get _selectedContext =>
-      _itemKeys[widget.selectedIndex]?.currentContext;
-
+class _Oito2NavigationRailState extends State<Oito2NavigationRail>
+    with ItemKeysMixin {
   @override
   void initState() {
     super.initState();
@@ -296,7 +288,7 @@ class _Oito2NavigationRailState extends State<Oito2NavigationRail> {
   @override
   void didUpdateWidget(Oito2NavigationRail oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _itemKeys.removeWhere((index, _) => index >= widget.items.length);
+    pruneItemKeys(widget.items.length);
     if (oldWidget.selectedIndex != widget.selectedIndex ||
         oldWidget.style != widget.style) {
       _revealSoon();
@@ -307,7 +299,7 @@ class _Oito2NavigationRailState extends State<Oito2NavigationRail> {
   /// fully visible.
   void _revealSoon() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = _selectedContext;
+      final context = itemContext(widget.selectedIndex);
       if (mounted && context != null) revealCentered(context);
     });
   }
@@ -353,7 +345,7 @@ class _Oito2NavigationRailState extends State<Oito2NavigationRail> {
                         children: [
                           for (var i = 0; i < items.length; i++)
                             Oito2NavigationRailItem(
-                              key: _keyFor(i),
+                              key: keyForItem(i),
                               item: items[i],
                               selected: i == widget.selectedIndex,
                               style: style,

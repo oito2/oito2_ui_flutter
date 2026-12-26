@@ -24,6 +24,7 @@ String numberLocaleOf(BuildContext context) => Oito2Format.of(context).locale;
 
 /// The integer and percent formats built so far, by locale.
 final Map<String, NumberFormat> _integerFormats = {};
+final Map<String, NumberFormat> _decimalFormats = {};
 final Map<String, NumberFormat> _percentFormats = {};
 
 /// Returns [value] rounded to a whole number and written as the locale of
@@ -33,6 +34,15 @@ String formatInteger(BuildContext context, num value) {
   return _integerFormats
       .putIfAbsent(locale, () => NumberFormat.decimalPattern(locale))
       .format(value.round());
+}
+
+/// Returns [value] written as the locale of [context] writes decimal
+/// numbers, such as `1,234.5` in English.
+String formatDecimal(BuildContext context, num value) {
+  final locale = numberLocaleOf(context);
+  return _decimalFormats
+      .putIfAbsent(locale, () => NumberFormat.decimalPattern(locale))
+      .format(value);
 }
 
 /// Returns [fraction] as a whole percentage written as the locale of

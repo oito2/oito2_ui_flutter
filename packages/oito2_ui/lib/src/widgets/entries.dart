@@ -1035,13 +1035,11 @@ class _Oito2SegmentedEntryState extends State<Oito2SegmentedEntry>
     return _widths.putIfAbsent((segment.length, segment.numeric), () {
       // A text segment fits wide letters, a numeric one digits.
       final sample = segment.numeric ? '0' : 'W';
-      final painter = TextPainter(
-        text: TextSpan(text: sample * segment.length, style: style),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
+      final width = measureTextWidth(
+        sample * segment.length,
+        style,
+        scaler: scaler,
+      );
       return width + Oito2SpacingTheme.of(context).md * 2 + 2;
     });
   }

@@ -24,6 +24,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
 import '../tokens/motion.dart';
 import 'anchored_panel.dart';
+import 'widget_helpers.dart';
 
 /// One step of an [Oito2Tour].
 @immutable
@@ -251,8 +252,7 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
     if (index == _shownIndex) return;
     _shownIndex = index;
     _from = _displayed;
-    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _move.duration = reduced ? Duration.zero : Oito2Motion.slow;
+    _move.duration = motionDuration(context, Oito2Motion.slow);
     _move.forward(from: 0);
     final targetContext = _controller.steps[index].target?.currentContext;
     if (targetContext != null) {

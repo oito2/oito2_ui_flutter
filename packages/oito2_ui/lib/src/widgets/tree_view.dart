@@ -20,7 +20,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show Drag;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../collections/selection_controller.dart';
@@ -28,6 +27,7 @@ import '../collections/text_folding.dart';
 import '../collections/tree_collection.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../theme/selection_colors.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'context_menu.dart';
@@ -345,6 +345,10 @@ class Oito2TreeView<T> extends StatefulWidget {
 
 class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     with TableColumnsCustomization<Oito2TreeNode<T>, Oito2TreeView<T>> {
+  /// The selection colors of the rows, over the background behind the
+  /// list, taken once per build instead of once per row.
+  Oito2SelectionColors? _rowColors;
+
   final _focusNode = FocusNode(debugLabel: 'Oito2TreeView');
   final _scroll = ScrollController();
   final Set<String> _loading = {};
@@ -1371,7 +1375,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
                   duration: motionDuration(context, Oito2Motion.normal),
                   curve: Oito2Motion.standard,
                   child: Icon(
-                    rtl ? LucideIcons.chevron_left : LucideIcons.chevron_right,
+                    directionalChevron(context, forward: true),
                     size: 16,
                   ),
                 ),
@@ -1490,6 +1494,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
           selected: selected,
           disabled: node.disabled,
           focused: active,
+          colors: _rowColors,
           margin: EdgeInsets.symmetric(horizontal: _rowMargin),
           padding: padding,
           child: child,
@@ -1628,6 +1633,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
 
   @override
   Widget build(BuildContext context) {
+    _rowColors = selectionColorsOf(context, backgroundColorOf(context));
     _updateEntries();
     _computeCheckStates();
     final loadsKey = (_entriesKey, _seenReload, widget.onLoadChildren != null);

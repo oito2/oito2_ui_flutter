@@ -213,10 +213,9 @@ class _Oito2TableOfContentsState extends State<Oito2TableOfContents> {
     widget.onSelected?.call(index);
     final context = widget.entries[index].target.currentContext;
     if (context == null) return;
-    final reduced = MediaQuery.maybeDisableAnimationsOf(this.context) ?? false;
     Scrollable.ensureVisible(
       context,
-      duration: reduced ? Duration.zero : Oito2Motion.slow,
+      duration: motionDuration(this.context, Oito2Motion.slow),
       curve: Oito2Motion.standard,
     );
   }
