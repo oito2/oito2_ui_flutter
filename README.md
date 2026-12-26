@@ -102,12 +102,13 @@ git push origin oito2_ui_syntax-v0.8.1
 
 The tag is `<package>-v<version>`; the workflow checks that the version is the one in the package's `pubspec.yaml` and that its `CHANGELOG.md` has a section for it. Publish the packages in dependency order: `oito2_ui_test_utils`, `oito2_ui`, `oito2_ui_syntax`, then `oito2_ui_themes`, `oito2_ui_settings`, `oito2_ui_window`, `oito2_ui_extras` and `oito2_ui_files`, and `oito2_ui_code_editor` last.
 
-A `vX.Y.Z` tag creates the GitHub release: its notes come from the package CHANGELOG sections of that version, and its assets are the showcase for Linux (`oito2_ui_example-X.Y.Z-linux-x64.tar.gz`, with the desktop entry and icons under `share/`), the showcase for Windows (`oito2_ui_example-X.Y.Z-windows-x64.zip`) and `SHA256SUMS`. Running the Release workflow by hand with an existing tag builds the Windows showcase of that tag and adds it to its release.
+A `vX.Y.Z` tag creates the GitHub release: its notes come from the package CHANGELOG sections of that version, and its assets are the showcase for Linux (`oito2_ui_example-X.Y.Z-linux-x64.tar.gz`, with the desktop entry and icons under `share/`), the showcase for Windows (`oito2_ui_example-X.Y.Z-windows-x64.zip`) and `SHA256SUMS`. The release is immutable: it is created with all its assets at once, and a release that fails is fixed with a new patch version.
 
 ## Documentation
 
 - [Showcase and documentation site](https://oito2.github.io/oito2_ui_flutter/): every component, live, with its API reference and guides.
 - [Showcase app README](example/README.md): running and building the showcase.
+- [Contributing](CONTRIBUTING.md): the checks a change must pass and the release process.
 - [OITO2 UI](https://github.com/oito2/oito2_ui): the design system's guidelines, tokens and specification.
 
 ## License

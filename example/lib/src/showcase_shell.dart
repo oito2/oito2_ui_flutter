@@ -33,9 +33,13 @@ const _drawerWidth = 280.0;
 /// The id of the Settings entry at the foot of the sidebar.
 const _settingsId = '#settings';
 
-/// The Git ref the showcase was built from: main, unless the build sets
-/// `SHOWCASE_REF`, as a release build does with its tag.
-const _sourceRef = String.fromEnvironment('SHOWCASE_REF', defaultValue: 'main');
+/// The `SHOWCASE_REF` the build sets, as a release build does with its tag;
+/// empty when the build sets none.
+const _buildRef = String.fromEnvironment('SHOWCASE_REF');
+
+/// The Git ref the showcase was built from: [_buildRef], or main when it is
+/// empty.
+const _sourceRef = _buildRef == '' ? 'main' : _buildRef;
 
 /// The GitHub URL of the repository folder that holds the page sources,
 /// at the ref the showcase was built from.

@@ -2,7 +2,7 @@ version: 2
 updates:
   # Keeps the SHA-pinned actions current, in the workflows and in the
   # composite actions of .github/actions; the version comments follow.
-  # Only versions published at least 7 days ago are proposed (security
+  # Only versions published at least 14 days ago are proposed (security
   # updates aren't held back).
   - package-ecosystem: github-actions
     directories:
@@ -11,7 +11,9 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 14
+    commit-message:
+      prefix: ci
   # Keeps the pub dependencies of the whole workspace current: the entry at
   # the workspace root updates a dependency in every package that uses it.
   # Only versions published at least 14 days ago are proposed (security
@@ -24,6 +26,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 14
+    commit-message:
+      prefix: deps
     groups:
       pub:
         patterns:

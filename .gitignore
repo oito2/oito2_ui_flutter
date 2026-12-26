@@ -34,9 +34,10 @@ coverage/
 .references/
 .sync82.json
 
-# AI assistant settings (machine-specific)
-.claude/
-.codex/
+# AI assistant settings and local notes (machine-specific)
+/.claude/
+/.codex/
+/.dev/
 .gemini/
 *.local.json
 
