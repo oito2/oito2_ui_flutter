@@ -88,6 +88,13 @@ Future<void> main(List<String> args) async {
     ..writeln()
     ..writeln("import 'api_model.dart';")
     ..writeln()
+    ..writeln('/// The documented packages, in display order.')
+    ..writeln('const List<String> documentedPackages = [')
+    ..writeAll([
+      for (final package in _packages) '  ${dartLiteral(package)},\n',
+    ])
+    ..writeln('];')
+    ..writeln()
     ..writeln('/// The public API of the oito2_ui packages, by name.')
     ..writeln('const Map<String, ApiEntry> apiReference = {');
   for (var i = 0; i < _packages.length; i++) {

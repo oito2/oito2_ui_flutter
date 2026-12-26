@@ -269,33 +269,36 @@ void main() {
     Widget child = i['textField']! as bool
         ? const TextField(autofocus: true)
         : Focus(autofocus: true, child: const SizedBox.expand());
+    // Whether a scope of the case declares clashing shortcuts on purpose.
+    var expectsClash = false;
     for (final scope in (i['scopes']! as List).cast<List<Object?>>()) {
-      child = Oito2Commands(
-        commands: [
-          for (final entry in scope.cast<Map<String, Object?>>())
-            Oito2Command(
-              id: entry['command']! as String,
-              label: entry['command']! as String,
-              shortcut: Oito2Shortcut.parse(
-                (entry['shortcuts']! as List).first! as String,
-              ),
-              alternateShortcuts: [
-                for (final text in (entry['shortcuts']! as List).skip(1))
-                  Oito2Shortcut.parse(text! as String),
-              ],
-              onInvoke: () => ran.add(entry['command']! as String),
+      final commands = [
+        for (final entry in scope.cast<Map<String, Object?>>())
+          Oito2Command(
+            id: entry['command']! as String,
+            label: entry['command']! as String,
+            shortcut: Oito2Shortcut.parse(
+              (entry['shortcuts']! as List).first! as String,
             ),
-        ],
-        child: child,
-      );
+            alternateShortcuts: [
+              for (final text in (entry['shortcuts']! as List).skip(1))
+                Oito2Shortcut.parse(text! as String),
+            ],
+            onInvoke: () => ran.add(entry['command']! as String),
+          ),
+      ];
+      if (Oito2Commands.conflicts(commands, platform: platform).isNotEmpty) {
+        expectsClash = true;
+      }
+      child = Oito2Commands(commands: commands, child: child);
     }
     // Clashing shortcuts are reported in debug builds; some cases declare
-    // them on purpose to check which command wins.
+    // them on purpose to check which command wins, and only those may
+    // report a clash.
     final onError = FlutterError.onError;
     FlutterError.onError = (details) {
-      if (!details.exceptionAsString().contains('clash')) {
-        onError?.call(details);
-      }
+      final clash = details.exceptionAsString().contains('clash');
+      if (!(expectsClash && clash)) onError?.call(details);
     };
     try {
       await tester.pumpWidget(

@@ -13,9 +13,11 @@ permissions:
   contents: read
 
 # Runs of different events don't cancel each other, and only pull request
-# runs give way to a newer push to the same branch.
+# runs give way to a newer push to the same branch. Every pushed commit has
+# a group of its own, so a quick second push doesn't drop the pending run
+# of the first, whose tag would then have no CI.
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

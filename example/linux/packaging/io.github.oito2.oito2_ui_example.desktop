@@ -15,8 +15,8 @@
 
 [Desktop Entry]
 Type=Application
-Name=oito2_ui showcase
-Comment=Interactive showcase of the oito2_ui design system
+Name=OITO2 UI for Flutter
+Comment=Interactive showcase of OITO2 UI for Flutter, the Flutter SDK of the OITO2 UI design system
 Exec=oito2_ui_example
 Icon=io.github.oito2.oito2_ui_example
 Terminal=false

@@ -16,20 +16,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
 
+import '../docs/api_reference.g.dart';
 import '../docs/doc_widgets.dart';
 import '../docs/markdown.dart';
 
-/// The packages whose changelogs the changelog page shows, in order.
-const changelogPackages = [
-  'oito2_ui',
-  'oito2_ui_window',
-  'oito2_ui_settings',
-  'oito2_ui_syntax',
-  'oito2_ui_code_editor',
-  'oito2_ui_themes',
-  'oito2_ui_extras',
-  'oito2_ui_files',
-];
+/// The packages whose changelogs the changelog page shows, in order: the
+/// documented packages of the generated API reference.
+const changelogPackages = documentedPackages;
 
 /// A documentation page built from the Markdown file at [asset].
 class MarkdownDocPage extends StatefulWidget {
@@ -167,7 +160,8 @@ const unreleasedNote =
 
 /// Returns the versions of the changelog [source], in order; the blocks
 /// before the first `##` heading are left out. The `[Unreleased]` section
-/// gets [unreleasedTitle] and starts with [unreleasedNote].
+/// gets [unreleasedTitle] and starts with [unreleasedNote], and is left out
+/// when it holds no changes, as in a build of a release.
 List<_ChangelogVersion> _changelogVersions(String source) {
   final versions = <_ChangelogVersion>[];
   for (final block in parseMarkdown(source)) {
@@ -185,7 +179,12 @@ List<_ChangelogVersion> _changelogVersions(String source) {
       versions.last.blocks.add(block);
     }
   }
-  return versions;
+  // An empty [Unreleased] section holds only its note.
+  return [
+    for (final version in versions)
+      if (!(version.title == unreleasedTitle && version.blocks.length == 1))
+        version,
+  ];
 }
 
 /// A collapsed section of one changelog version, whose changes are built

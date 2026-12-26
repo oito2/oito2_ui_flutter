@@ -119,7 +119,8 @@ List<MdBlock> parseMarkdown(String source) {
   final heading = RegExp(r'^(#{1,4})\s+(.*)$');
   final bullet = RegExp(r'^\s*[-*]\s+(.*)$');
   final numbered = RegExp(r'^\s*\d+\.\s+(.*)$');
-  final separator = RegExp(r'^\s*\|?\s*:?-{3,}');
+  // A row of cells made only of dashes, with optional alignment colons.
+  final separator = RegExp(r'^\s*\|?(\s*:?-+:?\s*\|)+\s*(:?-+:?\s*)?$');
   var i = 0;
   while (i < lines.length) {
     final line = lines[i];

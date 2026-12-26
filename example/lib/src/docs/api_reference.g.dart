@@ -5,6 +5,18 @@
 
 import 'api_model.dart';
 
+/// The documented packages, in display order.
+const List<String> documentedPackages = [
+  'oito2_ui',
+  'oito2_ui_window',
+  'oito2_ui_settings',
+  'oito2_ui_syntax',
+  'oito2_ui_code_editor',
+  'oito2_ui_themes',
+  'oito2_ui_extras',
+  'oito2_ui_files',
+];
+
 /// The public API of the oito2_ui packages, by name.
 const Map<String, ApiEntry> apiReference = {
   'Oito2AccentColorValue': ApiEntry(kind: 'extension', package: 'oito2_ui', doc: 'The color of each named accent of [Oito2AccentColor], the enum of the\nOITO2 UI design tokens.\n\n[Oito2AccentColor.blue] is the brand action color and the default\naccent, [Oito2AccentColor.cyan] the brand\'s secondary blue, and green,\norange, purple and pink the colors of the brand areas.', signature: '', constructors: [], properties: [], methods: [], values: []),

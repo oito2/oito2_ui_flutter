@@ -47,10 +47,12 @@ void main() {
     return (args) async {
       final text = switch (args) {
         ['rev-parse', '--verify', 'v1^{commit}'] => 'abc\n',
-        ['ls-tree', '-r', '--name-only', 'v1', '--', 'conformance'] =>
-          files.keys.where((p) => p.startsWith('conformance/')).join('\n'),
-        ['show', final spec] when files.containsKey(spec.substring(3)) =>
-          files[spec.substring(3)],
+        ['ls-tree', '-r', '-z', '--name-only', 'abc', '--', 'conformance'] =>
+          files.keys.where((p) => p.startsWith('conformance/')).join('\x00'),
+        ['show', final spec]
+            when spec.startsWith('abc:') &&
+                files.containsKey(spec.substring(4)) =>
+          files[spec.substring(4)],
         ['remote', 'get-url', 'origin'] when origin != null => origin,
         _ => throw sync.SyncException('git ${args.join(' ')} failed'),
       };
@@ -103,6 +105,27 @@ void main() {
       expect(read(sync.manifestCopy), 'old manifest');
     },
   );
+
+  test('copies a file whose name git would quote', () async {
+    await sync.syncConformance(
+      tag: 'v1',
+      root: root.path,
+      git: fakeGit({
+        'conformance/a "b".json': '{"a": 1}',
+        _manifest: 'new manifest',
+      }),
+    );
+    expect(read('${sync.vectorsFolder}/a "b".json'), '{"a": 1}');
+  });
+
+  test('refuses a tag that git would read as an option', () async {
+    final run = sync.syncConformance(
+      tag: '--output=x',
+      root: root.path,
+      git: (args) async => throw StateError('git ran: ${args.join(' ')}'),
+    );
+    await expectLater(run, throwsA(isA<sync.SyncException>()));
+  });
 
   test('fails without touching the copy when the tag has no vectors', () async {
     final run = sync.syncConformance(

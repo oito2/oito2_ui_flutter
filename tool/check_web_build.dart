@@ -100,16 +100,21 @@ List<String> checkWebBuild(Directory root, String base) {
   return problems;
 }
 
+/// The directives that decide which scripts run.
+const _scriptDirectives = {'script-src', 'default-src'};
+
 /// Returns the problems of the content security [policy]: a directive of
-/// [requiredPolicy] that is missing or lacks its sources, `'unsafe-eval'`,
-/// or a source on another origin (any `http:` or `https:` source). Returns
-/// an empty list when there are none.
+/// [requiredPolicy] that is missing or lacks its sources, `'unsafe-eval'`
+/// or `*` anywhere, `'unsafe-inline'` or `data:` for scripts, or a source
+/// on another origin (any `http:` or `https:` source). A repeated directive
+/// counts once, by its first occurrence, as browsers read it. Returns an
+/// empty list when there are none.
 List<String> checkContentSecurityPolicy(String policy) {
   final directives = <String, List<String>>{};
   for (final directive in policy.split(';')) {
     final words = directive.trim().split(RegExp(r'\s+'));
     if (words.first.isEmpty) continue;
-    directives[words.first.toLowerCase()] = words.sublist(1);
+    directives.putIfAbsent(words.first.toLowerCase(), () => words.sublist(1));
   }
   return [
     for (final MapEntry(key: name, value: sources) in requiredPolicy.entries)
@@ -118,8 +123,11 @@ List<String> checkContentSecurityPolicy(String policy) {
           'The Content-Security-Policy does not set $name $source.',
     for (final MapEntry(key: name, value: sources) in directives.entries)
       for (final source in sources)
-        if (source == "'unsafe-eval'")
+        if (source == "'unsafe-eval'" || source == '*')
           'The Content-Security-Policy allows $source in $name.'
+        else if (_scriptDirectives.contains(name) &&
+            (source == "'unsafe-inline'" || source == 'data:'))
+          'The Content-Security-Policy allows $source scripts in $name.'
         else if (source.startsWith('http:') || source.startsWith('https:'))
           'The Content-Security-Policy allows the origin $source in $name.',
   ];

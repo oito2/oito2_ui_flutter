@@ -63,9 +63,10 @@ jobs:
       - uses: ./.github/actions/setup-flutter
         with:
           linux-packages: desktop
+      # The source links of the showcase point at the released tag.
       - name: Build
         working-directory: example
-        run: flutter build linux --release
+        run: flutter build linux --release --dart-define=SHOWCASE_REF="$TAG"
       # The archive holds the bundle (the binary, lib/ and data/) and a
       # share/ folder with the desktop entry and the hicolor icons, laid out
       # to be copied into ~/.local/share or /usr/share.
@@ -104,9 +105,11 @@ jobs:
           ref: refs/tags/${{ env.TAG }}
           persist-credentials: false
       - uses: ./.github/actions/setup-flutter
+      # The source links of the showcase point at the released tag.
       - name: Build
         working-directory: example
-        run: flutter build windows --release
+        shell: bash
+        run: flutter build windows --release --dart-define=SHOWCASE_REF="$TAG"
       # The archive holds the runner folder (the executable, its DLLs and
       # data/) and the Visual C++ runtime DLLs the executable loads, so it
       # runs on a Windows without the Visual C++ Redistributable.

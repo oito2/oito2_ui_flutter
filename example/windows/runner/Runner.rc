@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "io.github.oito2" "\0"
-            VALUE "FileDescription", "oito2_ui_example" "\0"
+            VALUE "CompanyName", "OITO2" "\0"
+            VALUE "FileDescription", "OITO2 UI for Flutter" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "oito2_ui_example" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 io.github.oito2. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026  OITO2. Licensed under the GPL-3.0." "\0"
             VALUE "OriginalFilename", "oito2_ui_example.exe" "\0"
-            VALUE "ProductName", "oito2_ui_example" "\0"
+            VALUE "ProductName", "OITO2 UI for Flutter" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

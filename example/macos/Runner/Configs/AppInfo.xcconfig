@@ -26,4 +26,4 @@ PRODUCT_NAME = oito2_ui_example
 PRODUCT_BUNDLE_IDENTIFIER = io.github.oito2.oito2UiExample
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 io.github.oito2. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026  OITO2. Licensed under the GPL-3.0.

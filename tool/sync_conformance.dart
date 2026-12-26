@@ -92,18 +92,37 @@ Future<int> syncConformance({
   Future<String> text(List<String> args) async =>
       utf8.decode(await git(args)).trim();
 
+  // A tag that starts with a dash would read as an option of git.
+  if (tag.startsWith('-')) throw SyncException('invalid tag $tag');
   final commit = await text(['rev-parse', '--verify', '$tag^{commit}']);
-  final paths = LineSplitter.split(
-    await text(['ls-tree', '-r', '--name-only', tag, '--', 'conformance']),
-  ).where((path) => path.isNotEmpty).toList();
+  // NUL-separated names, which git doesn't quote, read from the resolved
+  // commit, so every file comes from the same commit as the list.
+  final paths = utf8
+      .decode(
+        await git([
+          'ls-tree',
+          '-r',
+          '-z',
+          '--name-only',
+          commit,
+          '--',
+          'conformance',
+        ]),
+      )
+      .split('\x00')
+      .where((path) => path.isNotEmpty)
+      .toList();
   if (paths.isEmpty) {
     throw SyncException('$tag has no conformance/ folder');
   }
   final files = <String, List<int>>{
     for (final path in paths)
-      path.substring('conformance/'.length): await git(['show', '$tag:$path']),
+      path.substring('conformance/'.length): await git([
+        'show',
+        '$commit:$path',
+      ]),
   };
-  final manifest = await git(['show', '$tag:$_manifest']);
+  final manifest = await git(['show', '$commit:$_manifest']);
   final source = {
     'repository': _repositoryName(await _originOf(git)),
     'tag': tag,

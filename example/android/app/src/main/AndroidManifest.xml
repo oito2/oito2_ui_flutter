@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="oito2_ui_example"
+        android:label="OITO2 UI for Flutter"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

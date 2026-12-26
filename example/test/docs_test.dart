@@ -303,6 +303,13 @@ final x = 1;
       expect(numbers.ordered, isTrue);
     });
 
+    test('skips a separator row with fewer than three dashes', () {
+      final table = parseMarkdown('| A | B |\n|-|:-:|\n| 1 | 2 |').single;
+      expect((table as MdTable).rows, [
+        ['1', '2'],
+      ]);
+    });
+
     test('keeps the first row of a table without a separator row', () {
       final table = parseMarkdown('| A | B |\n| a --- b | 2 |\n| 3 | 4 |')
           .single;
@@ -460,6 +467,23 @@ final x = 1;
       expect(find.text('new in oito2_ui', findRichText: true), findsOneWidget);
       expect(find.text(unreleasedNote, findRichText: true), findsOneWidget);
       expect(find.text('old in oito2_ui', findRichText: true), findsNothing);
+    });
+
+    testWidgets('the changelog page leaves out an empty Unreleased section', (
+      tester,
+    ) async {
+      final bundle = _MemoryBundle({
+        for (final package in changelogPackages)
+          'assets/docs/changelog/$package.md':
+              '# Changelog\n\n## [Unreleased]\n\n## [0.1.0]\n\n- old\n',
+      });
+      await tester.pumpWidget(
+        _app(DefaultAssetBundle(bundle: bundle, child: const ChangelogPage())),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(unreleasedTitle), findsNothing);
+      expect(find.text('0.1.0'), findsWidgets);
     });
   });
 }

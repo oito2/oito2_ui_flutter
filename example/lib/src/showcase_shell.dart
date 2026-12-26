@@ -33,9 +33,14 @@ const _drawerWidth = 280.0;
 /// The id of the Settings entry at the foot of the sidebar.
 const _settingsId = '#settings';
 
-/// The GitHub URL of the repository folder that holds the page sources.
+/// The Git ref the showcase was built from: main, unless the build sets
+/// `SHOWCASE_REF`, as a release build does with its tag.
+const _sourceRef = String.fromEnvironment('SHOWCASE_REF', defaultValue: 'main');
+
+/// The GitHub URL of the repository folder that holds the page sources,
+/// at the ref the showcase was built from.
 const _sourceUrl =
-    'https://github.com/oito2/oito2_ui_flutter/blob/main/example/lib/src/pages/';
+    'https://github.com/oito2/oito2_ui_flutter/blob/$_sourceRef/example/lib/src/pages/';
 
 /// The showcase shell, in the oito2 frame and islands layout: a bar with
 /// the sidebar toggle, the Pages, View and Help menus, the command search

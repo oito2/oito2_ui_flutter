@@ -36,6 +36,7 @@ void main() {
         [
           "The Content-Security-Policy does not set default-src 'self'.",
           "The Content-Security-Policy does not set base-uri 'self'.",
+          'The Content-Security-Policy allows * in default-src.',
         ],
       );
     });
@@ -43,14 +44,40 @@ void main() {
     test("reports 'unsafe-eval' and sources on other origins", () {
       expect(
         check.checkContentSecurityPolicy(
-          "$_policy; script-src 'self' 'unsafe-eval' https://cdn.example; "
-          'img-src http:',
+          "script-src 'self' 'unsafe-eval' https://cdn.example; "
+          "img-src http:; $_policy",
         ),
         [
           "The Content-Security-Policy allows 'unsafe-eval' in script-src.",
           'The Content-Security-Policy allows the origin https://cdn.example '
               'in script-src.',
           'The Content-Security-Policy allows the origin http: in img-src.',
+        ],
+      );
+    });
+
+    test("reports inline and data: scripts and a wildcard source", () {
+      expect(
+        check.checkContentSecurityPolicy(
+          "script-src 'self' 'unsafe-inline' data:; connect-src *; $_policy",
+        ),
+        [
+          "The Content-Security-Policy allows 'unsafe-inline' scripts in "
+              'script-src.',
+          'The Content-Security-Policy allows data: scripts in script-src.',
+          'The Content-Security-Policy allows * in connect-src.',
+        ],
+      );
+    });
+
+    test('reads a repeated directive by its first occurrence', () {
+      expect(
+        check.checkContentSecurityPolicy(
+          "default-src 'self' 'unsafe-inline'; $_policy",
+        ),
+        [
+          "The Content-Security-Policy allows 'unsafe-inline' scripts in "
+              'default-src.',
         ],
       );
     });
