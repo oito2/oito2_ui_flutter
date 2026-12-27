@@ -31,7 +31,7 @@ inputs:
 outputs:
   version:
     description: The installed Flutter version.
-    value: ${{ steps.flutter.outputs.VERSION }}
+    value: ${{ steps.version.outputs.version }}
 
 runs:
   using: composite
@@ -50,12 +50,19 @@ runs:
         esac
         sudo apt-get update
         sudo apt-get install -y "$@"
-    - id: flutter
-      uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+    # Downloads the release from the Flutter release manifest and checks its
+    # SHA-256; the actions it uses inside are pinned to a commit SHA, as the
+    # repository requires.
+    - uses: flutter-actions/setup-flutter@0e3ac53a5126c46be01612423cf26b5d59018adc # v5.0
       with:
         channel: stable
-        flutter-version: ${{ inputs.flutter-version }}
+        version: ${{ inputs.flutter-version || 'latest' }}
         cache: ${{ inputs.cache }}
+        cache-sdk: ${{ inputs.cache }}
+    - id: version
+      name: Read the installed Flutter version
+      shell: bash
+      run: echo "version=$(flutter --version --machine | jq -r .frameworkVersion)" >> "$GITHUB_OUTPUT"
     - name: Fetch the workspace dependencies
       if: inputs.pub-get == 'true'
       shell: bash
