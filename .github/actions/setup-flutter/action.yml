@@ -50,6 +50,17 @@ runs:
         esac
         sudo apt-get update
         sudo apt-get install -y "$@"
+    # Windows runners have no unzip, which the Flutter setup below calls as
+    # `unzip <archive> -d <dir>`; this one, in the /usr/bin of Git Bash,
+    # extracts with the tar of Windows, which reads zip archives.
+    - name: Provide unzip on Windows
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        command -v unzip > /dev/null && exit 0
+        printf '%s\n' '#!/usr/bin/env bash' \
+          'exec /c/Windows/System32/tar.exe -xf "$1" -C "$3"' > /usr/bin/unzip
+        chmod +x /usr/bin/unzip
     # Downloads the release from the Flutter release manifest and checks its
     # SHA-256; the actions it uses inside are pinned to a commit SHA, as the
     # repository requires.
