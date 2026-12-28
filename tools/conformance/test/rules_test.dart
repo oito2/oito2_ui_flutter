@@ -13,11 +13,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// Runs the syntax, format, password, QR code and file suites.
+// Runs the syntax, format, date, search, password, QR code and file
+// suites.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
+// The kit keeps the folding function internal.
+// ignore: implementation_imports
+import 'package:oito2_ui/src/collections/text_folding.dart' show foldText;
 import 'package:oito2_ui_extras/oito2_ui_extras.dart';
+import 'package:oito2_ui_files/oito2_ui_files.dart';
 import 'package:oito2_ui_syntax/oito2_ui_syntax.dart';
 
 import 'support.dart';
@@ -35,6 +41,24 @@ Oito2Format formatFor(String locale) => switch (locale) {
   ),
   _ => Oito2Format(locale: locale.replaceAll('-', '_')),
 };
+
+/// Returns the day the vectors write as [text], such as `2026-11-09`.
+DateTime dayOf(String text) => DateTime.parse(text);
+
+/// Returns [date] as the vectors write it, or null.
+String? dayText(DateTime? date) => date == null
+    ? null
+    : [
+        date.year.toString().padLeft(4, '0'),
+        for (final part in [date.month, date.day])
+          part.toString().padLeft(2, '0'),
+      ].join('-');
+
+/// Returns the locale of the tag [tag], such as `pt-BR`.
+Locale localeOf(String tag) {
+  final [language, ...rest] = tag.split(RegExp('[-_]'));
+  return Locale(language, rest.firstOrNull);
+}
 
 void main() {
   runSuite(
@@ -76,6 +100,122 @@ void main() {
     ),
   );
 
+  runWidgetSuite('format/duration', (tester, i) async {
+    final time = Duration(milliseconds: i['milliseconds']! as int);
+    final tenths = i['tenths']! as bool;
+    if (i['countdown'] != true) {
+      return oito2FormatDuration(time, tenths: tenths);
+    }
+    // The time left of a countdown shows in the timer text, which rounds
+    // it; a countdown never goes past its end.
+    final controller = Oito2TimerController(countdown: time);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Oito2TimerText(controller: controller, tenths: tenths),
+      ),
+    );
+    return tester.widget<Text>(find.byType(Text)).data;
+  });
+  runSuite(
+    'format/number',
+    (i) =>
+        formatFor(i['locale']! as String)
+            .number(number(i['value']), fractionDigits: i['decimals']! as int),
+  );
+  runSuite(
+    'format/parse-number',
+    (i) => formatFor(i['locale']! as String).parseNumber(i['text']! as String),
+  );
+
+  runSuite('dates/format-date', (i) {
+    final format = Oito2Format(locale: i['locale']! as String);
+    final date = dayOf(i['date']! as String);
+    return switch (i['format']) {
+      'compact' => format.date(date),
+      'full' => format.fullDate(date),
+      'monthYear' => format.monthYear(date),
+      final other => throw ArgumentError.value(other, 'format'),
+    };
+  });
+  runSuite(
+    'dates/parse-date',
+    (i) => dayText(
+      Oito2DateEntry.parseDate(
+        i['text']! as String,
+        localeOf(i['locale']! as String),
+        reference: DateTime(i['referenceYear']! as int, 6, 15),
+      ),
+    ),
+  );
+  runSuite('dates/format-time', (i) {
+    final [hour, minute] = (i['time']! as String).split(':');
+    return Oito2Format(locale: i['locale']! as String).time(
+      TimeOfDay(hour: int.parse(hour), minute: int.parse(minute)),
+      use24Hour: i['use24Hour']! as bool,
+    );
+  });
+  runSuite('dates/parse-time', (i) {
+    final strings = Oito2Localizations.forLocale(
+      localeOf(i['locale']! as String),
+    );
+    final time = Oito2TimeEntry.parseTime(
+      i['text']! as String,
+      am: strings.timeAm,
+      pm: strings.timePm,
+    );
+    return time == null
+        ? null
+        : [
+            for (final part in [time.hour, time.minute])
+              part.toString().padLeft(2, '0'),
+          ].join(':');
+  });
+  runSuite(
+    'dates/week-number',
+    (i) => oito2IsoWeekNumber(dayOf(i['date']! as String)),
+  );
+
+  runSuite('search/fold', (i) => foldText(i['text']! as String));
+  runSuite('search/highlight', (i) {
+    final text = i['text']! as String;
+    // The vectors count code points and Dart counts UTF-16 units.
+    int points(int offset) => text.substring(0, offset).runes.length;
+    return [
+      for (final range in Oito2HighlightedText.matches(
+        text,
+        i['query']! as String,
+        queries: (i['queries']! as List).cast<String>(),
+        splitWords: i['splitWords']! as bool,
+        ignoreCase: i['ignoreCase']! as bool,
+        wholeWords: i['wholeWords']! as bool,
+        matchAll: i['matchAll']! as bool,
+      ))
+        [points(range.start), points(range.end)],
+    ];
+  });
+  runSuite('search/rank-commands', (i) {
+    final commands = [
+      for (final c in (i['commands']! as List).cast<Map<String, Object?>>())
+        Oito2Command(
+          id: c['id']! as String,
+          label: c['label']! as String,
+          description: c['description'] as String?,
+          group: c['group'] as String?,
+          keywords: (c['keywords']! as List).cast<String>(),
+          onInvoke: () {},
+        ),
+    ];
+    return [
+      for (final command in Oito2Commands.search(
+        commands,
+        i['query']! as String,
+      ))
+        command.id,
+    ];
+  });
+
   runSuite('password/strength', (i) {
     final strength = Oito2PasswordStrength.estimate(
       i['password']! as String,
@@ -110,6 +250,23 @@ void main() {
     }
   });
 
+  runSuite(
+    'files/accept',
+    (i) => oito2FileMatchesTypes(
+      XFile(
+        '/tmp/${i['name']! as String}',
+        name: i['name']! as String,
+        mimeType: i['mimeType'] as String?,
+      ),
+      [
+        for (final group in (i['groups']! as List).cast<Map<String, Object?>>())
+          XTypeGroup(
+            extensions: (group['extensions']! as List).cast<String>(),
+            mimeTypes: (group['mimeTypes']! as List).cast<String>(),
+          ),
+      ],
+    ),
+  );
   runSuite(
     'files/mime-icon',
     (i) => Oito2FreedesktopIcons.forMimeType(i['mimeType']! as String).iconName,

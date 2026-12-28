@@ -69,7 +69,7 @@ class Oito2Toast {
     this.type,
     this.actionLabel,
     this.onAction,
-    this.duration = const Duration(seconds: 4),
+    this.duration = Oito2Motion.toastDelay,
     this.loading = false,
     this.dismissible = true,
   });

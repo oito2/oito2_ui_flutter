@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../format/format.dart';
 import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
@@ -333,7 +334,6 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
   Widget _day(BuildContext context, DateTime day, double size) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = MaterialLocalizations.of(context);
     final fill = selectedFillOf(context);
     final ring = semanticColorsOf(context).primaryText;
     final enabled = _canPick(day);
@@ -399,8 +399,8 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
       button: true,
       selected: selected,
       enabled: enabled,
-      label: l10n.formatFullDate(day),
-      hint: today ? l10n.currentDateLabel : null,
+      label: Oito2Format.of(context).fullDate(day),
+      hint: today ? Oito2Localizations.of(context).today : null,
       excludeSemantics: true,
       onTap: enabled ? () => _pick(day) : null,
       child: MouseRegion(
@@ -428,6 +428,7 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
     final scheme = theme.colorScheme;
     final l10n = MaterialLocalizations.of(context);
     final strings = Oito2Localizations.of(context);
+    final format = Oito2Format.of(context);
     final size = controlHeightOf(context) + 2;
     final offset = DateUtils.firstDayOffset(_month.year, _month.month, l10n);
     final length = DateUtils.getDaysInMonth(_month.year, _month.month);
@@ -448,7 +449,7 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
 
     final weekdays = [
       for (var i = 0; i < 7; i++)
-        l10n.narrowWeekdays[(l10n.firstDayOfWeekIndex + i) % 7],
+        format.weekdayNarrow((l10n.firstDayOfWeekIndex + i + 6) % 7 + 1),
     ];
 
     return SizedBox(
@@ -467,14 +468,14 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
                   child: Semantics(
                     liveRegion: true,
                     child: Text(
-                      l10n.formatMonthYear(_month),
+                      format.monthYear(_month),
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
                 ),
               ),
               IconButton(
-                tooltip: l10n.previousMonthTooltip,
+                tooltip: strings.previousMonth,
                 onPressed: _canGoBack ? () => _showMonth(-1) : null,
                 icon: Icon(
                   directionalChevron(context, forward: false),
@@ -482,7 +483,7 @@ class _Oito2CalendarState extends State<Oito2Calendar> {
                 ),
               ),
               IconButton(
-                tooltip: l10n.nextMonthTooltip,
+                tooltip: strings.nextMonth,
                 onPressed: _canGoForward ? () => _showMonth(1) : null,
                 icon: Icon(
                   directionalChevron(context, forward: true),
@@ -642,18 +643,16 @@ class _Oito2DatePickerState extends State<Oito2DatePicker> {
   /// Returns the value as compact localized text, or an empty string when
   /// nothing is picked.
   String _display() {
-    final l10n = MaterialLocalizations.of(context);
+    final format = Oito2Format.of(context);
     final range = widget.range;
     if (widget.onRangeChanged != null) {
       return range == null
           ? ''
-          : Oito2Localizations.of(context).dateRange(
-              l10n.formatCompactDate(range.start),
-              l10n.formatCompactDate(range.end),
-            );
+          : Oito2Localizations.of(context)
+                .dateRange(format.date(range.start), format.date(range.end));
     }
     final value = widget.value;
-    return value == null ? '' : l10n.formatCompactDate(value);
+    return value == null ? '' : format.date(value);
   }
 
   /// Writes the displayed value into the field when it differs; runs
@@ -677,10 +676,10 @@ class _Oito2DatePickerState extends State<Oito2DatePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = MaterialLocalizations.of(context);
+    final l10n = Oito2Localizations.of(context);
     final enabled = widget.onChanged != null || widget.onRangeChanged != null;
     return CalendarPopover(
-      semanticLabel: widget.labelText ?? l10n.datePickerHelpText,
+      semanticLabel: widget.labelText ?? l10n.selectDate,
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
       selectedDate: widget.value,
@@ -707,7 +706,7 @@ class _Oito2DatePickerState extends State<Oito2DatePicker> {
             onTap: controller.toggle,
             mouseCursor: WidgetStateMouseCursor.clickable,
             decoration: InputDecoration(
-              hintText: widget.hintText ?? l10n.dateHelpText,
+              hintText: widget.hintText ?? Oito2Format.of(context).dateHint,
               suffixIcon: const Icon(LucideIcons.calendar, size: 18),
             ),
           ),

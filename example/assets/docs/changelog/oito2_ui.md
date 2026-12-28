@@ -6,6 +6,31 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-28
+
+### Added
+
+- `Oito2Format` writes and reads dates, times and numbers by the rules of the OITO2 UI specification 0.9: `date`, `dateHint`, `parseDate`, `fullDate`, `monthYear`, `weekdayName`, `weekdayShort`, `weekdayNarrow`, `time`, `number`, `parseNumber` and `roundTo`.
+- `Oito2Commands.search`: the commands a text finds, in the order the command palette lists them.
+- `Oito2Motion.hoverCardOpenDelay` (500 ms), `hoverCardCloseDelay` (300 ms), `toastDelay` (4 s), `copiedDelay` (1.5 s) and `typeAheadDelay` (600 ms), from the new tokens; the hover card, the toasts, the copy buttons and the searches by typing use them, with the same values as before.
+- `Oito2Month` and `Oito2Weekday`, the enums of the month and day names of the text catalog, are exported.
+
+### Changed
+
+- **Breaking:** `Oito2DateEntry.parseDate` takes the `Locale` of the text instead of `MaterialLocalizations`.
+- **Breaking:** `Oito2Localizations` gains the texts of the catalog 0.9.0. A subclass that implements every text itself needs them too; one with `Oito2StringsForwarder` needs no change.
+- Depends on `oito2_ui_tokens` 0.9.0, and passes every conformance vector of the OITO2 UI specification 0.9.0.
+- The labels of the search fields, the copy, back, close, page and month buttons, the date and time entries, the date picker, the time picker dialog and the barriers of sheets and dialogs come from `Oito2Localizations` instead of `MaterialLocalizations`. Some read differently, such as "Pesquisar" instead of "Pesquisa" and "Enter a valid date" instead of "Invalid format.".
+- The names of months and days in the calendar and the week schedule, and the AM and PM of times, come from `Oito2Localizations` too, so they are in English in a language the app adds no texts for. The order of the parts of a date and the clock still follow the locale.
+- English dates in fields have two digits for the month and the day, such as "03/09/2026", as their hint shows.
+
+### Fixed
+
+- `Oito2DateEntry` refuses the year 0 and years above 9999.
+- `Oito2NumberEntry` rounds a value the app sets like a typed one (1.115 with two decimals reads "1.11"), and shows a value that rounds to zero without a sign.
+- `Oito2NumberEntry` reads the minus sign U+2212, so a pasted "−5" is no longer 5, and ignores the narrow no-break space.
+- `Oito2Commands.availableAt` and the command palette leave out an outer command that a disabled inner one with the same id replaces, as the shortcuts do.
+
 ## [0.8.1] - 2026-12-26
 
 ### Added

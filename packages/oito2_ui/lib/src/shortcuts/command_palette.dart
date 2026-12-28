@@ -13,11 +13,9 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../collections/text_folding.dart';
 import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
@@ -50,6 +48,7 @@ Future<void> showOito2CommandPalette(
   ];
   return showDialog<void>(
     context: context,
+    barrierLabel: Oito2Localizations.of(context).dismiss,
     builder: (context) => _CommandPalette(commands: available),
   );
 }
@@ -89,43 +88,11 @@ class _CommandPaletteState extends State<_CommandPalette> {
     if (mounted) setState(() {});
   }
 
-  /// Each command with its folded label and its folded searchable text,
-  /// computed once.
-  late final List<(Oito2Command, String, String)> _folded = [
-    for (final command in widget.commands)
-      (
-        command,
-        foldText(command.label),
-        foldText(
-          [
-            command.label,
-            command.description ?? '',
-            command.group ?? '',
-            ...command.keywords,
-          ].join(' '),
-        ),
-      ),
-  ];
+  /// The commands with their folded texts, computed once.
+  late final _index = CommandIndex(widget.commands);
 
   /// The commands that contain every word of the query, best match first.
-  List<Oito2Command> get _matches {
-    final words = foldWords(_query);
-    final scored = <(int, Oito2Command)>[];
-    for (final (command, label, text) in _folded) {
-      if (!words.every(text.contains)) continue;
-      final score = words.isEmpty
-          ? 1
-          : label.startsWith(words.first)
-          ? 0
-          : words.every(label.contains)
-          ? 1
-          : 2;
-      scored.add((score, command));
-    }
-    // A stable sort keeps the scope and declaration order within a score.
-    mergeSort(scored, compare: (a, b) => a.$1 - b.$1);
-    return [for (final (_, command) in scored) command];
-  }
+  List<Oito2Command> get _matches => _index.search(_query);
 
   /// Closes the palette and runs [command].
   void _run(Oito2Command command) {

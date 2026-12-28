@@ -295,7 +295,7 @@ class _Oito2HeaderBarState extends State<Oito2HeaderBar> {
       if (search != null)
         Oito2IconButton(
           focusNode: _searchButton,
-          tooltip: MaterialLocalizations.of(context).searchFieldLabel,
+          tooltip: Oito2Localizations.of(context).search,
           isSelected: _active,
           icon: const Icon(LucideIcons.search),
           onPressed: () => _setSearch(!_active),

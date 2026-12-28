@@ -231,20 +231,20 @@ void main() {
       await pumpOito2(tester, entry(values));
       await tester.enterText(find.byType(TextField), '15/45/2026');
       await tester.pump();
-      expect(find.text('Invalid format.'), findsNothing);
+      expect(find.text('Enter a valid date'), findsNothing);
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
-      expect(find.text('Invalid format.'), findsOneWidget);
+      expect(find.text('Enter a valid date'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '01/01/2040');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
-      expect(find.text('Out of range.'), findsOneWidget);
+      expect(find.text('Outside the allowed range'), findsOneWidget);
       expect(values, isEmpty);
 
       await tester.enterText(find.byType(TextField), '01/01/2025');
       await tester.pump();
-      expect(find.text('Out of range.'), findsNothing);
+      expect(find.text('Outside the allowed range'), findsNothing);
       expect(values.last, DateTime(2025));
     });
 
@@ -273,16 +273,12 @@ void main() {
       expect(errors, isEmpty);
     });
 
-    test('parseDate expands short years and keeps long ones', () async {
-      final en = await GlobalMaterialLocalizations.delegate.load(
-        const Locale('en'),
-      );
-      final ptBr = await GlobalMaterialLocalizations.delegate.load(
-        const Locale('pt', 'BR'),
-      );
+    test('parseDate expands short years and keeps long ones', () {
+      const en = Locale('en');
+      const ptBr = Locale('pt', 'BR');
       final reference = DateTime(2026, 11, 17);
-      DateTime? parse(String text, [MaterialLocalizations? l10n]) =>
-          Oito2DateEntry.parseDate(text, l10n ?? en, reference: reference);
+      DateTime? parse(String text, [Locale locale = en]) =>
+          Oito2DateEntry.parseDate(text, locale, reference: reference);
 
       expect(parse('1/5/26'), DateTime(2026, 1, 5));
       expect(parse('1/5/26', ptBr), DateTime(2026, 5, 1));
@@ -323,7 +319,7 @@ void main() {
       await tester.enterText(find.byType(TextField), '03/15');
       await tester.enterText(find.byType(TextField), '03/15/');
       await tester.enterText(find.byType(TextField), '03/15/2026');
-      expect(errors, ['Invalid format.', null]);
+      expect(errors, ['Enter a valid date', null]);
     });
 
     testWidgets('shows errors after a swapped focus node loses focus', (
@@ -349,12 +345,13 @@ void main() {
       expect(second.hasFocus, isTrue);
       second.unfocus();
       await tester.pump();
-      expect(find.text('Invalid format.'), findsOneWidget);
+      expect(find.text('Enter a valid date'), findsOneWidget);
     });
 
     for (final locale in const [Locale('bg'), Locale('ar', 'EG')]) {
       testWidgets('reads back the date it formats in $locale', (tester) async {
-        final l10n = await GlobalMaterialLocalizations.delegate.load(locale);
+        // Loads the date data of the locale, as an app does.
+        await GlobalMaterialLocalizations.delegate.load(locale);
         final values = <DateTime?>[];
         await tester.pumpWidget(
           MaterialApp(
@@ -378,7 +375,7 @@ void main() {
         final date = DateTime(2026, 3, 15);
         await tester.enterText(
           find.byType(TextField),
-          l10n.formatCompactDate(date),
+          Oito2Format(locale: '$locale').date(date),
         );
         await tester.pump();
         expect(values.last, date);
@@ -445,7 +442,8 @@ void main() {
       Locale('fi'),
     ]) {
       testWidgets('reads back the time it formats in $locale', (tester) async {
-        final l10n = await GlobalMaterialLocalizations.delegate.load(locale);
+        // Loads the date data of the locale, as an app does.
+        await GlobalMaterialLocalizations.delegate.load(locale);
         final values = <TimeOfDay?>[];
         tester.view.physicalSize = const Size(800, 600);
         tester.view.devicePixelRatio = 1;
@@ -468,7 +466,7 @@ void main() {
         const time = TimeOfDay(hour: 21, minute: 30);
         await tester.enterText(
           find.byType(TextField),
-          l10n.formatTimeOfDay(time),
+          Oito2Format(locale: '$locale').time(time),
         );
         await tester.pump();
         expect(values.last, time);

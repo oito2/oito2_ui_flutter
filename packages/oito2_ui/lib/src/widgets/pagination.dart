@@ -135,18 +135,17 @@ class Oito2Pagination extends StatelessWidget {
       pageSizes.isEmpty || pageSize == null || pageSizes.contains(pageSize),
       'pageSize must be one of pageSizes.',
     );
-    final material = MaterialLocalizations.of(context);
     final strings = Oito2Localizations.of(context);
     final onChanged = this.onChanged;
     final previous = Oito2IconButton(
-      tooltip: material.previousPageTooltip,
+      tooltip: strings.previousPage,
       onPressed: onChanged != null && page > 1
           ? () => onChanged(page - 1)
           : null,
       icon: Icon(directionalChevron(context, forward: false)),
     );
     final next = Oito2IconButton(
-      tooltip: material.nextPageTooltip,
+      tooltip: strings.nextPage,
       onPressed: onChanged != null && page < pageCount
           ? () => onChanged(page + 1)
           : null,

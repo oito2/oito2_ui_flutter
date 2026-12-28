@@ -49,6 +49,7 @@ Future<Oito2UnsavedChangesAction> showOito2UnsavedChangesDialog(
 }) async {
   final action = await showDialog<Oito2UnsavedChangesAction>(
     context: context,
+    barrierLabel: Oito2Localizations.of(context).dismiss,
     builder: (context) => _UnsavedChangesDialog(canSave: canSave),
   );
   return action ?? Oito2UnsavedChangesAction.keepEditing;

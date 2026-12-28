@@ -1,7 +1,7 @@
 name: Publish to pub.dev
 
 # Publishes one package of the workspace to pub.dev when its tag is pushed:
-# `<package>-v<version>`, such as `oito2_ui_syntax-v0.8.1`. pub.dev accepts
+# `<package>-v<version>`, such as `oito2_ui_syntax-v0.9.0`. pub.dev accepts
 # the upload through automated publishing (OIDC), set on each package's
 # Admin tab with the tag pattern `<package>-v{{version}}` and the required
 # environment `pub.dev`, whose reviewers approve every publication.

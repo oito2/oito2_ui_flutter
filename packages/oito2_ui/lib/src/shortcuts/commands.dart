@@ -20,6 +20,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../collections/text_folding.dart';
 import '../l10n/oito2_localizations.dart';
 import 'shortcut.dart';
 
@@ -166,12 +167,12 @@ class Oito2Commands extends StatefulWidget {
   final Duration sequenceTimeout;
 
   /// Returns the enabled commands available at [context]: those of every
-  /// enclosing scope, the innermost first, with inner commands replacing
-  /// outer ones of the same id.
+  /// enclosing scope, the innermost first, with inner commands, disabled
+  /// ones included, replacing outer ones of the same id, as they do for
+  /// shortcuts.
   ///
   /// When [includeDisabled] is true, the disabled commands are returned
-  /// too, and a disabled inner command replaces an outer one of the same
-  /// id, as it does for shortcuts.
+  /// too.
   static List<Oito2Command> availableAt(
     BuildContext context, {
     bool includeDisabled = false,
@@ -181,9 +182,9 @@ class Oito2Commands extends StatefulWidget {
     var scope = _CommandScope.of(context);
     while (scope != null) {
       for (final command in scope.commands) {
-        if (includeDisabled) {
-          if (ids.add(command.id)) result.add(command);
-        } else if (command.enabled && ids.add(command.id)) {
+        // The id counts even when the command is disabled and left out, so
+        // the outer command it replaces stays hidden.
+        if (ids.add(command.id) && (includeDisabled || command.enabled)) {
           result.add(command);
         }
       }
@@ -191,6 +192,17 @@ class Oito2Commands extends StatefulWidget {
     }
     return result;
   }
+
+  /// Returns the [commands] that [query] finds, best match first, as the
+  /// command palette lists them.
+  ///
+  /// A command is found when each word of the query occurs in its label,
+  /// description, group or keywords, ignoring case and accents. Commands
+  /// whose label starts with the first word come first, then those whose
+  /// label holds every word, then the rest; commands of the same rank keep
+  /// their order. A query without words finds every command.
+  static List<Oito2Command> search(List<Oito2Command> commands, String query) =>
+      CommandIndex(commands).search(query);
 
   /// Returns the pairs of [commands] whose shortcuts clash on [platform]
   /// (the current platform by default): the same shortcut, or one that is
@@ -217,6 +229,50 @@ class Oito2Commands extends StatefulWidget {
 
   @override
   State<Oito2Commands> createState() => _Oito2CommandsState();
+}
+
+/// Commands with their folded texts, computed once for many searches.
+class CommandIndex {
+  /// Folds the texts of [commands].
+  CommandIndex(List<Oito2Command> commands)
+    : _folded = [
+        for (final command in commands)
+          (
+            command,
+            foldText(command.label),
+            foldText(
+              [
+                command.label,
+                command.description ?? '',
+                command.group ?? '',
+                ...command.keywords,
+              ].join(' '),
+            ),
+          ),
+      ];
+
+  /// Each command with its folded label and its folded searchable text.
+  final List<(Oito2Command, String, String)> _folded;
+
+  /// Returns the commands [query] finds, as [Oito2Commands.search] does.
+  List<Oito2Command> search(String query) {
+    final words = foldWords(query);
+    final scored = <(int, Oito2Command)>[];
+    for (final (command, label, text) in _folded) {
+      if (!words.every(text.contains)) continue;
+      final score = words.isEmpty
+          ? 1
+          : label.startsWith(words.first)
+          ? 0
+          : words.every(label.contains)
+          ? 1
+          : 2;
+      scored.add((score, command));
+    }
+    // A stable sort keeps the scope and declaration order within a score.
+    mergeSort(scored, compare: (a, b) => a.$1 - b.$1);
+    return [for (final (_, command) in scored) command];
+  }
 }
 
 class _Oito2CommandsState extends State<Oito2Commands> {

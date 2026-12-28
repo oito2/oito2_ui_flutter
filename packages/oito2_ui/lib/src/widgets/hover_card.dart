@@ -18,6 +18,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens/motion.dart';
 import 'popover.dart';
 
 /// A card of extra detail that opens over [child] while the pointer
@@ -35,8 +36,8 @@ class Oito2HoverCard extends StatefulWidget {
     super.key,
     required this.child,
     required this.cardBuilder,
-    this.openDelay = const Duration(milliseconds: 500),
-    this.closeDelay = const Duration(milliseconds: 300),
+    this.openDelay = Oito2Motion.hoverCardOpenDelay,
+    this.closeDelay = Oito2Motion.hoverCardCloseDelay,
     this.placement = Oito2PopoverPlacement.bottom,
     this.alignment = Oito2PopoverAlignment.center,
     this.showArrow = true,

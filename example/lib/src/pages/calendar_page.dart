@@ -39,7 +39,7 @@ class _CalendarPageState extends State<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = MaterialLocalizations.of(context);
+    final format = Oito2Format.of(context);
     return DocPage(
       title: 'Calendar',
       description:
@@ -88,7 +88,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 selectableDayPredicate: (day) => day.weekday < 6,
                 onDateSelected: (day) => setState(() => _date = day),
               ),
-              Text(_date == null ? 'No date' : l10n.formatFullDate(_date!)),
+              Text(_date == null ? 'No date' : format.fullDate(_date!)),
               // #endregion
             ],
           ),

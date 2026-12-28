@@ -194,6 +194,39 @@ void main() {
       },
     };
   });
+  runSuite(
+    'widgets/pagination',
+    (i) => oito2PaginationItems(
+      i['page']! as int,
+      i['count']! as int,
+      siblingCount: i['siblingCount']! as int,
+      boundaryCount: i['boundaryCount']! as int,
+    ),
+  );
+  runWidgetSuite('widgets/avatar', (tester, i) async {
+    final name = i['name']! as String;
+    await tester.pumpWidget(MaterialApp(home: Oito2Avatar(name: name)));
+    final color = tester
+        .widget<Container>(
+          find.descendant(
+            of: find.byType(ClipRRect),
+            matching: find.byType(Container),
+          ),
+        )
+        .color;
+    return {
+      'initials': oito2Initials(name),
+      'color': Oito2AccentColor.values
+          .where((accent) => accent.color == color)
+          .firstOrNull
+          ?.name,
+    };
+  });
+  test('widgets/avatar: the accents are the constants of the suite', () {
+    expect([
+      for (final accent in Oito2AccentColor.values) accent.name,
+    ], Suite.load('widgets/avatar').constants['accents']);
+  });
   test('widgets/sparkline: the default threshold is the constant', () {
     expect(
       Oito2SparklineStats.defaultTrendThreshold,

@@ -19,6 +19,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../format/format.dart';
 import '../l10n/oito2_localizations.dart';
 import '../tokens/typography.dart';
 import 'form.dart';
@@ -121,7 +122,7 @@ class Oito2NumberEntry extends StatefulWidget {
 class _Oito2NumberEntryState extends State<Oito2NumberEntry>
     with OwnedFocusNodeMixin, Oito2FormFieldMixin {
   final _controller = TextEditingController();
-  NumberFormat? _format;
+  Oito2Format? _format;
 
   /// The locale [_format] was built for.
   Locale? _formatLocale;
@@ -182,11 +183,8 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
   /// and the input filter that goes with it.
   void _updateFormat() {
     _formatLocale = Localizations.maybeLocaleOf(context);
-    final format = _format = NumberFormat.decimalPatternDigits(
-      locale: numberLocaleOf(context),
-      decimalDigits: widget.decimals,
-    );
-    _filter = _filterOf(format);
+    final format = _format = Oito2Format.of(context);
+    _filter = _filterOf(format.locale);
   }
 
   /// Reformats the value when the locale changes, unless the text is being
@@ -235,7 +233,7 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
   /// already the same.
   void _show(double value) {
     _edited = false;
-    final text = _format!.format(value);
+    final text = _format!.number(value, fractionDigits: widget.decimals);
     if (_controller.text != text) {
       _controller.value = TextEditingValue(
         text: text,
@@ -245,10 +243,10 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
   }
 
   /// Returns a filter that allows ASCII and locale digits, the separators
-  /// and signs of [format], and white space, which includes the no-break
-  /// spaces some locales group digits with.
-  static TextInputFormatter _filterOf(NumberFormat format) {
-    final symbols = format.symbols;
+  /// and signs of [locale], the minus sign U+2212, and white space, which
+  /// includes the no-break spaces some locales group digits with.
+  static TextInputFormatter _filterOf(String locale) {
+    final symbols = NumberFormat.decimalPattern(locale).symbols;
     final zero = symbols.ZERO_DIGIT.codeUnitAt(0);
     final allowed = [
       '0123456789',
@@ -257,7 +255,7 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
       symbols.GROUP_SEP,
       symbols.MINUS_SIGN,
       symbols.PLUS_SIGN,
-      '-+',
+      '-+\u2212',
     ].join();
     // Each character is escaped on its own, so a sign such as '-' is
     // literal inside the character class.
@@ -271,17 +269,12 @@ class _Oito2NumberEntryState extends State<Oito2NumberEntry>
 
   /// Returns the number typed in the field, or null when the text is not a
   /// number in the locale's format.
-  double? _parse() {
-    final number = _format?.tryParse(_controller.text.trim());
-    return number?.toDouble();
-  }
+  double? _parse() => _format?.parseNumber(_controller.text);
 
   /// Rounds [value] to the decimal places and clamps it between the
   /// bounds.
-  double _normalize(double value) {
-    final rounded = double.parse(value.toStringAsFixed(widget.decimals));
-    return rounded.clamp(widget.min, widget.max);
-  }
+  double _normalize(double value) =>
+      Oito2Format.roundTo(value, widget.decimals).clamp(widget.min, widget.max);
 
   /// Applies the typed text, or restores the current value when the text
   /// is not a number or the entry is read-only.

@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
@@ -31,7 +32,7 @@ import 'widget_helpers.dart';
 /// Pressing Escape clears the text; pressing it again on an empty field
 /// calls [onEscape], or lets the key reach the ancestors when [onEscape]
 /// is null. The hint and the clear button tooltip come from
-/// `MaterialLocalizations`, so they follow the app language.
+/// [Oito2Localizations], so they follow the app language.
 ///
 /// The error of [validator] or [required] shows under the field after it
 /// loses focus, or at once after its [Oito2Form] found errors.
@@ -123,7 +124,7 @@ class _Oito2SearchFieldState extends State<Oito2SearchField>
 
   @override
   String? get formFieldLabel =>
-      widget.hintText ?? MaterialLocalizations.of(context).searchFieldLabel;
+      widget.hintText ?? Oito2Localizations.of(context).search;
 
   @override
   FocusNode get formFieldFocusNode => effectiveFocusNode;
@@ -186,7 +187,7 @@ class _Oito2SearchFieldState extends State<Oito2SearchField>
 
   @override
   Widget build(BuildContext context) {
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = Oito2Localizations.of(context);
     final hasText = _controller.text.isNotEmpty;
     return Focus(
       onKeyEvent: _onKey,
@@ -201,7 +202,7 @@ class _Oito2SearchFieldState extends State<Oito2SearchField>
           onSubmitted: widget.onSubmitted,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: widget.hintText ?? localizations.searchFieldLabel,
+            hintText: widget.hintText ?? localizations.search,
             errorText: showsValidationError || formShowsErrors
                 ? formFieldError
                 : null,
@@ -210,7 +211,7 @@ class _Oito2SearchFieldState extends State<Oito2SearchField>
                 const Icon(LucideIcons.search, size: Oito2Sizes.iconSize),
             suffixIcon: hasText
                 ? FieldIconButton(
-                    tooltip: localizations.clearButtonTooltip,
+                    tooltip: localizations.clearText,
                     onPressed: _clear,
                     icon: LucideIcons.x,
                   )
@@ -299,9 +300,7 @@ class _Oito2SearchTitleFieldState extends State<Oito2SearchTitleField> {
 
   @override
   Widget build(BuildContext context) {
-    final label =
-        widget.toggleLabel ??
-        MaterialLocalizations.of(context).searchFieldLabel;
+    final label = widget.toggleLabel ?? Oito2Localizations.of(context).search;
     final padded = padsTapTargets(context);
     final iconButtonSize =
         Theme.of(context).iconButtonTheme.style?.minimumSize

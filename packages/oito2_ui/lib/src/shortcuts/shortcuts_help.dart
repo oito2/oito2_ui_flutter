@@ -59,6 +59,7 @@ Future<void> showOito2ShortcutsHelp(
   );
   final future = showDialog<void>(
     context: context,
+    barrierLabel: Oito2Localizations.of(context).dismiss,
     builder: (context) => _ShortcutsHelpDialog(commands: listed, title: title),
   ).whenComplete(() => _openHelp[navigator] = null);
   return _openHelp[navigator] = future;

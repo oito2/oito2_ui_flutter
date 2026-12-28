@@ -43,4 +43,24 @@ abstract final class Oito2Motion {
   /// How long the pointer rests on a control before its tooltip shows:
   /// 500 ms.
   static const Duration tooltipDelay = Oito2MotionTokens.delayTooltip;
+
+  /// How long the pointer rests on an element before its hover card opens:
+  /// 500 ms.
+  static const Duration hoverCardOpenDelay =
+      Oito2MotionTokens.delayHoverCardOpen;
+
+  /// How long a hover card stays open after the pointer leaves it and its
+  /// element: 300 ms.
+  static const Duration hoverCardCloseDelay =
+      Oito2MotionTokens.delayHoverCardClose;
+
+  /// How long a toast stays on screen before it closes by itself: 4 s.
+  static const Duration toastDelay = Oito2MotionTokens.delayToast;
+
+  /// How long a copy button shows that the text was copied: 1.5 s.
+  static const Duration copiedDelay = Oito2MotionTokens.delayCopied;
+
+  /// The pause after which the next key typed in a list or a tree starts a
+  /// new search: 600 ms.
+  static const Duration typeAheadDelay = Oito2MotionTokens.delayTypeAhead;
 }

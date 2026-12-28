@@ -20,6 +20,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../tokens/motion.dart';
 import 'form.dart' show Oito2FieldLabel;
 import 'icon_buttons.dart';
 import 'swap.dart';
@@ -46,7 +47,7 @@ class Oito2CopyButton extends StatefulWidget {
     this.tooltip,
     this.onCopied,
     this.onError,
-    this.feedbackDuration = const Duration(milliseconds: 1500),
+    this.feedbackDuration = Oito2Motion.copiedDelay,
     this.clearAfter,
   });
 
@@ -137,8 +138,7 @@ class _Oito2CopyButtonState extends State<Oito2CopyButton> {
     final tooltip = switch (copied) {
       true => strings.copied,
       false => strings.copyFailed,
-      null =>
-        widget.tooltip ?? MaterialLocalizations.of(context).copyButtonLabel,
+      null => widget.tooltip ?? strings.copy,
     };
     return Semantics(
       liveRegion: copied != null,

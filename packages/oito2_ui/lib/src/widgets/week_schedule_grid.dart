@@ -21,6 +21,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart' show DateFormat, Intl;
 import 'package:material_ui/material_ui.dart';
 
+import '../format/format.dart';
 import '../foundation/focus_visibility.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
@@ -446,18 +447,8 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
   /// Returns the name of [day], Monday 0, in the locale: short, such as
   /// "Mon", or full, such as "Monday".
   String _dayName(int day, {required bool short}) {
-    final date = DateTime(2024, 1, 1 + day);
-    final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'en';
-    try {
-      return (short ? DateFormat.E(locale) : DateFormat.EEEE(locale)).format(
-        date,
-      );
-    } on Object catch (e) {
-      // intl has no date data loaded for the locale, or doesn't know it;
-      // programming errors still surface.
-      if (e is! Exception && e is! ArgumentError) rethrow;
-      return (short ? DateFormat.E('en') : DateFormat.EEEE('en')).format(date);
-    }
+    final format = Oito2Format.of(context);
+    return short ? format.weekdayShort(day + 1) : format.weekdayName(day + 1);
   }
 
   /// Returns the minute of the day [slot] starts at.
@@ -466,10 +457,8 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
   /// Returns the time of [minute] of the day in the locale's format.
   String _time(int minute) {
     final time = TimeOfDay(hour: (minute ~/ 60) % 24, minute: minute % 60);
-    return MaterialLocalizations.of(context).formatTimeOfDay(
-      time,
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
+    return Oito2Format.of(context)
+        .time(time, use24Hour: MediaQuery.alwaysUse24HourFormatOf(context));
   }
 
   /// Returns the header text of [slot], or null when the default labels
@@ -528,7 +517,7 @@ class _Oito2WeekScheduleGridState<T> extends State<Oito2WeekScheduleGrid<T>> {
     final slots = widget.slotsPerDay;
     final key = (
       Localizations.maybeLocaleOf(context),
-      MaterialLocalizations.of(context),
+      Oito2Localizations.of(context),
       MediaQuery.alwaysUse24HourFormatOf(context),
       MediaQuery.textScalerOf(context),
       slots,

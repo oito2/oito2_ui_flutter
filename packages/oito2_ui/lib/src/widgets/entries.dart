@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../format/format.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/spacing_theme.dart';
 import 'calendar.dart';
@@ -158,7 +159,7 @@ abstract class _ParsedEntryState<W extends StatefulWidget, T> extends State<W>
 /// as mm/dd/yyyy) and offers a calendar picker button.
 ///
 /// Parsing, the format hint and the error messages come from
-/// `MaterialLocalizations`, so they follow the app language. Errors show
+/// [Oito2Localizations], so they follow the app language. Errors show
 /// after the field loses focus or is submitted, or at once after its
 /// [Oito2Form] found errors.
 class Oito2DateEntry extends StatefulWidget {
@@ -220,7 +221,7 @@ class Oito2DateEntry extends StatefulWidget {
   final SelectableDayPredicate? selectableDayPredicate;
 
   /// The field label, shown above the field by [Oito2FieldLabel];
-  /// defaults to the localized "Enter Date".
+  /// defaults to the localized "Enter date".
   final String? labelText;
 
   /// Whether an empty field is valid.
@@ -239,35 +240,23 @@ class Oito2DateEntry extends StatefulWidget {
   /// set; the current date by default.
   final DateTime? currentDate;
 
-  /// Parses [text] in the compact date format of [localizations] (such as
-  /// mm/dd/yyyy), ignoring surrounding spaces.
+  /// Parses [text] in the compact date format of [locale] (such as
+  /// mm/dd/yyyy), ignoring surrounding spaces, as [Oito2Format.parseDate]
+  /// does.
   ///
   /// A year written with one or two digits is taken as the year with those
   /// last digits that falls from 80 years before to 19 years after the
   /// year of [reference] (today when null), so `26` reads as 2026 in 2026
   /// and `99` as 1999. A year written with three or more digits is used as
-  /// written. Returns null when the text doesn't parse.
+  /// written. Returns null when the text doesn't parse or the year isn't
+  /// from 1 to 9999.
   static DateTime? parseDate(
     String text,
-    MaterialLocalizations localizations, {
+    Locale locale, {
     DateTime? reference,
-  }) {
-    final date = localizations.parseCompactDate(text.trim());
-    if (date == null || date.year >= 100) return date;
-    if (_longNumber.hasMatch(text)) return date;
-    final referenceYear = (reference ?? DateTime.now()).year;
-    var year = referenceYear - referenceYear % 100 + date.year;
-    if (year > referenceYear + 19) {
-      year -= 100;
-    } else if (year < referenceYear - 80) {
-      year += 100;
-    }
-    final expanded = DateTime(year, date.month, date.day);
-    return expanded.month == date.month ? expanded : null;
-  }
-
-  /// Matches a run of three or more decimal digits in any script.
-  static final _longNumber = RegExp(r'\p{Nd}{3,}', unicode: true);
+  }) =>
+      Oito2Format(locale: locale.toString())
+          .parseDate(text, reference: reference);
 
   /// Whether the field registers with the closest [Oito2Form], taking
   /// part in its validation, error summary and dirty state; true by
@@ -282,7 +271,7 @@ class Oito2DateEntry extends StatefulWidget {
 /// Parses and formats dates for [Oito2DateEntry] and shows its calendar
 /// popover.
 class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
-  MaterialLocalizations get _l10n => MaterialLocalizations.of(context);
+  Oito2Localizations get _l10n => Oito2Localizations.of(context);
 
   @override
   FocusNode? get widgetFocusNode => widget.focusNode;
@@ -300,10 +289,10 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
   bool get participatesInForm => widget.participatesInForm;
 
   @override
-  String get formFieldLabel => widget.labelText ?? _l10n.dateInputLabel;
+  String get formFieldLabel => widget.labelText ?? _l10n.enterDate;
 
   @override
-  String format(DateTime value) => _l10n.formatCompactDate(value);
+  String format(DateTime value) => Oito2Format.of(context).date(value);
 
   @override
   void report(DateTime? value) => widget.onChanged?.call(value);
@@ -320,17 +309,12 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
   @override
   (DateTime?, String?) parse(String text) {
     if (text.trim().isEmpty) {
-      return widget.acceptEmpty
-          ? (null, null)
-          : (null, _l10n.invalidDateFormatLabel);
+      return widget.acceptEmpty ? (null, null) : (null, _l10n.invalidDate);
     }
-    final date = Oito2DateEntry.parseDate(
-      text,
-      _l10n,
-      reference: widget.currentDate,
-    );
-    if (date == null) return (null, _l10n.invalidDateFormatLabel);
-    if (!_accepts(date)) return (null, _l10n.dateOutOfRangeLabel);
+    final date = Oito2Format.of(context)
+        .parseDate(text, reference: widget.currentDate);
+    if (date == null) return (null, _l10n.invalidDate);
+    if (!_accepts(date)) return (null, _l10n.dateOutOfRange);
     return (date, null);
   }
 
@@ -338,7 +322,7 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
   Widget build(BuildContext context) {
     final (current, _) = parse(controller.text);
     return CalendarPopover(
-      semanticLabel: _l10n.datePickerHelpText,
+      semanticLabel: _l10n.selectDate,
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
       selectedDate: current,
@@ -346,7 +330,7 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
       selectableDayPredicate: widget.selectableDayPredicate,
       onDateSelected: setValue,
       fieldBuilder: (context, popover) => Oito2FieldLabel(
-        label: widget.labelText ?? _l10n.dateInputLabel,
+        label: widget.labelText ?? _l10n.enterDate,
         child: Oito2TouchTarget(
           child: TextField(
             controller: controller,
@@ -358,11 +342,11 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
             onChanged: onTextChanged,
             onSubmitted: onSubmitted,
             decoration: InputDecoration(
-              hintText: _l10n.dateHelpText,
+              hintText: Oito2Format.of(context).dateHint,
               errorText: visibleError,
               suffixIcon: widget.showPickerButton
                   ? FieldIconButton(
-                      tooltip: _l10n.datePickerHelpText,
+                      tooltip: _l10n.selectDate,
                       onPressed: popover.toggle,
                       icon: LucideIcons.calendar,
                     )
@@ -380,7 +364,7 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
 ///
 /// The display format follows the locale and the platform 24-hour
 /// setting; the error message and the labels come from
-/// `MaterialLocalizations`. Errors show after the field loses focus or is
+/// [Oito2Localizations]. Errors show after the field loses focus or is
 /// submitted, or at once after its [Oito2Form] found errors.
 class Oito2TimeEntry extends StatefulWidget {
   /// Creates a time entry.
@@ -499,7 +483,7 @@ class Oito2TimeEntry extends StatefulWidget {
 /// picker dialog.
 class _Oito2TimeEntryState
     extends _ParsedEntryState<Oito2TimeEntry, TimeOfDay> {
-  MaterialLocalizations get _l10n => MaterialLocalizations.of(context);
+  Oito2Localizations get _l10n => Oito2Localizations.of(context);
 
   @override
   FocusNode? get widgetFocusNode => widget.focusNode;
@@ -517,14 +501,12 @@ class _Oito2TimeEntryState
   bool get participatesInForm => widget.participatesInForm;
 
   @override
-  String get formFieldLabel =>
-      widget.labelText ?? _l10n.timePickerInputHelpText;
+  String get formFieldLabel => widget.labelText ?? _l10n.enterTime;
 
   @override
-  String format(TimeOfDay value) => _l10n.formatTimeOfDay(
-    value,
-    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-  );
+  String format(TimeOfDay value) =>
+      Oito2Format.of(context)
+          .time(value, use24Hour: MediaQuery.alwaysUse24HourFormatOf(context));
 
   @override
   void report(TimeOfDay? value) => widget.onChanged?.call(value);
@@ -535,14 +517,14 @@ class _Oito2TimeEntryState
   @override
   (TimeOfDay?, String?) parse(String text) {
     if (text.trim().isEmpty) {
-      return widget.acceptEmpty ? (null, null) : (null, _l10n.invalidTimeLabel);
+      return widget.acceptEmpty ? (null, null) : (null, _l10n.invalidTime);
     }
     final time = Oito2TimeEntry.parseTime(
       text,
-      am: _l10n.anteMeridiemAbbreviation,
-      pm: _l10n.postMeridiemAbbreviation,
+      am: _l10n.timeAm,
+      pm: _l10n.timePm,
     );
-    return time == null ? (null, _l10n.invalidTimeLabel) : (time, null);
+    return time == null ? (null, _l10n.invalidTime) : (time, null);
   }
 
   /// Opens the time picker at the entered time, or now, and shows the
@@ -552,6 +534,11 @@ class _Oito2TimeEntryState
     final picked = await showTimePicker(
       context: context,
       initialTime: current ?? TimeOfDay.now(),
+      helpText: _l10n.selectTime,
+      cancelText: _l10n.cancel,
+      confirmText: _l10n.ok,
+      errorInvalidText: _l10n.invalidTime,
+      barrierLabel: _l10n.dismiss,
     );
     if (picked != null && mounted) setValue(picked);
   }
@@ -559,7 +546,7 @@ class _Oito2TimeEntryState
   @override
   Widget build(BuildContext context) {
     return Oito2FieldLabel(
-      label: widget.labelText ?? _l10n.timePickerInputHelpText,
+      label: widget.labelText ?? _l10n.enterTime,
       child: Oito2TouchTarget(
         child: TextField(
           controller: controller,
@@ -572,7 +559,7 @@ class _Oito2TimeEntryState
             errorText: visibleError,
             suffixIcon: widget.showPickerButton
                 ? FieldIconButton(
-                    tooltip: _l10n.timePickerDialHelpText,
+                    tooltip: _l10n.selectTime,
                     onPressed: _pick,
                     icon: LucideIcons.clock,
                   )
@@ -636,7 +623,7 @@ class Oito2DateTimeEntry extends StatefulWidget {
   /// localized "This field is required" error.
   final bool required;
 
-  /// The date field label; defaults to the localized "Enter Date".
+  /// The date field label; defaults to the localized "Enter date".
   final String? dateLabelText;
 
   /// The time field label; defaults to the localized "Enter time".

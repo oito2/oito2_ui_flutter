@@ -38,7 +38,7 @@ export 'src/icons/freedesktop_icons.dart';
 export 'src/icons/placeholder_icon.dart';
 export 'src/l10n/oito2_localizations.dart';
 export 'src/shortcuts/command_palette.dart';
-export 'src/shortcuts/commands.dart';
+export 'src/shortcuts/commands.dart' hide CommandIndex;
 export 'src/shortcuts/shortcut.dart';
 export 'src/shortcuts/shortcut_widgets.dart';
 export 'src/shortcuts/shortcuts_help.dart';

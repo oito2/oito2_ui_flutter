@@ -107,8 +107,7 @@ Future<T?> showOito2Sheet<T>(
         config: config,
         duration: duration,
         barrierColor: scheme.scrim.withValues(alpha: Oito2Opacity.scrim),
-        barrierLabel: MaterialLocalizations.of(context)
-            .modalBarrierDismissLabel,
+        barrierLabel: Oito2Localizations.of(context).dismiss,
       ),
     );
   }

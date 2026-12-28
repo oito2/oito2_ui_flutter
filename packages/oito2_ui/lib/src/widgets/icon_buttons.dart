@@ -16,6 +16,7 @@
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/oito2_localizations.dart';
 import 'widget_helpers.dart';
 
 /// A square icon button sized by the oito2 icon button theme to the
@@ -121,7 +122,7 @@ class Oito2BackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Oito2IconButton(
       icon: Icon(directionalChevron(context, forward: false)),
-      tooltip: tooltip ?? MaterialLocalizations.of(context).backButtonTooltip,
+      tooltip: tooltip ?? Oito2Localizations.of(context).back,
       onPressed: enabled
           ? onPressed ?? () => Navigator.maybePop(context)
           : null,
@@ -155,7 +156,7 @@ class Oito2CloseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Oito2IconButton(
       icon: const Icon(LucideIcons.x),
-      tooltip: tooltip ?? MaterialLocalizations.of(context).closeButtonTooltip,
+      tooltip: tooltip ?? Oito2Localizations.of(context).close,
       onPressed: enabled
           ? onPressed ?? () => Navigator.maybePop(context)
           : null,

@@ -21,6 +21,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/focus_visibility.dart';
+import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/motion.dart';
@@ -251,7 +252,7 @@ class _Oito2CarouselState extends State<Oito2Carousel>
   Widget build(BuildContext context) {
     final count = widget.children.length;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final localizations = MaterialLocalizations.of(context);
+    final localizations = Oito2Localizations.of(context);
     final canBack = widget.loop || _page > 0;
     final canForward = widget.loop || _page < count - 1;
     final scheme = Theme.of(context).colorScheme;
@@ -344,7 +345,7 @@ class _Oito2CarouselState extends State<Oito2Carousel>
                             rtl
                                 ? LucideIcons.chevron_right
                                 : LucideIcons.chevron_left,
-                            localizations.previousPageTooltip,
+                            localizations.previousPage,
                             -1,
                             canBack,
                           ),
@@ -359,7 +360,7 @@ class _Oito2CarouselState extends State<Oito2Carousel>
                             rtl
                                 ? LucideIcons.chevron_left
                                 : LucideIcons.chevron_right,
-                            localizations.nextPageTooltip,
+                            localizations.nextPage,
                             1,
                             canForward,
                           ),

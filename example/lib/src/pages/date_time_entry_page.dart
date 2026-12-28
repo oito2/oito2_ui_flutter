@@ -75,7 +75,7 @@ class _DateTimeEntryPageState extends State<DateTimeEntryPage> {
         const DocCode("import 'package:oito2_ui/oito2_ui.dart';"),
         const DocText(
           'The format, the hint, the labels and the error messages come '
-          'from `MaterialLocalizations`, so they follow the app language. '
+          'from `Oito2Localizations`, so they follow the app language. '
           'An error shows only after the field loses the focus or is '
           'submitted, so partial input isn\'t flagged while typing. The '
           'calendar button opens an `Oito2Calendar` in a popover; '

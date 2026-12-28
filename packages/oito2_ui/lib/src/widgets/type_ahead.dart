@@ -15,11 +15,13 @@
 
 import 'dart:async';
 
+import '../tokens/motion.dart';
+
 /// Collects the characters typed for a type-ahead search into a prefix
 /// that resets after a pause.
 class TypeAheadBuffer {
   /// The pause after which the next character starts a new prefix.
-  static const resetDelay = Duration(milliseconds: 600);
+  static const resetDelay = Oito2Motion.typeAheadDelay;
 
   String _typed = '';
   Timer? _timer;

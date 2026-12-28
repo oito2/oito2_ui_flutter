@@ -277,13 +277,11 @@ void main() {
           Oito2Command(
             id: entry['command']! as String,
             label: entry['command']! as String,
-            shortcut: Oito2Shortcut.parse(
-              (entry['shortcuts']! as List).first! as String,
-            ),
             alternateShortcuts: [
-              for (final text in (entry['shortcuts']! as List).skip(1))
+              for (final text in entry['shortcuts']! as List)
                 Oito2Shortcut.parse(text! as String),
             ],
+            enabled: entry['enabled'] as bool? ?? true,
             onInvoke: () => ran.add(entry['command']! as String),
           ),
       ];

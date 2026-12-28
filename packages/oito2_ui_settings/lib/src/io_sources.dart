@@ -115,13 +115,13 @@ class Oito2HomeConfigFileSource implements Oito2ConfigFileSource {
   Oito2HomeConfigFileSource(this.configHome);
 
   /// Creates a source rooted at `$XDG_CONFIG_HOME`, falling back to
-  /// `$HOME/.config`. Returns a source rooted at a non-existent directory
-  /// when neither variable is set.
+  /// `$HOME/.config` when it is unset, empty or relative. Returns a source
+  /// rooted at a non-existent directory when neither variable is set.
   factory Oito2HomeConfigFileSource.fromEnvironment(
     Map<String, String> environment,
   ) {
     final xdg = environment['XDG_CONFIG_HOME'];
-    if (xdg != null && xdg.isNotEmpty) return Oito2HomeConfigFileSource(xdg);
+    if (xdg != null && p.isAbsolute(xdg)) return Oito2HomeConfigFileSource(xdg);
     final home = environment['HOME'] ?? '';
     return Oito2HomeConfigFileSource(
       home.isEmpty ? '' : p.join(home, '.config'),

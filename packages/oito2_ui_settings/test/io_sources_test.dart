@@ -210,6 +210,16 @@ void main() {
       expect(none.configHome, isEmpty);
     });
 
+    test('fromEnvironment ignores a relative XDG_CONFIG_HOME', () {
+      expect(
+        Oito2HomeConfigFileSource.fromEnvironment({
+          'XDG_CONFIG_HOME': 'config',
+          'HOME': '/home/me',
+        }).configHome,
+        '/home/me/.config',
+      );
+    });
+
     test('an empty root reads nothing', () async {
       final source = Oito2HomeConfigFileSource('');
       expect(await source.read('kwinrc'), isNull);

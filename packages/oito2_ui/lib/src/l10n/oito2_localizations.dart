@@ -19,15 +19,17 @@ import 'package:oito2_ui_tokens/oito2_ui_tokens.dart';
 
 export 'package:oito2_ui_tokens/oito2_ui_tokens.dart'
     show
+        Oito2Month,
         Oito2Strings,
         Oito2StringsEn,
         Oito2StringsForwarder,
         Oito2StringsPtBr,
-        Oito2TimeUnit;
+        Oito2TimeUnit,
+        Oito2Weekday;
 
-/// Strings of the oito2_ui widgets that `MaterialLocalizations` doesn't
-/// cover, such as window controls, pane and sheet handles, relative
-/// times, the command palette, form fields, pickers and file uploads.
+/// Strings of the oito2_ui widgets, such as the labels of search, copy
+/// and page controls, the names of months and days, window controls,
+/// relative times, the command palette, form fields and file uploads.
 ///
 /// The texts come from the OITO2 UI text catalog, [Oito2Strings] of the
 /// `oito2_ui_tokens` package; this class adds the Flutter delegate and

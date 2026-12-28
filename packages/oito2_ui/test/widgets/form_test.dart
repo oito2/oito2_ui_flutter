@@ -254,14 +254,14 @@ void main() {
       ]);
       await tester.enterText(_field('Date'), '13/45/2010');
       await _blur(tester);
-      expect(find.text('Invalid format.'), findsOneWidget);
+      expect(find.text('Enter a valid date'), findsOneWidget);
       expect(find.text('Never valid'), findsNothing);
       await tester.enterText(_field('Date'), '01/02/2010');
       await _blur(tester);
       expect(find.text('Never valid'), findsOneWidget);
       // The parse errors are reported; the validator doesn't stop the
       // value.
-      expect(errors, ['Invalid format.', null]);
+      expect(errors, ['Enter a valid date', null]);
       expect(values, [DateTime(2010, 1, 2)]);
     });
 

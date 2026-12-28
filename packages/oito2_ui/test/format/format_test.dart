@@ -315,4 +315,48 @@ void main() {
       expect(find.text('off'), findsNothing);
     });
   });
+
+  group('dates and times of other locales', () {
+    const time = TimeOfDay(hour: 21, minute: 5);
+
+    test('are the English ones without date data', () {
+      expect(
+        Oito2Format(locale: 'xx').date(DateTime(2026, 3, 9)),
+        '03/09/2026',
+      );
+    });
+
+    test('follow the date data of the locale', () async {
+      await GlobalMaterialLocalizations.delegate.load(const Locale('de'));
+      final day = DateTime(2026, 3, 9);
+      final de = Oito2Format(locale: 'de');
+      expect(de.date(day), '9.3.2026');
+      expect(de.dateHint, 'dd.mm.yyyy');
+      expect(de.parseDate('9.3.26', reference: day), day);
+      expect(de.time(time), '21:05');
+      final gb = Oito2Format(locale: 'en_GB');
+      expect(gb.date(day), '09/03/2026');
+      expect(gb.dateHint, 'dd/mm/yyyy');
+      expect(Oito2Format(locale: 'fi').time(time), '21.05');
+      expect(Oito2Format(locale: 'fr_CA').time(time), '21 h 05');
+    });
+
+    test('put the day period where the locale does', () async {
+      await GlobalMaterialLocalizations.delegate.load(const Locale('ko'));
+      final ko = Oito2Format(locale: 'ko');
+      expect(ko.time(time), 'PM 9:05');
+      expect(ko.time(time, use24Hour: true), '21:05');
+    });
+  });
+
+  test('numbers follow the separators and signs of the locale', () {
+    final fr = Oito2Format(locale: 'fr');
+    expect(fr.parseNumber(fr.number(-1234.5, fractionDigits: 1)), -1234.5);
+    expect(fr.parseNumber('1.5'), isNull);
+    final sv = Oito2Format(locale: 'sv');
+    expect(sv.parseNumber(sv.number(-12)), -12);
+    final ar = Oito2Format(locale: 'ar_EG');
+    expect(ar.parseNumber(ar.number(-1234.5, fractionDigits: 1)), -1234.5);
+    expect(Oito2Format.roundTo(-0.4, 0).isNegative, isFalse);
+  });
 }

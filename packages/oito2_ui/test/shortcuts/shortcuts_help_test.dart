@@ -672,7 +672,8 @@ void main() {
     List<String> labels(List<Oito2Command> commands) => [
       for (final c in commands) c.label,
     ];
-    expect(labels(Oito2Commands.availableAt(inner)), ['Outer A', 'Outer B']);
+    // The disabled inner command also hides the outer one it replaces.
+    expect(labels(Oito2Commands.availableAt(inner)), ['Outer B']);
     expect(labels(Oito2Commands.availableAt(inner, includeDisabled: true)), [
       'Inner A',
       'Outer B',

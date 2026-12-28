@@ -6,6 +6,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-28
+
+### Changed
+
+- Released with the packages that implement the OITO2 UI specification 0.9.0; the OITO2 UI packages it depends on are required at 0.9.0.
+
+### Fixed
+
+- A relative `XDG_CONFIG_HOME` counts as unset, as the XDG Base Directory Specification asks, so the configuration files are read from `$HOME/.config`.
+
 ## [0.8.1] - 2026-12-26
 
 ### Changed
