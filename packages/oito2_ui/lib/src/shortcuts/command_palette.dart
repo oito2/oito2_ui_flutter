@@ -138,12 +138,18 @@ class _CommandPaletteState extends State<_CommandPalette> {
     final colors = selectionColorsOf(context, chromeColorsOf(context).dialog);
     final inset = Oito2SpacingTheme.of(context).md;
     final radius = Oito2ShapeTheme.of(context).sAll;
+    final compact =
+        MediaQuery.sizeOf(context).width < Oito2Layout.compactBreakpoint;
     return Align(
       alignment: const Alignment(0, -0.6),
       child: Dialog(
+        insetPadding: compact ? EdgeInsets.all(inset) : null,
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560, maxHeight: 440),
+          constraints: const BoxConstraints(
+            maxWidth: Oito2Layout.commandPaletteMaxWidth,
+            maxHeight: 440,
+          ),
           child: CallbackShortcuts(
             bindings: {
               const SingleActivator(LogicalKeyboardKey.arrowDown): () =>

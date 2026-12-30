@@ -23,6 +23,7 @@ import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import 'cut_text_tooltip.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
@@ -573,12 +574,15 @@ class _SegmentContent extends StatelessWidget {
         children: [
           if (icon != null) Icon(icon, size: iconSize, color: style?.color),
           Flexible(
-            child: Text(
-              item.label,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: style,
+            child: CutTextTooltip(
+              message: item.label,
+              child: Text(
+                item.label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
             ),
           ),
         ],

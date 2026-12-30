@@ -64,7 +64,8 @@ class _PanelWindow implements Oito2WindowController {
 /// bottom edges and corner resize it. Minimizing leaves only the title
 /// bar. With the focus on the title bar the arrow keys move the panel and
 /// Shift with the arrows resizes it. The title bar keeps inside the
-/// stack. Minimized content keeps its state.
+/// stack, and when the stack shrinks the whole panel moves, and then
+/// shrinks down to [minSize], to stay inside it. Minimized content keeps its state.
 ///
 /// Panels in the same [Stack] keep the stacking order of its children:
 /// clicking a panel doesn't bring it to the front, so the app reorders
@@ -124,6 +125,10 @@ class _Oito2FloatingPanelState extends State<Oito2FloatingPanel> {
   late Rect _rect = widget.initialRect;
   late final _window = _PanelWindow(this);
   Size _bounds = Size.zero;
+
+  /// The bounds when the user last placed the panel; unlimited before, so
+  /// the panel starts inside the bounds.
+  Size _placedBounds = Size.infinite;
   bool _maximized = false;
   bool _minimized = false;
   bool _dragging = false;
@@ -192,9 +197,27 @@ class _Oito2FloatingPanelState extends State<Oito2FloatingPanel> {
     );
   }
 
+  /// The rectangle shown: where the user placed the panel or, along an
+  /// axis on which the bounds shrank since then, moved inside them and
+  /// then made smaller, down to the minimum size.
+  Rect get _shown {
+    final rect = _clamp(_rect);
+    if (_bounds.height >= _placedBounds.height) return rect;
+    final height = rect.height
+        .clamp(0.0, math.max(_bounds.height, widget.minSize.height))
+        .toDouble();
+    return Rect.fromLTWH(
+      rect.left,
+      rect.top.clamp(0.0, math.max(0.0, _bounds.height - height)),
+      rect.width,
+      height,
+    );
+  }
+
   /// Applies [rect], clamped, and reports it when it changed.
   void _setRect(Rect rect) {
     final next = _clamp(rect);
+    _placedBounds = _bounds;
     if (next == _rect) return;
     setState(() => _rect = next);
     widget.onRectChanged?.call(next);
@@ -203,7 +226,7 @@ class _Oito2FloatingPanelState extends State<Oito2FloatingPanel> {
   /// Moves the panel by [delta]; does nothing while maximized.
   void _move(Offset delta) {
     if (_maximized) return;
-    _setRect(_rect.shift(delta));
+    _setRect(_shown.shift(delta));
   }
 
   /// Grows the panel by [dx] and [dy]; does nothing while maximized or
@@ -214,20 +237,21 @@ class _Oito2FloatingPanelState extends State<Oito2FloatingPanel> {
   /// [Oito2FloatingPanel.minSize] needs more.
   void _resize(double dx, double dy) {
     if (_maximized || !widget.resizable) return;
-    final maxWidth = (_bounds.width - _rect.left).clamp(
+    final rect = _shown;
+    final maxWidth = (_bounds.width - rect.left).clamp(
       widget.minSize.width,
       double.infinity,
     );
-    final maxHeight = (_bounds.height - _rect.top).clamp(
+    final maxHeight = (_bounds.height - rect.top).clamp(
       widget.minSize.height,
       double.infinity,
     );
     _setRect(
       Rect.fromLTWH(
-        _rect.left,
-        _rect.top,
-        (_rect.width + dx).clamp(0.0, maxWidth),
-        (_rect.height + dy).clamp(0.0, maxHeight),
+        rect.left,
+        rect.top,
+        (rect.width + dx).clamp(0.0, maxWidth),
+        (rect.height + dy).clamp(0.0, maxHeight),
       ),
     );
   }
@@ -280,7 +304,7 @@ class _Oito2FloatingPanelState extends State<Oito2FloatingPanel> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           _bounds = constraints.biggest;
-          final placed = _clamp(_rect);
+          final placed = _shown;
           final rect = _maximized
               ? Offset.zero & _bounds
               : _minimized

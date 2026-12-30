@@ -433,10 +433,10 @@ packages:
     dependency: transitive
     description:
       name: oito2_ui_tokens
-      sha256: ce8e305235ce875e4d8d179cdcca94e3557e5cf6a21244e53140e283ada4468a
+      sha256: "3403dd2c04c67c9e13236f2a318a335390a154995379e03d733ec4008dbbfa95"
       url: "https://pub.dev"
     source: hosted
-    version: "0.9.0"
+    version: "0.10.0"
   package_config:
     dependency: transitive
     description:

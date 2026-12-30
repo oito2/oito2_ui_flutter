@@ -38,6 +38,12 @@ abstract class _ParsedEntryState<W extends StatefulWidget, T> extends State<W>
   bool _showError = false;
   String? _error;
 
+  /// The locale the text is written in.
+  String? _locale;
+
+  /// Reads a text written in [_locale].
+  late T? Function(String text) _read;
+
   /// The text the field holds while it has no unsaved changes.
   String _cleanText = '';
 
@@ -57,6 +63,11 @@ abstract class _ParsedEntryState<W extends StatefulWidget, T> extends State<W>
   /// and the error message.
   (T?, String?) parse(String text);
 
+  /// Returns a function that reads a text written in the current locale,
+  /// also after the locale changes, and returns null when it doesn't
+  /// parse.
+  T? Function(String text) readerOf();
+
   /// The value shown in the field at start.
   T? get initialValue;
 
@@ -75,6 +86,28 @@ abstract class _ParsedEntryState<W extends StatefulWidget, T> extends State<W>
       final value = initialValue;
       if (value != null) controller.text = format(value);
       _cleanText = controller.text;
+      _locale = Oito2Format.of(context).locale;
+      _read = readerOf();
+      return;
+    }
+    final locale = Oito2Format.of(context).locale;
+    if (locale == _locale) return;
+    _locale = locale;
+    final read = _read;
+    _read = readerOf();
+    // The text follows the new locale; one that didn't parse stays as
+    // typed.
+    String rewrite(String text) => switch (read(text)) {
+      final value? => format(value),
+      null => text,
+    };
+    _cleanText = rewrite(_cleanText);
+    final text = rewrite(controller.text);
+    if (text != controller.text) {
+      controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
     }
   }
 
@@ -295,6 +328,12 @@ class _Oito2DateEntryState extends _ParsedEntryState<Oito2DateEntry, DateTime> {
   String format(DateTime value) => Oito2Format.of(context).date(value);
 
   @override
+  DateTime? Function(String text) readerOf() {
+    final format = Oito2Format.of(context);
+    return (text) => format.parseDate(text, reference: widget.currentDate);
+  }
+
+  @override
   void report(DateTime? value) => widget.onChanged?.call(value);
 
   @override
@@ -507,6 +546,13 @@ class _Oito2TimeEntryState
   String format(TimeOfDay value) =>
       Oito2Format.of(context)
           .time(value, use24Hour: MediaQuery.alwaysUse24HourFormatOf(context));
+
+  @override
+  TimeOfDay? Function(String text) readerOf() {
+    final l10n = _l10n;
+    return (text) =>
+        Oito2TimeEntry.parseTime(text, am: l10n.timeAm, pm: l10n.timePm);
+  }
 
   @override
   void report(TimeOfDay? value) => widget.onChanged?.call(value);

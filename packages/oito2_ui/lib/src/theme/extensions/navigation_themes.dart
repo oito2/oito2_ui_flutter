@@ -28,7 +28,7 @@ class Oito2NavigationPageThemeData
     extends ThemeExtension<Oito2NavigationPageThemeData> {
   /// Creates navigation page theme data.
   const Oito2NavigationPageThemeData({
-    this.compactBreakpoint = 600,
+    this.compactBreakpoint = Oito2Layout.compactBreakpoint,
     this.extendedBreakpoint,
     this.railColor,
     this.railPadding = const EdgeInsets.symmetric(vertical: 8),

@@ -77,8 +77,10 @@ List<int?> oito2PaginationItems(
 /// Page navigation: previous and next buttons around page number buttons
 /// with ellipses, and an optional page size selector.
 ///
-/// Narrower than [compactWidth] it shows only the buttons around "Page 3
-/// of 10", with the page size selector wrapped below. Pages count from 1.
+/// Narrower than [compactWidth], or when the page buttons don't fit on one
+/// row, it shows only the buttons around "Page 3 of 10", with the page size
+/// selector wrapped below. After a page button is activated, the focus
+/// stays on the button of that page. Pages count from 1.
 class Oito2Pagination extends StatelessWidget {
   /// Creates a pagination.
   ///
@@ -96,7 +98,7 @@ class Oito2Pagination extends StatelessWidget {
     this.pageSize,
     this.pageSizes = const [],
     this.onPageSizeChanged,
-    this.compactWidth = 420,
+    this.compactWidth = Oito2Layout.paginationCompactWidth,
   }) : assert(pageCount >= 1),
        assert(page >= 1 && page <= pageCount),
        assert(siblingCount >= 0 && boundaryCount >= 0);
@@ -126,8 +128,27 @@ class Oito2Pagination extends StatelessWidget {
   /// Called with the chosen page size.
   final ValueChanged<int>? onPageSizeChanged;
 
-  /// The width below which the compact form shows.
+  /// The width below which the compact form shows, also when the page
+  /// buttons would fit.
   final double compactWidth;
+
+  /// The width of an ellipsis between page buttons.
+  static const double _ellipsisWidth = 24;
+
+  /// Returns the width of the row with the previous and next buttons and
+  /// the page buttons and ellipses of [items].
+  static double _pagesWidth(BuildContext context, List<int?> items) {
+    final height = controlHeightOf(context);
+    final target = padsTapTargets(context) ? Oito2Sizes.minTouchTarget : 0.0;
+    var width =
+        2 * math.max(height, target) + (items.length + 1) * Oito2Spacing.xxs;
+    for (final item in items) {
+      width += item == null
+          ? _ellipsisWidth
+          : math.max(target, _PageButton.widthOf(context, item));
+    }
+    return width;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -177,36 +198,45 @@ class Oito2Pagination extends StatelessWidget {
           );
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < compactWidth;
+        final items = oito2PaginationItems(
+          page,
+          pageCount,
+          siblingCount: siblingCount,
+          boundaryCount: boundaryCount,
+        );
+        final compact =
+            constraints.maxWidth < compactWidth ||
+            constraints.maxWidth < _pagesWidth(context, items);
         final pages = compact
             ? <Widget>[
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Oito2SpacingTheme.of(context).sm,
-                  ),
-                  child: Text(
-                    strings.pageOf(page, pageCount),
-                    style: const TextStyle(
-                      fontFeatures: Oito2Typography.tabularFigures,
+                Flexible(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Oito2SpacingTheme.of(context).sm,
+                    ),
+                    child: Text(
+                      strings.pageOf(page, pageCount),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFeatures: Oito2Typography.tabularFigures,
+                      ),
                     ),
                   ),
                 ),
               ]
             : [
-                for (final item in oito2PaginationItems(
-                  page,
-                  pageCount,
-                  siblingCount: siblingCount,
-                  boundaryCount: boundaryCount,
-                ))
+                for (final item in items)
                   item == null
                       ? const ExcludeSemantics(
                           child: SizedBox(
-                            width: 24,
+                            width: _ellipsisWidth,
                             child: Center(child: Text('…')),
                           ),
                         )
+                      // The key keeps the focus on the page as its
+                      // button moves in the row.
                       : _PageButton(
+                          key: ValueKey(item),
                           page: item,
                           current: item == page,
                           onPressed: onChanged == null
@@ -235,6 +265,7 @@ class Oito2Pagination extends StatelessWidget {
 /// A page number button, filled when it is the [current] page.
 class _PageButton extends StatelessWidget {
   const _PageButton({
+    super.key,
     required this.page,
     required this.current,
     required this.onPressed,
@@ -243,6 +274,26 @@ class _PageButton extends StatelessWidget {
   final int page;
   final bool current;
   final VoidCallback? onPressed;
+
+  /// Returns the width of the button of [page], without its tap target:
+  /// its number and the padding, at least as wide as it is tall.
+  static double widthOf(BuildContext context, int page) {
+    final theme = Theme.of(context);
+    final style =
+        theme.textButtonTheme.style?.textStyle?.resolve(const {}) ??
+        theme.textTheme.labelLarge;
+    final number = measureTextWidth(
+      formatInteger(context, page),
+      style?.copyWith(fontFeatures: Oito2Typography.tabularFigures),
+      scaler: MediaQuery.textScalerOf(context),
+      direction: Directionality.of(context),
+    );
+    final adjustment = theme.visualDensity.baseSizeAdjustment.dx;
+    return math.max(
+      controlHeightOf(context) + adjustment,
+      number + 2 * Oito2SpacingTheme.of(context).sm + math.max(0, adjustment),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

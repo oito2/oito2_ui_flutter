@@ -26,11 +26,13 @@ import '../collections/selection_controller.dart';
 import '../collections/text_folding.dart';
 import '../collections/tree_collection.dart';
 import '../l10n/oito2_localizations.dart';
+import '../shortcuts/shortcut.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../theme/selection_colors.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'context_menu.dart';
+import 'cut_text_tooltip.dart';
 import 'highlighted_text.dart';
 import 'progress.dart';
 import 'row_drag.dart';
@@ -813,6 +815,9 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    // A key pressed between two clicks keeps them from being a double
+    // click; a held modifier doesn't.
+    if (!Oito2KeyChord.isModifierKey(event.logicalKey)) _clicks.cancel();
     if (_drag != null) {
       if (event.logicalKey == LogicalKeyboardKey.escape) _stopDrag();
       return KeyEventResult.handled;
@@ -968,6 +973,18 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
     }
   }
 
+  /// Applies the second click of a double click on [node]: selects it again
+  /// when the first click deselected it, keeping the rest of the
+  /// selection, and runs its primary action.
+  void _doubleTap(Oito2TreeNode<T> node) {
+    _focusNode.requestFocus();
+    setState(() => _active = node.value);
+    if (!_controller.isSelected(node.value)) {
+      _controller.toggleSelected(node.value);
+    }
+    _primary(node);
+  }
+
   /// The horizontal space around each row.
   double get _rowMargin => Oito2SpacingTheme.of(context).xs;
 
@@ -1025,6 +1042,7 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
   /// Reports the width of the column at [index] through
   /// [Oito2TreeView.onColumnResized].
   void _endResize(int index) {
+    _columnWidths.endResize();
     final columns = _columns;
     if (columns == null) return;
     final width = _columnWidths.widthOf(columns[index], index);
@@ -1413,7 +1431,14 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 )
-              : Text(node.label, maxLines: 1, overflow: TextOverflow.ellipsis));
+              : CutTextTooltip(
+                  message: node.label,
+                  child: Text(
+                    node.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ));
     }
     final icon = widget.iconBuilder?.call(node, open);
     final content = Row(
@@ -1481,8 +1506,11 @@ class _Oito2TreeViewState<T> extends State<Oito2TreeView<T>>
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapUp: (details) {
-          _tap(node);
-          if (!node.disabled && _clicks.click(value)) _primary(node);
+          if (!node.disabled && _clicks.click(value)) {
+            _doubleTap(node);
+          } else {
+            _tap(node);
+          }
         },
         onSecondaryTapUp: widget.onContextMenu == null
             ? null

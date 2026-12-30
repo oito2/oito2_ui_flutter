@@ -156,9 +156,29 @@ class _SidebarPageState extends State<SidebarPage> {
           'a tooltip and the count as a badge; `collapsedHeader` replaces '
           'the `header` then. `Oito2SidebarToggleButton` collapses and '
           'expands it from the frame bar. The sidebar takes the frame color '
-          'of `Oito2ChromeColors`; on narrow windows and touch platforms, '
-          'put it in a `Drawer`.',
+          'of `Oito2ChromeColors`.',
         ),
+        const DocHeading('In a window'),
+        const DocText(
+          '`Oito2SidebarScaffold` lays out a whole page with the sidebar '
+          'beside its `body`. Below 620 pixels, and on touch platforms, the '
+          'sidebar becomes a drawer: choosing an entry, `Esc` and a click '
+          'outside close it, and a wider window brings the sidebar back as '
+          'it was. An `Oito2SidebarToggleButton` inside the scaffold needs '
+          'no parameters: it collapses the sidebar or opens the drawer.',
+        ),
+        const DocCode('''
+Oito2SidebarScaffold(
+  appBar: AppBar(leading: const Oito2SidebarToggleButton()),
+  sidebar: Oito2Sidebar(
+    collapsed: collapsed,
+    selected: page,
+    onSelected: (id) => setState(() => page = id),
+    sections: sections,
+  ),
+  onCollapsedChanged: (value) => setState(() => collapsed = value),
+  body: content,
+)'''),
         const DocHeading('Accessibility'),
         const DocText(
           'Each entry is a button named by its label, with the count as its '
@@ -182,6 +202,8 @@ class _SidebarPageState extends State<SidebarPage> {
           'Oito2SidebarSection',
           'Oito2SidebarItem',
           'Oito2SidebarToggleButton',
+          'Oito2SidebarScaffold',
+          'Oito2SidebarScaffoldState',
         ]),
       ],
     );

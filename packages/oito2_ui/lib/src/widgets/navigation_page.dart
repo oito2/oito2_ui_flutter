@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/navigation_themes.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'navigation_rail.dart';
 import 'page_controller.dart';
@@ -182,7 +183,10 @@ class _Oito2NavigationPageState extends State<Oito2NavigationPage>
     );
 
     final theme = Oito2NavigationPageThemeData.maybeOf(context);
-    final compact = widget.compactBreakpoint ?? theme?.compactBreakpoint ?? 600;
+    final compact =
+        widget.compactBreakpoint ??
+        theme?.compactBreakpoint ??
+        Oito2Layout.compactBreakpoint;
     final extended = widget.extendedBreakpoint ?? theme?.extendedBreakpoint;
     final touch = padsTapTargets(context);
 

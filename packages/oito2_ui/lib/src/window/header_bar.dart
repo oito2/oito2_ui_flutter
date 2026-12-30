@@ -414,7 +414,7 @@ class Oito2HeaderBarBottomBar extends StatefulWidget {
 
   /// The window width below which the bar shows on touch platforms, in
   /// logical pixels.
-  static const double breakpoint = 600;
+  static const double breakpoint = Oito2Layout.compactBreakpoint;
 
   @override
   State<Oito2HeaderBarBottomBar> createState() =>

@@ -101,7 +101,7 @@ class Oito2PropertyList extends StatelessWidget {
     super.key,
     required List<Oito2Property> properties,
     this.labelAlign = TextAlign.start,
-    this.stackedBelow = 360,
+    this.stackedBelow = Oito2Layout.propertyListStackedWidth,
   }) : groups = [Oito2PropertyGroup(properties: properties)];
 
   /// Creates a list of [groups], each under its optional heading.
@@ -109,7 +109,7 @@ class Oito2PropertyList extends StatelessWidget {
     super.key,
     required this.groups,
     this.labelAlign = TextAlign.start,
-    this.stackedBelow = 360,
+    this.stackedBelow = Oito2Layout.propertyListStackedWidth,
   });
 
   /// The groups of properties.

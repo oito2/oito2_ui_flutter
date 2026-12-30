@@ -45,7 +45,7 @@ class Oito2CommandSearchButton extends StatelessWidget {
     this.onPressed,
     this.hintText,
     this.shortcut,
-    this.maxWidth = 420,
+    this.maxWidth = Oito2Layout.commandSearchMaxWidth,
   });
 
   /// Called on a press; opens the command palette when null.
@@ -63,7 +63,7 @@ class Oito2CommandSearchButton extends StatelessWidget {
 
   /// The narrowest width that holds the field; with less room the button
   /// is a search icon button.
-  static const double minFieldWidth = 160;
+  static const double minFieldWidth = Oito2Layout.commandSearchMinWidth;
 
   @override
   Widget build(BuildContext context) {

@@ -626,7 +626,7 @@ class _SheetFrameState extends State<_SheetFrame>
         corners = BorderRadius.vertical(top: radius);
         alignment = Alignment.bottomCenter;
         final snaps = _snaps;
-        final maxWidth = math.min(window.width, 640.0);
+        final maxWidth = math.min(window.width, Oito2Layout.sheetMaxWidth);
         box = snaps == null
             ? BoxConstraints(maxWidth: maxWidth, maxHeight: window.height * 0.9)
             : BoxConstraints.tightFor(
@@ -640,7 +640,13 @@ class _SheetFrameState extends State<_SheetFrame>
             : BorderRadius.horizontal(left: radius);
         alignment = left ? Alignment.centerLeft : Alignment.centerRight;
         box = BoxConstraints.tightFor(
-          width: math.max(0, math.min(_config.size ?? 360, window.width - 48)),
+          width: math.max(
+            0,
+            math.min(
+              _config.size ?? Oito2Layout.sheetWidth,
+              window.width - Oito2Layout.sheetMinMargin,
+            ),
+          ),
           height: window.height,
         );
     }

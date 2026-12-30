@@ -63,4 +63,8 @@ abstract final class Oito2Motion {
   /// The pause after which the next key typed in a list or a tree starts a
   /// new search: 600 ms.
   static const Duration typeAheadDelay = Oito2MotionTokens.delayTypeAhead;
+
+  /// How long a finger rests on an element before it counts as a long
+  /// press: 500 ms.
+  static const Duration longPressDelay = Oito2MotionTokens.delayLongPress;
 }

@@ -1,6 +1,6 @@
 name: oito2_ui
 description: OITO2 UI for Flutter, the Material 3 theme, tokens and components of the OITO2 UI design system for Linux, Windows, macOS, iOS, Android and web.
-version: 0.9.0
+version: 0.10.0
 homepage: https://oito2.github.io/oito2_ui_flutter/
 repository: https://github.com/oito2/oito2_ui_flutter/tree/main/packages/oito2_ui
 issue_tracker: https://github.com/oito2/oito2_ui_flutter/issues
@@ -21,12 +21,12 @@ dependencies:
   flutter_lucide: ^1.88.0
   intl: ^0.20.2
   material_ui: ^1.13.0
-  oito2_ui_tokens: ^0.9.0
+  oito2_ui_tokens: ^0.10.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  oito2_ui_test_utils: ^0.9.0
+  oito2_ui_test_utils: ^0.10.0
 
 flutter:
   uses-material-design: true

@@ -20,6 +20,7 @@ import '../collections/list_collection.dart';
 import '../collections/selection_controller.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import 'cut_text_tooltip.dart';
 import 'table_column.dart';
 import 'table_columns_customization.dart';
 import 'table_header.dart';
@@ -296,6 +297,7 @@ class _Oito2DataTableState<T> extends State<Oito2DataTable<T>>
   /// Reports the width of the column at [index] through
   /// [Oito2DataTable.onColumnResized].
   void _endResize(int index) {
+    _columnWidths.endResize();
     final column = visibleColumns[index];
     final width = _columnWidths.widthOf(column, index);
     if (width != null) widget.onColumnResized?.call(column.id, width);
@@ -331,10 +333,13 @@ class _Oito2DataTableState<T> extends State<Oito2DataTable<T>>
                 child: columns[i].decorateCell(
                   columns[i].cellBuilder?.call(context, item) ??
                       (identical(columns[i], labelColumn)
-                          ? Text(
-                              widget.collection.labelOf(item),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                          ? CutTextTooltip(
+                              message: widget.collection.labelOf(item),
+                              child: Text(
+                                widget.collection.labelOf(item),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             )
                           : null),
                 ),

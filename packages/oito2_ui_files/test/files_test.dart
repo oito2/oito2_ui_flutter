@@ -635,6 +635,24 @@ void main() {
       expect(find.text('gone.png: the file could not be read'), findsOneWidget);
     });
 
+    testWidgets('the hint leaves out types without a name to show', (
+      tester,
+    ) async {
+      final controller = Oito2FileUploadController(
+        accept: const [
+          XTypeGroup(mimeTypes: ['image/*']),
+        ],
+        maxFileSize: 1000,
+      );
+      addTearDown(controller.dispose);
+      await pumpOito2(
+        tester,
+        SizedBox(width: 400, child: Oito2FileUpload(controller: controller)),
+      );
+      expect(find.text('Up to 1 kB each'), findsOneWidget);
+      expect(find.textContaining('Accepted'), findsNothing);
+    });
+
     testWidgets('lists files with size and preview, and removes them', (
       tester,
     ) async {

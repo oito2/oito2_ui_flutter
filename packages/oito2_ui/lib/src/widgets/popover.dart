@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/geometry.dart';
 import 'anchored_panel.dart';
 import 'widget_helpers.dart';
 
@@ -99,7 +100,7 @@ class Oito2Popover extends StatefulWidget {
     this.alignment = Oito2PopoverAlignment.start,
     this.showArrow = false,
     this.matchAnchorWidth = false,
-    this.maxWidth = 360,
+    this.maxWidth = Oito2Layout.popoverMaxWidth,
     this.maxHeight = double.infinity,
     this.padding,
     this.closeOnTapOutside = true,

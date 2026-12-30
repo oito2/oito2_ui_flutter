@@ -22,6 +22,7 @@ import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
+import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'anchored_panel.dart';
 import 'widget_helpers.dart';
@@ -49,7 +50,8 @@ class Oito2TourStep {
   /// The body text of the step card, below [title].
   final String? description;
 
-  /// The side of the target where the card opens.
+  /// The side of the target where the card opens when it fits there; it
+  /// opens on another side, or centered in the window, when it doesn't.
   final Oito2PopoverPlacement placement;
 
   /// Whether the step waits for a tap on the target instead of offering
@@ -169,11 +171,45 @@ class Oito2Tour extends StatefulWidget {
   /// when it was skipped.
   final ValueChanged<bool>? onFinished;
 
+  /// The distance between the spotlight and the card, arrow included.
+  static const double cardGap = 9;
+
+  /// The space kept free between the card and the edges of the window.
+  static const double cardMargin = 8;
+
+  /// Returns where the card of a step goes in a window of size
+  /// [available]: the side of [target] it is on, as the direction from the
+  /// target to the card, and the position of its top left corner.
+  ///
+  /// The card, of size [card], opens on the first side with room for it at
+  /// [cardGap] from the target and [cardMargin] from the edges: the side
+  /// of [placement], the opposite one, and then the two others, the end
+  /// before the start and below before above. When it fits on none, the
+  /// side is null and the card is centered in the window.
+  static ({AxisDirection? side, Offset offset}) placeCard({
+    required Size available,
+    required Rect target,
+    required Size card,
+    required Oito2PopoverPlacement placement,
+    required TextDirection textDirection,
+  }) => placeCardAround(
+    available: available,
+    target: target,
+    card: card,
+    placement: placement,
+    textDirection: textDirection,
+    gap: cardGap,
+    margin: cardMargin,
+  );
+
   @override
   State<Oito2Tour> createState() => _Oito2TourState();
 }
 
 class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
+  /// The base width and the height of the arrow of the card.
+  static const _arrowSize = Size(14, 7);
+
   final _portal = OverlayPortalController();
   bool _watching = false;
   int _watchRun = 0;
@@ -388,12 +424,17 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
                       ),
                     ],
                   ),
+                  // A long text scrolls, so the buttons stay in view.
                   if (description != null)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        end: Oito2SpacingTheme.of(context).sm,
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            end: Oito2SpacingTheme.of(context).sm,
+                          ),
+                          child: Text(description),
+                        ),
                       ),
-                      child: Text(description),
                     ),
                   SizedBox(height: Oito2SpacingTheme.of(context).xs),
                   Row(
@@ -471,7 +512,9 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
               if (target == null)
                 Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 320),
+                    constraints: const BoxConstraints(
+                      maxWidth: Oito2Layout.tourCardMaxWidth,
+                    ),
                     child: Material(
                       color: scheme.surfaceContainer,
                       elevation: 4,
@@ -493,10 +536,12 @@ class _Oito2TourState extends State<Oito2Tour> with TickerProviderStateMixin {
                   color: scheme.surfaceContainer,
                   borderColor: scheme.outlineVariant,
                   shadowColor: scheme.shadow,
-                  gap: 2,
-                  arrowSize: const Size(14, 7),
-                  maxWidth: 320,
+                  gap: Oito2Tour.cardGap - _arrowSize.height,
+                  margin: Oito2Tour.cardMargin,
+                  arrowSize: _arrowSize,
+                  maxWidth: Oito2Layout.tourCardMaxWidth,
                   radius: Oito2ShapeTheme.of(context).m,
+                  aroundAnchor: true,
                   child: card,
                 ),
             ],

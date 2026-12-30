@@ -27,6 +27,7 @@ import '../collections/async_list_controller.dart';
 import '../collections/list_collection.dart';
 import '../collections/selection_controller.dart';
 import '../l10n/oito2_localizations.dart';
+import '../shortcuts/shortcut.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../theme/selection_colors.dart';
@@ -472,6 +473,9 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    // A key pressed between two clicks keeps them from being a double
+    // click; a held modifier doesn't.
+    if (!Oito2KeyChord.isModifierKey(event.logicalKey)) _clicks.cancel();
     final reordered = reorderKey(event, _active);
     if (reordered != null) return reordered;
     final keyboard = HardwareKeyboard.instance;
@@ -545,6 +549,16 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
     );
   }
 
+  /// Applies the second click of a double click on [item], whose value is
+  /// [value]: selects it again when the first click deselected it, keeping
+  /// the rest of the selection, and activates it.
+  void _doubleClick(String value, T item) {
+    _focusNode.requestFocus();
+    setState(() => _active = value);
+    _selection.select(value);
+    widget.onActivate?.call(item);
+  }
+
   /// Builds the row at [index] with its selection, active and disabled
   /// states, keyed by its item value.
   Widget _row(BuildContext context, int index) {
@@ -610,8 +624,11 @@ class _Oito2VirtualListState<T> extends State<Oito2VirtualList<T>>
           onTapUp: disabled
               ? null
               : (details) {
-                  _click(value);
-                  if (_clicks.click(value)) widget.onActivate?.call(item);
+                  if (_clicks.click(value)) {
+                    _doubleClick(value, item);
+                  } else {
+                    _click(value);
+                  }
                 },
           canRequestFocus: false,
           borderRadius: Oito2ShapeTheme.of(context).sAll,

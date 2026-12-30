@@ -24,6 +24,7 @@ import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
+import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'info.dart';
 import 'progress.dart';
@@ -172,7 +173,7 @@ class Oito2Toaster extends StatefulWidget {
     required this.child,
     this.placement = Oito2ToasterPlacement.bottom,
     this.maxVisible = 3,
-    this.maxWidth = 420,
+    this.maxWidth = Oito2Layout.toastMaxWidth,
   }) : assert(maxVisible > 0);
 
   /// The content below the toasts.

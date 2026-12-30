@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import '../widgets/icon_buttons.dart';
 import '../widgets/touch_target.dart';
@@ -232,24 +233,27 @@ class _Oito2ShortcutRecorderState extends State<Oito2ShortcutRecorder> {
                       : SystemMouseCursors.basic,
                   child: GestureDetector(
                     onTap: enabled ? _start : null,
-                    child: Container(
-                      height: Oito2Sizes.buttonHeight,
-                      constraints: const BoxConstraints(minWidth: 140),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: Oito2SpacingTheme.of(context).md,
-                      ),
-                      alignment: AlignmentDirectional.centerStart,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHigh,
-                        borderRadius: Oito2ShapeTheme.of(context).sAll,
-                        border: Border.all(
-                          color: _recording
-                              ? semanticColorsOf(context).primaryText
-                              : theme.colorScheme.outline,
-                          width: _recording ? Oito2Sizes.focusBorderWidth : 1,
+                    child: Opacity(
+                      opacity: enabled ? 1 : Oito2Opacity.disabled,
+                      child: Container(
+                        height: Oito2Sizes.buttonHeight,
+                        constraints: const BoxConstraints(minWidth: 140),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Oito2SpacingTheme.of(context).md,
                         ),
+                        alignment: AlignmentDirectional.centerStart,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHigh,
+                          borderRadius: Oito2ShapeTheme.of(context).sAll,
+                          border: Border.all(
+                            color: _recording
+                                ? semanticColorsOf(context).primaryText
+                                : theme.colorScheme.outline,
+                            width: _recording ? Oito2Sizes.focusBorderWidth : 1,
+                          ),
+                        ),
+                        child: content,
                       ),
-                      child: content,
                     ),
                   ),
                 ),

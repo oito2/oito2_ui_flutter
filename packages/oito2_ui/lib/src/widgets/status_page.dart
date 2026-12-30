@@ -18,6 +18,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions/spacing_theme.dart';
+import '../tokens/geometry.dart';
 
 /// A centered message for a page or pane without content to show, such
 /// as an empty folder, no search results or a failed load: a large
@@ -65,7 +66,9 @@ class Oito2StatusPage extends StatelessWidget {
     final description = this.description;
     final child = this.child;
     final content = ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: compact ? 320 : 480),
+      constraints: BoxConstraints(
+        maxWidth: compact ? 320 : Oito2Layout.statusPageMaxWidth,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

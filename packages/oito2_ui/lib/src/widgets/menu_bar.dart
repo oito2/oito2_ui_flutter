@@ -17,6 +17,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/oito2_localizations.dart';
+import '../tokens/geometry.dart';
 import 'widget_helpers.dart';
 
 /// The classic text menu of an app (File, Edit, View…), for the frame
@@ -35,7 +36,7 @@ class Oito2MenuBar extends StatelessWidget {
   const Oito2MenuBar({
     super.key,
     required this.children,
-    this.collapseBreakpoint = 600,
+    this.collapseBreakpoint = Oito2Layout.compactBreakpoint,
     this.collapsed,
   });
 

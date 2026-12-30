@@ -18,6 +18,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import 'popover.dart';
 
@@ -41,7 +42,7 @@ class Oito2HoverCard extends StatefulWidget {
     this.placement = Oito2PopoverPlacement.bottom,
     this.alignment = Oito2PopoverAlignment.center,
     this.showArrow = true,
-    this.maxWidth = 320,
+    this.maxWidth = Oito2Layout.hoverCardMaxWidth,
   });
 
   /// The widget that opens the card.

@@ -22,6 +22,7 @@ import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import 'avatar.dart';
+import 'cut_text_tooltip.dart';
 import 'touch_target.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
@@ -113,7 +114,7 @@ class Oito2AccountSwitcher extends StatelessWidget {
   final double menuWidth;
 
   /// The width below which the switcher is compact when [compact] is null.
-  static const double compactWidth = 160;
+  static const double compactWidth = Oito2Layout.accountSwitcherCompactWidth;
 
   /// Returns [count] as shown on a badge, capped at [maxCount], written as
   /// the locale of [context] writes numbers.
@@ -248,14 +249,17 @@ class _AccountButton extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    account.name,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: scheme.onSurface,
-                      fontWeight: FontWeight.w600,
+                  CutTextTooltip(
+                    message: account.name,
+                    child: Text(
+                      account.name,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   if (subtitle != null)

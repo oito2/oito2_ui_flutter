@@ -28,6 +28,57 @@ import 'row_drag.dart';
 import 'table_column.dart';
 import 'table_header.dart';
 
+/// Returns the first and the last gap, among [count] shown columns, that
+/// the one at [index] can move to: the first [pinned] columns move among
+/// themselves, the others after them, and none before the first [fixed]
+/// ones.
+(int, int) _columnGaps(
+  int index, {
+  required int count,
+  required int pinned,
+  required int fixed,
+}) {
+  final (first, last) = index < pinned ? (0, pinned) : (pinned, count);
+  return (math.max(first, fixed), last);
+}
+
+/// Returns how many of [count] shown columns stay in place when a widget
+/// asks for [requested]: at most all but the last one.
+int _pinnedOf(int requested, int count) =>
+    math.max(0, math.min(requested, count - 1));
+
+/// Returns [order], the ids of all the columns, after the column [id]
+/// moves to [gap] among the [shown] ones, counted from 0 before the first
+/// to their number after the last; the hidden columns keep their places.
+///
+/// Returns null when the column doesn't move: it isn't shown, it is the
+/// first one while [firstFixed], the gap is beside it, or the gap is on
+/// the other side of the [pinned] columns.
+List<String>? moveTableColumn({
+  required List<String> order,
+  required List<String> shown,
+  required int pinned,
+  required bool firstFixed,
+  required String id,
+  required int gap,
+}) {
+  final from = shown.indexOf(id);
+  final fixed = firstFixed ? 1 : 0;
+  if (from < fixed || gap == from || gap == from + 1) return null;
+  final (first, last) = _columnGaps(
+    from,
+    count: shown.length,
+    pinned: _pinnedOf(pinned, shown.length),
+    fixed: fixed,
+  );
+  if (gap < first || gap > last) return null;
+  final result = [...order]..remove(id);
+  final at = gap < shown.length
+      ? result.indexOf(shown[gap])
+      : result.indexOf(shown.last) + 1;
+  return result..insert(at, id);
+}
+
 /// Lets the user choose the columns of a widget with table columns of
 /// rows of type [R]: a header menu that shows and hides them and resets
 /// them, header drags, Alt+Left and Alt+Right and accessibility actions
@@ -108,7 +159,7 @@ mixin TableColumnsCustomization<R, W extends StatefulWidget> on State<W> {
   /// How many of the shown columns stay in place: at most all but the
   /// last one.
   int get pinnedColumnCount =>
-      math.max(0, math.min(requestedPinnedColumns, visibleColumns.length - 1));
+      _pinnedOf(requestedPinnedColumns, visibleColumns.length);
 
   /// How many columns at the start can't move.
   int get _fixedCount => firstColumnFixed && visibleColumns.isNotEmpty ? 1 : 0;
@@ -160,14 +211,12 @@ mixin TableColumnsCustomization<R, W extends StatefulWidget> on State<W> {
   /// Returns the first and the last gap, among the shown columns, that the
   /// column at [index] can move to: the pinned columns move among
   /// themselves, the others after them, and none before a fixed column.
-  (int, int) _gapRange(int index) {
-    final pinned = pinnedColumnCount;
-    final fixed = _fixedCount;
-    final (first, last) = index < pinned
-        ? (0, pinned)
-        : (pinned, visibleColumns.length);
-    return (math.max(first, fixed), last);
-  }
+  (int, int) _gapRange(int index) => _columnGaps(
+    index,
+    count: visibleColumns.length,
+    pinned: pinnedColumnCount,
+    fixed: _fixedCount,
+  );
 
   /// Returns whether the column at [index] can move [delta] places, -1 or
   /// 1, among the shown columns.
@@ -184,18 +233,16 @@ mixin TableColumnsCustomization<R, W extends StatefulWidget> on State<W> {
   void _moveColumn(String id, int gap) {
     final onReordered = onColumnsReordered;
     final visible = visibleColumns;
+    final order = moveTableColumn(
+      order: [for (final column in orderedColumns()) column.id],
+      shown: [for (final column in visible) column.id],
+      pinned: requestedPinnedColumns,
+      firstFixed: firstColumnFixed,
+      id: id,
+      gap: gap,
+    );
+    if (onReordered == null || order == null) return;
     final from = visible.indexWhere((column) => column.id == id);
-    if (onReordered == null || from < 0 || gap == from || gap == from + 1) {
-      return;
-    }
-    final order = [for (final column in orderedColumns()) column.id];
-    final anchor = gap < visible.length ? visible[gap].id : null;
-    order.remove(id);
-    if (anchor != null) {
-      order.insert(order.indexOf(anchor), id);
-    } else {
-      order.insert(order.indexOf(visible.last.id) + 1, id);
-    }
     onReordered(order);
     announceTo(
       context,

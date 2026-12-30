@@ -175,11 +175,28 @@ class _Oito2SplitterState extends State<Oito2Splitter> {
     }
   }
 
+  /// The size the current drag gives the pane before its divider, before
+  /// the limits, or null between drags.
+  double? _dragged;
+
+  /// Follows a movement of the pointer or an arrow key by [delta] pixels
+  /// toward the end on the divider after pane [i], from the size the drag
+  /// started at rather than the limited one.
+  void _drag(int i, double delta) {
+    final dragged = (_dragged ?? _sizes[i]) + delta;
+    _dragged = dragged;
+    _moveTo(i, dragged);
+  }
+
   /// Moves the divider after pane [i] by [delta] pixels toward the end.
-  void _move(int i, double delta) {
+  void _move(int i, double delta) => _moveTo(i, _sizes[i] + delta);
+
+  /// Gives pane [i] the size nearest to [size] within the limits, taking
+  /// the room from the pane after it.
+  void _moveTo(int i, double size) {
     final a = _sizes[i];
     final total = a + _sizes[i + 1];
-    final next = _moved(i, delta);
+    final next = _limited(i, size);
     if (next == null || next == a) return;
     setState(() {
       _sizes[i] = next;
@@ -189,11 +206,14 @@ class _Oito2SplitterState extends State<Oito2Splitter> {
   }
 
   /// Returns the size of pane [i] after moving divider [i] by [delta],
-  /// within the limits of both panes beside it, or null when no size fits
-  /// them.
-  double? _moved(int i, double delta) {
+  /// or null when no size fits the limits.
+  double? _moved(int i, double delta) => _limited(i, _sizes[i] + delta);
+
+  /// Returns [size], for pane [i], within the limits of both panes beside
+  /// divider [i], or null when no size fits them.
+  double? _limited(int i, double size) {
     final total = _sizes[i] + _sizes[i + 1];
-    final next = (_sizes[i] + delta)
+    final next = size
         .clamp(_min(i), _max(i))
         .clamp(total - _max(i + 1), total - _min(i + 1));
     return next < _min(i) || next > _max(i) ? null : next;
@@ -253,7 +273,8 @@ class _Oito2SplitterState extends State<Oito2Splitter> {
       keyboardStep: step,
       dragStartBehavior: DragStartBehavior.down,
       // In right-to-left rows the pane before the divider is on its right.
-      onMove: (delta) => _move(i, _horizontal && rtl ? -delta : delta),
+      onMove: (delta) => _drag(i, _horizontal && rtl ? -delta : delta),
+      onMoveEnd: () => _dragged = null,
       semanticLabel: widget.resizeLabel ?? strings.resizePane,
       value: label(_sizes[i]),
       increasedValue: label(_moved(i, step) ?? _sizes[i]),

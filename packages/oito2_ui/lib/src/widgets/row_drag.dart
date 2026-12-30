@@ -26,6 +26,7 @@ import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
+import '../tokens/motion.dart';
 import 'widget_helpers.dart';
 
 /// How far a mouse moves with its button down, in logical pixels, before
@@ -138,6 +139,7 @@ class RowDragDetector extends StatelessWidget {
                 DelayedMultiDragGestureRecognizer
               >(
                 () => DelayedMultiDragGestureRecognizer(
+                  delay: Oito2Motion.longPressDelay,
                   supportedDevices: _touchKinds,
                 ),
                 (recognizer) => recognizer.onStart = start,

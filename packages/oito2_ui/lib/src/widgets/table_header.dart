@@ -25,6 +25,7 @@ import '../l10n/oito2_localizations.dart';
 import '../theme/extensions/shape_theme.dart';
 import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
+import 'cut_text_tooltip.dart';
 import 'resize_handle.dart';
 import 'table_column.dart';
 import 'touch_target.dart';
@@ -44,6 +45,10 @@ EdgeInsetsDirectional tableCellPadding(BuildContext context, int index) =>
 /// changes that column's width.
 class TableColumnWidths {
   final Map<String, double> _overrides = {};
+
+  /// The width the current resize gives its column, before the minimum, or
+  /// null between resizes.
+  double? _dragged;
 
   /// The column widths of the last [resolve].
   List<double> widths = const [];
@@ -79,7 +84,9 @@ class TableColumnWidths {
       _overrides[column.id] ?? (index < widths.length ? widths[index] : null);
 
   /// Grows [column], the one at [index], by [delta] in screen coordinates
-  /// under [direction], no narrower than its resize minimum.
+  /// under [direction], no narrower than its resize minimum. Until
+  /// [endResize], the movements add up from the width the resize started
+  /// at, also past the minimum.
   ///
   /// Returns whether the width could be computed.
   bool resize<R>(
@@ -90,12 +97,16 @@ class TableColumnWidths {
   ) {
     final current = widthOf(column, index);
     if (current == null) return false;
-    _overrides[column.id] = math.max(
-      column.width.resizeMin,
-      current + (direction == TextDirection.rtl ? -delta : delta),
-    );
+    final dragged =
+        (_dragged ?? current) +
+        (direction == TextDirection.rtl ? -delta : delta);
+    _dragged = dragged;
+    _overrides[column.id] = math.max(column.width.resizeMin, dragged);
     return true;
   }
+
+  /// Ends the current resize, so the next one starts from the width shown.
+  void endResize() => _dragged = null;
 }
 
 /// Returns how far [scroll], the sideways scroll of a widget with table
@@ -347,10 +358,9 @@ class TableHeader<R> extends StatelessWidget {
     final end =
         column.effectiveAlignment.resolve(Directionality.of(context)).x > 0;
     final actions = actionsOf?.call(index);
-    final text = Text(
-      column.label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+    final Widget text = CutTextTooltip(
+      message: column.label,
+      child: Text(column.label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
     Widget label;
     if (!sortable) {
@@ -450,7 +460,7 @@ class TableHeader<R> extends StatelessWidget {
     final strings = Oito2Localizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final dropGap = this.dropGap;
-    const step = 8.0;
+    const step = Oito2Layout.columnResizeStep;
     return Container(
       // The 1-pixel bottom border sits below the 48-pixel sort buttons.
       height: onSort != null && padsTapTargets(context)

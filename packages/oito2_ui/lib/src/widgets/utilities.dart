@@ -250,6 +250,9 @@ class _Oito2ScrollViewUndershootState extends State<Oito2ScrollViewUndershoot> {
     }
     final delta = event.scrollDelta;
     if (delta.dy == 0 || delta.dx.abs() >= delta.dy.abs()) return;
+    // At the end the event goes to the scroll view around this one.
+    final room = delta.dy > 0 ? position.extentAfter : position.extentBefore;
+    if (room <= 0) return;
     GestureBinding.instance.pointerSignalResolver.register(
       event,
       (_) => position.pointerScroll(delta.dy),

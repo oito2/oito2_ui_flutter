@@ -49,10 +49,113 @@ enum Oito2PopoverAlignment {
 /// A physical side of the anchor, after resolving the text direction.
 enum _Side { top, bottom, left, right }
 
+/// Returns the physical side matching [placement] under [direction].
+_Side _sideOf(Oito2PopoverPlacement placement, TextDirection direction) {
+  final ltr = direction == TextDirection.ltr;
+  return switch (placement) {
+    Oito2PopoverPlacement.top => _Side.top,
+    Oito2PopoverPlacement.bottom => _Side.bottom,
+    Oito2PopoverPlacement.start => ltr ? _Side.left : _Side.right,
+    Oito2PopoverPlacement.end => ltr ? _Side.right : _Side.left,
+  };
+}
+
+/// Returns the side across the anchor from [side].
+_Side _oppositeOf(_Side side) => switch (side) {
+  _Side.top => _Side.bottom,
+  _Side.bottom => _Side.top,
+  _Side.left => _Side.right,
+  _Side.right => _Side.left,
+};
+
+/// Clamps [value] into [min]..[max], returning [min] when the range is
+/// empty.
+double _clampInto(double value, double min, double max) =>
+    max < min ? min : value.clamp(min, max);
+
+/// Returns where a card of size [card] goes around [target] in an area of
+/// size [available]: the side of the target it is on, as the direction
+/// from the target to the card, and its top left corner.
+///
+/// The card takes the first side with room for it, [gap] from the target
+/// and [margin] from the edges, trying [placement], the opposite side, and
+/// then the two others, the end before the start and below before above.
+/// It is centered on the target along the other axis and moved as little
+/// as needed to keep [margin]. When no side has room, the side is null and
+/// the card is centered in the area.
+({AxisDirection? side, Offset offset}) placeCardAround({
+  required Size available,
+  required Rect target,
+  required Size card,
+  required Oito2PopoverPlacement placement,
+  required TextDirection textDirection,
+  required double gap,
+  required double margin,
+}) {
+  final preferred = _sideOf(placement, textDirection);
+  final end = _sideOf(Oito2PopoverPlacement.end, textDirection);
+  final vertical = preferred == _Side.top || preferred == _Side.bottom;
+  final sides = [
+    preferred,
+    _oppositeOf(preferred),
+    if (vertical) ...[end, _oppositeOf(end)] else ...[_Side.bottom, _Side.top],
+  ];
+  final reach = gap + margin;
+  final x = _clampInto(
+    target.center.dx - card.width / 2,
+    margin,
+    available.width - margin - card.width,
+  );
+  final y = _clampInto(
+    target.center.dy - card.height / 2,
+    margin,
+    available.height - margin - card.height,
+  );
+  for (final side in sides) {
+    switch (side) {
+      case _Side.top when card.height <= target.top - reach:
+        return (
+          side: AxisDirection.up,
+          offset: Offset(x, target.top - gap - card.height),
+        );
+      case _Side.bottom
+          when card.height <= available.height - target.bottom - reach:
+        return (
+          side: AxisDirection.down,
+          offset: Offset(x, target.bottom + gap),
+        );
+      case _Side.left when card.width <= target.left - reach:
+        return (
+          side: AxisDirection.left,
+          offset: Offset(target.left - gap - card.width, y),
+        );
+      case _Side.right
+          when card.width <= available.width - target.right - reach:
+        return (
+          side: AxisDirection.right,
+          offset: Offset(target.right + gap, y),
+        );
+      case _:
+        break;
+    }
+  }
+  return (
+    side: null,
+    offset: Offset(
+      (available.width - card.width) / 2,
+      (available.height - card.height) / 2,
+    ),
+  );
+}
+
 /// Lays out [child] next to [anchor], inside its own bounds less
 /// [margin], and paints the panel behind it: a rounded rectangle in
 /// [color] with a [borderColor] outline, a shadow and, when [arrowSize]
 /// is set, an arrow pointing at the anchor.
+///
+/// With [aroundAnchor], the panel keeps its size and takes the first of
+/// the four sides with room for it, or the center of the area, without
+/// the arrow, when none has; see [placeCardAround].
 ///
 /// It fills the space it is given, which is meant to be an overlay, and
 /// lets pointer events outside the panel through.
@@ -75,6 +178,7 @@ class AnchoredPanel extends SingleChildRenderObjectWidget {
     this.matchAnchorWidth = false,
     this.elevation = 4,
     this.radius = 8,
+    this.aroundAnchor = false,
     super.child,
   });
 
@@ -125,6 +229,11 @@ class AnchoredPanel extends SingleChildRenderObjectWidget {
   /// The corner radius.
   final double radius;
 
+  /// Whether the panel may take any of the four sides of the anchor, or
+  /// the center of the area, instead of shrinking to fit; it is then
+  /// always centered on the anchor, whatever [alignment] says.
+  final bool aroundAnchor;
+
   @override
   RenderAnchoredPanel createRenderObject(BuildContext context) =>
       RenderAnchoredPanel()..update(this);
@@ -143,7 +252,9 @@ class RenderAnchoredPanel extends RenderShiftedBox {
 
   AnchoredPanel? _current;
   AnchoredPanel get _config => _current!;
-  _Side _side = _Side.bottom;
+
+  /// The side the panel is on, or null when it is centered in the area.
+  _Side? _side = _Side.bottom;
   double _arrowCenter = 0;
 
   /// Applies the configuration of [widget]: lays the panel out again when
@@ -163,7 +274,8 @@ class RenderAnchoredPanel extends RenderShiftedBox {
         old.maxWidth != widget.maxWidth ||
         old.maxHeight != widget.maxHeight ||
         old.matchAnchorWidth != widget.matchAnchorWidth ||
-        old.radius != widget.radius) {
+        old.radius != widget.radius ||
+        old.aroundAnchor != widget.aroundAnchor) {
       markNeedsLayout();
     } else if (old.color != widget.color ||
         old.borderColor != widget.borderColor ||
@@ -174,23 +286,7 @@ class RenderAnchoredPanel extends RenderShiftedBox {
   }
 
   /// The physical side matching [AnchoredPanel.placement].
-  _Side get _preferred {
-    final ltr = _config.textDirection == TextDirection.ltr;
-    return switch (_config.placement) {
-      Oito2PopoverPlacement.top => _Side.top,
-      Oito2PopoverPlacement.bottom => _Side.bottom,
-      Oito2PopoverPlacement.start => ltr ? _Side.left : _Side.right,
-      Oito2PopoverPlacement.end => ltr ? _Side.right : _Side.left,
-    };
-  }
-
-  /// Returns the side across the anchor from [side].
-  static _Side _opposite(_Side side) => switch (side) {
-    _Side.top => _Side.bottom,
-    _Side.bottom => _Side.top,
-    _Side.left => _Side.right,
-    _Side.right => _Side.left,
-  };
+  _Side get _preferred => _sideOf(_config.placement, _config.textDirection);
 
   /// Returns the room for the panel on [side] of the anchor, after the
   /// gap, the arrow and the margin; never negative.
@@ -244,10 +340,42 @@ class RenderAnchoredPanel extends RenderShiftedBox {
     };
   }
 
-  /// Clamps [value] into [min]..[max], returning [min] when the range is
-  /// empty.
-  static double _clampInto(double value, double min, double max) =>
-      max < min ? min : value.clamp(min, max);
+  /// Lays the panel out on the first side with room for it, or centered.
+  void _layoutAround(RenderBox child) {
+    final c = _config;
+    child.layout(_childConstraints(_preferred), parentUsesSize: true);
+    final (:side, :offset) = placeCardAround(
+      available: size,
+      target: c.anchor,
+      card: child.size,
+      placement: c.placement,
+      textDirection: c.textDirection,
+      gap: c.gap + (c.arrowSize?.height ?? 0),
+      margin: c.margin,
+    );
+    _side = switch (side) {
+      AxisDirection.up => _Side.top,
+      AxisDirection.down => _Side.bottom,
+      AxisDirection.left => _Side.left,
+      AxisDirection.right => _Side.right,
+      null => null,
+    };
+    final horizontal =
+        side == AxisDirection.left || side == AxisDirection.right;
+    final inset = c.radius + (c.arrowSize?.width ?? 0) / 2;
+    _arrowCenter = horizontal
+        ? _clampInto(
+            c.anchor.center.dy - offset.dy,
+            inset,
+            child.size.height - inset,
+          )
+        : _clampInto(
+            c.anchor.center.dx - offset.dx,
+            inset,
+            child.size.width - inset,
+          );
+    (child.parentData! as BoxParentData).offset = offset;
+  }
 
   @override
   void performLayout() {
@@ -255,6 +383,7 @@ class RenderAnchoredPanel extends RenderShiftedBox {
     final child = this.child;
     if (child == null) return;
     final c = _config;
+    if (c.aroundAnchor) return _layoutAround(child);
 
     var side = _preferred;
     child.layout(_childConstraints(side), parentUsesSize: true);
@@ -262,8 +391,8 @@ class RenderAnchoredPanel extends RenderShiftedBox {
         ? child.size.height
         : child.size.width;
     if (extentOf(side) > _space(side) &&
-        _space(_opposite(side)) > _space(side)) {
-      side = _opposite(side);
+        _space(_oppositeOf(side)) > _space(side)) {
+      side = _oppositeOf(side);
     }
     if (extentOf(side) > _space(side)) {
       child.layout(
@@ -317,10 +446,11 @@ class RenderAnchoredPanel extends RenderShiftedBox {
     final path = Path()
       ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(c.radius)));
     final arrow = c.arrowSize;
-    if (arrow == null) return path;
+    final side = _side;
+    if (arrow == null || side == null) return path;
     final half = arrow.width / 2;
     final triangle = Path();
-    switch (_side) {
+    switch (side) {
       case _Side.bottom:
         final cx = rect.left + _arrowCenter;
         triangle

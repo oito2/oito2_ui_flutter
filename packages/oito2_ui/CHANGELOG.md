@@ -6,6 +6,37 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-30
+
+### Added
+
+- `Oito2SidebarScaffold`: a page with an `Oito2Sidebar` beside its body, which becomes a drawer below 620 pixels and on touch. Choosing an entry, Escape and a click outside close the drawer and return the focus to the button that opened it, and a wider window brings the sidebar back as it was. `Oito2SidebarScaffoldState` opens, closes and toggles it.
+- `Oito2Layout` has the limits and widths of the new layout tokens, such as `compactBreakpoint`, `drawerBreakpoint`, `drawerWidth`, `sheetWidth` and `commandPaletteMaxWidth`, and `Oito2Motion` has `longPressDelay`. The widgets use them, with the same values as before.
+- `Oito2Tour.placeCard`, `Oito2Tour.cardGap` and `Oito2Tour.cardMargin`: where the card of a tour step goes.
+- A label cut with an ellipsis shows whole in a tooltip in the sidebar, the navigation rail, the breadcrumb, the account switcher, the table headers, and the default labels of the data table and the tree.
+
+### Changed
+
+- **Breaking:** `Oito2Localizations` gains the text `paste` of the catalog 0.10.0. A subclass that implements every text itself needs it too; one with `Oito2StringsForwarder` needs no change.
+- Depends on `oito2_ui_tokens` 0.10.0, and passes every conformance vector of the OITO2 UI specification 0.10.0.
+- The card of `Oito2Tour` opens on the first side where it fits, tried from the side the step asks for, and goes to the center of the window, without the arrow, when it fits on none. It no longer shrinks to fit on a side; a long description scrolls and the buttons stay in view.
+- `Oito2Pagination` shows "Page 3 of 10" also when its page buttons don't fit on one row, as with large page numbers, large text or touch targets.
+- `Oito2ChoiceChipBar` scrolls a newly selected choice into view.
+- `Oito2SidebarToggleButton` takes `collapsed` and `onPressed` from the closest `Oito2SidebarScaffold` when they are left out.
+- The command palette takes the width of a window narrower than 600 pixels, less 12 pixels on each side.
+
+### Fixed
+
+- A double click on a row of `Oito2ListBox`, `Oito2VirtualList`, `Oito2DataTable` or `Oito2TreeView` always leaves it selected, also with Control, and a key pressed between two clicks keeps them from being a double click.
+- `Oito2ScrollViewUndershoot` leaves the mouse wheel to the page when its strip is at the end or fits.
+- The dividers of `Oito2Splitter` and the edges of table columns wait for the pointer after it goes past a limit, instead of moving away from it.
+- After a page button of `Oito2Pagination` is activated with the keyboard, the focus stays on that page, so a second Enter doesn't go to another one.
+- `Oito2FloatingPanel` moves, and then shrinks to its smallest size, to stay inside a window that shrinks.
+- `Oito2DateEntry` and `Oito2TimeEntry` rewrite their text when the language changes.
+- `Oito2ShortcutRecorder` looks disabled without `onChanged`.
+- The paste item of the menu of `Oito2PinEntry` takes its text from `Oito2Localizations`.
+- One back action asks the `Oito2UnsavedChangesGuard`s of a page one at a time, instead of opening a dialog for each, and `Oito2UnsavedChangesController.confirmLeave` refuses a second attempt while it is asking.
+
 ## [0.9.0] - 2026-12-28
 
 ### Added

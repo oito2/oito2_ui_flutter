@@ -20,6 +20,7 @@ import '../theme/extensions/spacing_theme.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import '../tokens/typography.dart';
+import 'cut_text_tooltip.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
 
@@ -157,16 +158,19 @@ class Oito2NavigationRailItem extends StatelessWidget {
               spacing: Oito2Spacing.xxs,
               children: [
                 icon,
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: foreground,
-                    fontWeight: selected
-                        ? Oito2Typography.emphasisWeight
-                        : null,
+                CutTextTooltip(
+                  message: item.label,
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: foreground,
+                      fontWeight: selected
+                          ? Oito2Typography.emphasisWeight
+                          : null,
+                    ),
                   ),
                 ),
               ],
@@ -185,16 +189,19 @@ class Oito2NavigationRailItem extends StatelessWidget {
             children: [
               icon,
               Expanded(
-                child: Text(
-                  item.label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: foreground,
-                    fontWeight: selected
-                        ? Oito2Typography.emphasisWeight
-                        : null,
+                child: CutTextTooltip(
+                  message: item.label,
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: foreground,
+                      fontWeight: selected
+                          ? Oito2Typography.emphasisWeight
+                          : null,
+                    ),
                   ),
                 ),
               ),

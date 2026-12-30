@@ -92,7 +92,10 @@ class _ShortcutsHelpDialog extends StatelessWidget {
               vertical: Oito2SpacingTheme.of(context).xl,
             ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760, maxHeight: 600),
+        constraints: const BoxConstraints(
+          maxWidth: Oito2Layout.shortcutsHelpMaxWidth,
+          maxHeight: 600,
+        ),
         child: Semantics(
           scopesRoute: true,
           namesRoute: true,
@@ -171,7 +174,7 @@ class Oito2ShortcutsHelpView extends StatefulWidget {
   });
 
   /// The narrowest width that shows two columns.
-  static const double wideWidth = 600;
+  static const double wideWidth = Oito2Layout.compactBreakpoint;
 
   /// The commands to list; defaults to those available at the view,
   /// disabled ones included (see [Oito2Commands.availableAt]). Commands

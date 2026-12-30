@@ -13,6 +13,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oito2_ui/oito2_ui.dart';
@@ -100,6 +102,59 @@ Future<void> _back(WidgetTester tester) async {
 
 void main() {
   group('Oito2UnsavedChangesGuard', () {
+    testWidgets('one pop asks two guards of a page in turn', (tester) async {
+      final dirty = [ValueNotifier(true), ValueNotifier(true)];
+      for (final notifier in dirty) {
+        addTearDown(notifier.dispose);
+      }
+      await _pumpHome(
+        tester,
+        Column(
+          children: [
+            for (final notifier in dirty)
+              Oito2UnsavedChangesGuard(
+                isDirty: notifier,
+                child: const SizedBox(height: 10),
+              ),
+          ],
+        ),
+      );
+      await _openAndType(tester, null);
+      await _back(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(Oito2UnsavedChangesGuard), findsNWidgets(2));
+      await _back(tester);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Oito2UnsavedChangesGuard), findsNWidgets(2));
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Oito2UnsavedChangesGuard), findsNothing);
+      expect(find.text('Open'), findsOneWidget);
+    });
+
+    test('a second attempt to leave is refused while one asks', () async {
+      final answer = Completer<bool>();
+      var asked = 0;
+      final controller = Oito2UnsavedChangesController()
+        ..addHandler(() => answer.future)
+        ..addHandler(() async {
+          asked++;
+          return true;
+        });
+      final first = controller.confirmLeave();
+      await Future<void>.delayed(Duration.zero);
+      expect(await controller.confirmLeave(), isFalse);
+      expect(asked, 1);
+      answer.complete(true);
+      expect(await first, isTrue);
+      expect(await controller.confirmLeave(), isTrue);
+    });
+
     testWidgets('pops without asking while there are no changes', (
       tester,
     ) async {

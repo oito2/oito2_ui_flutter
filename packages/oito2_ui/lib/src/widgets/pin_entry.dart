@@ -297,6 +297,7 @@ class _Oito2PinEntryState extends State<Oito2PinEntry>
                 buttonItems: [
                   ContextMenuButtonItem(
                     type: ContextMenuButtonType.paste,
+                    label: Oito2Localizations.of(context).paste,
                     onPressed: () {
                       state.hideToolbar();
                       unawaited(_paste());

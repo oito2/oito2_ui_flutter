@@ -23,13 +23,6 @@ import 'showcase_catalog.dart';
 import 'showcase_options.dart';
 import 'showcase_router.dart';
 
-/// The width from which the sidebar sits beside the page; narrower
-/// windows open it as a drawer.
-const _breakpoint = 620.0;
-
-/// The width of the sidebar in the drawer.
-const _drawerWidth = 280.0;
-
 /// The id of the Settings entry at the foot of the sidebar.
 const _settingsId = '#settings';
 
@@ -85,15 +78,12 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
   late ShowcasePage _selected = _pageAt(widget.location.value);
   String _query = '';
   final _searchFocus = FocusNode(debugLabel: 'Page search');
-  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _scaffoldKey = GlobalKey<Oito2SidebarScaffoldState>();
 
   /// The guards of the shown page with unsaved changes, asked before the
   /// shell switches pages.
   final _leave = Oito2UnsavedChangesController();
   final _searchController = TextEditingController();
-
-  /// Whether the last build put the sidebar in a drawer.
-  bool _drawer = false;
 
   /// Returns the page of [slug], or the first page when no page has it.
   static ShowcasePage _pageAt(String slug) =>
@@ -171,24 +161,15 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
   /// Moves the keyboard focus to the page search, opening the drawer or
   /// expanding the collapsed sidebar first.
   void _focusSearch() {
-    if (_drawer) {
-      _scaffoldKey.currentState?.openDrawer();
+    final scaffold = _scaffoldKey.currentState;
+    if (scaffold != null && scaffold.isDrawer) {
+      scaffold.openDrawer();
     } else if (widget.controller.value.compactMode) {
       widget.controller.update((o) => o.copyWith(compactMode: false));
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _searchFocus.requestFocus();
     });
-  }
-
-  /// Opens the drawer on narrow windows and touch platforms; collapses or
-  /// expands the sidebar otherwise.
-  void _toggleSidebar() {
-    if (_drawer) {
-      _scaffoldKey.currentState?.openDrawer();
-    } else {
-      widget.controller.update((o) => o.copyWith(compactMode: !o.compactMode));
-    }
   }
 
   /// Opens the command palette with the commands available where the
@@ -343,10 +324,8 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
     builder: (context) => _SettingsDialog(controller: widget.controller),
   );
 
-  /// Shows the page or opens the settings for the sidebar entry [id], and
-  /// closes the drawer.
+  /// Shows the page or opens the settings for the sidebar entry [id].
   void _onSidebarSelected(Object id) {
-    if (_drawer) _scaffoldKey.currentState?.closeDrawer();
     if (id == _settingsId) {
       _openSettings();
       return;
@@ -368,20 +347,14 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
         // the user clicks anything.
         child: Focus(
           autofocus: true,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              _drawer =
-                  platform.usesTouchInput || constraints.maxWidth < _breakpoint;
-              return _frame(context, platform, commands);
-            },
-          ),
+          child: _frame(context, platform, commands),
         ),
       ),
     );
   }
 
-  /// The frame: the bar, the sidebar beside the page island or in a
-  /// drawer, and the page island.
+  /// The frame: the bar, the sidebar, which the scaffold moves to a drawer
+  /// where there is little room, and the page island.
   Widget _frame(
     BuildContext context,
     Oito2Platform platform,
@@ -390,8 +363,11 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
     final frame = Oito2ChromeColors.maybeOf(context)?.frame;
     final collapsed = widget.controller.value.compactMode;
     const gap = Oito2Spacing.sm;
-    return Scaffold(
+    return Oito2SidebarScaffold(
       key: _scaffoldKey,
+      onCollapsedChanged: (collapsed) =>
+          widget.controller.update((o) => o.copyWith(compactMode: collapsed)),
+      sidebar: _sidebar(collapsed: collapsed),
       backgroundColor: frame,
       appBar: Oito2WindowTitleBar(
         platform: platform,
@@ -402,10 +378,7 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
         leading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Oito2SidebarToggleButton(
-              collapsed: _drawer || collapsed,
-              onPressed: _toggleSidebar,
-            ),
+            const Oito2SidebarToggleButton(),
             Oito2MenuBar(children: _menus(commands)),
           ],
         ),
@@ -416,28 +389,15 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
           _HighContrastButton(controller: widget.controller),
         ],
       ),
-      drawer: _drawer
-          ? Drawer(
-              width: _drawerWidth,
-              backgroundColor: frame,
-              child: SafeArea(child: _sidebar(width: _drawerWidth)),
-            )
-          : null,
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!_drawer) _sidebar(collapsed: collapsed),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: _drawer ? gap : 0,
-                end: gap,
-                bottom: gap,
-              ),
-              child: Oito2Island(child: _page(_selected)),
-            ),
+      body: Builder(
+        builder: (context) => Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: Oito2SidebarScaffold.of(context).isDrawer ? gap : 0,
+            end: gap,
+            bottom: gap,
           ),
-        ],
+          child: Oito2Island(child: _page(_selected)),
+        ),
       ),
     );
   }
@@ -478,11 +438,10 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
 
   /// The sidebar: the page search, the pages by group and Settings at the
   /// foot; [collapsed] shows only the icons.
-  Widget _sidebar({bool collapsed = false, double width = 220}) {
+  Oito2Sidebar _sidebar({required bool collapsed}) {
     final filtered = _filtered;
     return Oito2Sidebar(
       collapsed: collapsed,
-      width: width,
       selected: _selected.slug,
       onSelected: _onSidebarSelected,
       header: Oito2SearchField(

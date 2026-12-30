@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +25,7 @@ import '../theme/selection_colors.dart';
 import '../tokens/geometry.dart';
 import '../tokens/motion.dart';
 import '../tokens/typography.dart';
+import 'cut_text_tooltip.dart';
 import 'utilities.dart';
 import 'widget_helpers.dart';
 
@@ -119,8 +121,8 @@ class Oito2SidebarSection {
 /// [header]. The width animates when [collapsed] changes. The entries
 /// scroll when they don't fit the height; [header] and [footer] stay.
 ///
-/// On narrow windows and touch platforms, place it in a `Drawer` (with
-/// `Scaffold.drawer`) instead of beside the content.
+/// Place it with an [Oito2SidebarScaffold], which shows it beside the
+/// content or, in narrow windows and on touch platforms, in a drawer.
 class Oito2Sidebar extends StatefulWidget {
   /// Creates a sidebar.
   const Oito2Sidebar({
@@ -177,7 +179,14 @@ class Oito2Sidebar extends StatefulWidget {
 class _Oito2SidebarState extends State<Oito2Sidebar> {
   /// Whether each collapsible section shows its entries, by its title and
   /// how many sections before it share that title.
-  final Map<(String, int), bool> _expanded = {};
+  ///
+  /// In an [Oito2SidebarScaffold] the scaffold keeps it, so the sections
+  /// stay as the user left them when the sidebar moves to the drawer.
+  Map<(String, int), bool> get _expanded => _scope?.expanded ?? _ownExpanded;
+  final Map<(String, int), bool> _ownExpanded = {};
+
+  /// The scaffold the sidebar is in, or null.
+  _SidebarScope? _scope;
 
   /// The key of the footer section in [_expanded].
   static const _footerKey = ('', -1);
@@ -205,6 +214,8 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
 
   @override
   Widget build(BuildContext context) {
+    final scope = _scope = _SidebarScope.maybeOf(context);
+    final inDrawer = scope?.inDrawer ?? false;
     final chrome = Oito2ChromeColors.maybeOf(context);
     final background =
         widget.backgroundColor ??
@@ -214,7 +225,11 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
     return AnimatedContainer(
       duration: motionDuration(context, Oito2Motion.slow),
       curve: Oito2Motion.standard,
-      width: widget.collapsed ? widget.collapsedWidth : widget.width,
+      width: inDrawer
+          ? Oito2Layout.drawerWidth
+          : widget.collapsed
+          ? widget.collapsedWidth
+          : widget.width,
       color: background,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -290,7 +305,11 @@ class _Oito2SidebarState extends State<Oito2Sidebar> {
             item: item,
             selected: item.id == widget.selected,
             compact: compact,
-            onTap: () => widget.onSelected(item.id),
+            onTap: () {
+              final scope = _scope;
+              if (scope != null && scope.inDrawer) scope.closeDrawer();
+              widget.onSelected(item.id);
+            },
           ),
     ];
   }
@@ -334,7 +353,10 @@ class _SectionTitle extends StatelessWidget {
       spacing: Oito2Spacing.xxs,
       children: [
         Flexible(
-          child: Text(title, style: style, overflow: TextOverflow.ellipsis),
+          child: CutTextTooltip(
+            message: title,
+            child: Text(title, style: style, overflow: TextOverflow.ellipsis),
+          ),
         ),
         if (onToggle != null)
           Icon(
@@ -452,14 +474,19 @@ class _SidebarEntry extends StatelessWidget {
           children: [
             icon,
             Expanded(
-              child: Text(
-                item.label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: accent ?? scheme.onSurface,
-                  fontWeight: selected ? Oito2Typography.emphasisWeight : null,
+              child: CutTextTooltip(
+                message: item.label,
+                child: Text(
+                  item.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: accent ?? scheme.onSurface,
+                    fontWeight: selected
+                        ? Oito2Typography.emphasisWeight
+                        : null,
+                  ),
                 ),
               ),
             ),
@@ -510,27 +537,33 @@ class _SidebarEntry extends StatelessWidget {
 /// frame bar; its tooltip says what a press does.
 class Oito2SidebarToggleButton extends StatelessWidget {
   /// Creates the toggle of a sidebar that is [collapsed] or not.
-  const Oito2SidebarToggleButton({
-    super.key,
-    required this.collapsed,
-    required this.onPressed,
-  });
+  ///
+  /// Inside an [Oito2SidebarScaffold], leave out both parameters: the
+  /// button then follows and toggles the sidebar of the scaffold.
+  const Oito2SidebarToggleButton({super.key, this.collapsed, this.onPressed});
 
-  /// Whether the sidebar is collapsed or hidden.
-  final bool collapsed;
+  /// Whether the sidebar is collapsed or hidden; when null, the state of
+  /// the closest [Oito2SidebarScaffold], or false without one.
+  final bool? collapsed;
 
-  /// Called on a press.
+  /// Called on a press; when null, the button toggles the sidebar of the
+  /// closest [Oito2SidebarScaffold], or is disabled without one.
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final strings = Oito2Localizations.of(context);
+    final scaffold = Oito2SidebarScaffold.maybeOf(context);
+    final collapsed =
+        this.collapsed ?? (scaffold != null && !scaffold.isSidebarShown);
+    final toggles = onPressed == null && scaffold != null;
     return IconButton(
+      focusNode: toggles ? scaffold._toggleFocusNode : null,
       icon: Icon(
         collapsed ? LucideIcons.panel_left_open : LucideIcons.panel_left_close,
       ),
       tooltip: collapsed ? strings.showSidebar : strings.hideSidebar,
-      onPressed: onPressed,
+      onPressed: toggles ? scaffold._toggleAction : onPressed,
     );
   }
 }
@@ -541,4 +574,273 @@ class Oito2SidebarToggleButton extends StatelessWidget {
 Oito2SelectionColors _selectionColors(BuildContext context) {
   final chrome = chromeColorsOf(context);
   return selectionColorsOf(context, _SidebarColor.of(context) ?? chrome.frame);
+}
+
+/// Tells an [Oito2Sidebar] how its [Oito2SidebarScaffold] shows it.
+class _SidebarScope extends InheritedWidget {
+  const _SidebarScope({
+    required this.inDrawer,
+    required this.expanded,
+    required this.closeDrawer,
+    required super.child,
+  });
+
+  /// Whether the sidebar is in the drawer.
+  final bool inDrawer;
+
+  /// Whether each collapsible section shows its entries.
+  final Map<(String, int), bool> expanded;
+
+  /// Closes the drawer.
+  final VoidCallback closeDrawer;
+
+  static _SidebarScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SidebarScope>();
+
+  @override
+  bool updateShouldNotify(_SidebarScope oldWidget) =>
+      inDrawer != oldWidget.inDrawer;
+}
+
+/// Rebuilds the widgets that read an [Oito2SidebarScaffoldState] when the
+/// form or the state of its sidebar changes.
+class _SidebarScaffoldScope extends InheritedWidget {
+  const _SidebarScaffoldScope({
+    required this.state,
+    required this.isDrawer,
+    required this.shown,
+    required this.canToggle,
+    required super.child,
+  });
+
+  final Oito2SidebarScaffoldState state;
+  final bool isDrawer;
+  final bool shown;
+  final bool canToggle;
+
+  @override
+  bool updateShouldNotify(_SidebarScaffoldScope oldWidget) =>
+      isDrawer != oldWidget.isDrawer ||
+      shown != oldWidget.shown ||
+      canToggle != oldWidget.canToggle;
+}
+
+/// A [Scaffold] with an [Oito2Sidebar] beside its [body], which becomes a
+/// drawer over the content in windows narrower than
+/// [Oito2Layout.drawerBreakpoint] and on touch platforms.
+///
+/// Put an [Oito2SidebarToggleButton] without parameters in the [appBar]:
+/// it collapses and expands the sidebar through [onCollapsedChanged], or
+/// opens the drawer. The drawer is [Oito2Layout.drawerWidth] wide and
+/// shows the whole sidebar. Choosing an entry closes it, as do Escape and
+/// a click outside, and the focus then returns to the toggle button. When
+/// the window gets wide enough, the drawer closes and the sidebar comes
+/// back as the user left it, whole or collapsed, with the same sections
+/// open.
+class Oito2SidebarScaffold extends StatefulWidget {
+  /// Creates a scaffold with a sidebar.
+  const Oito2SidebarScaffold({
+    super.key,
+    required this.sidebar,
+    required this.body,
+    this.onCollapsedChanged,
+    this.appBar,
+    this.bottomNavigationBar,
+    this.backgroundColor,
+    this.drawer,
+  });
+
+  /// The sidebar; its [Oito2Sidebar.collapsed] and [Oito2Sidebar.width]
+  /// apply while it is beside the body.
+  final Oito2Sidebar sidebar;
+
+  /// The content beside the sidebar.
+  final Widget body;
+
+  /// Called with the requested state when the user collapses or expands
+  /// the sidebar; the toggle button is disabled beside the body when null.
+  final ValueChanged<bool>? onCollapsedChanged;
+
+  /// The bar above the sidebar and the body, such as an
+  /// `Oito2WindowTitleBar`.
+  final PreferredSizeWidget? appBar;
+
+  /// The bar below the sidebar and the body, such as an `Oito2StatusBar`.
+  final Widget? bottomNavigationBar;
+
+  /// The color behind the sidebar and the body; the frame color of
+  /// [Oito2ChromeColors] when null.
+  final Color? backgroundColor;
+
+  /// Whether the sidebar is in a drawer; by the window width and the
+  /// platform when null.
+  final bool? drawer;
+
+  /// Returns the state of the closest scaffold above [context], or null
+  /// without one, and rebuilds [context] when the sidebar changes form or
+  /// state.
+  static Oito2SidebarScaffoldState? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<_SidebarScaffoldScope>()
+      ?.state;
+
+  /// Returns the state of the closest scaffold above [context], as
+  /// [maybeOf] does.
+  ///
+  /// Throws an [AssertionError] in debug mode when there is none.
+  static Oito2SidebarScaffoldState of(BuildContext context) {
+    final state = maybeOf(context);
+    assert(state != null, 'No Oito2SidebarScaffold found in this context.');
+    return state!;
+  }
+
+  @override
+  State<Oito2SidebarScaffold> createState() => Oito2SidebarScaffoldState();
+}
+
+/// The state of an [Oito2SidebarScaffold], which opens and closes its
+/// drawer.
+class Oito2SidebarScaffoldState extends State<Oito2SidebarScaffold> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _toggleFocusNode = FocusNode(debugLabel: 'Sidebar toggle');
+  final Map<(String, int), bool> _expanded = {};
+
+  /// The node that had the focus when the drawer opened.
+  FocusNode? _previousFocus;
+  bool _isDrawer = false;
+  bool _isDrawerOpen = false;
+
+  /// Whether the sidebar is in a drawer.
+  bool get isDrawer => _isDrawer;
+
+  /// Whether the drawer is open.
+  bool get isDrawerOpen => _isDrawerOpen;
+
+  /// Whether the whole sidebar shows, beside the body or in the open
+  /// drawer.
+  bool get isSidebarShown =>
+      _isDrawer ? _isDrawerOpen : !widget.sidebar.collapsed;
+
+  /// What the toggle button does, or null when it can't do anything.
+  VoidCallback? get _toggleAction =>
+      _isDrawer || widget.onCollapsedChanged != null ? toggle : null;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateForm();
+  }
+
+  @override
+  void didUpdateWidget(Oito2SidebarScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateForm();
+  }
+
+  @override
+  void dispose() {
+    _toggleFocusNode.dispose();
+    super.dispose();
+  }
+
+  /// Picks the form of the sidebar, closing an open drawer after the frame
+  /// when the sidebar goes back beside the body.
+  void _updateForm() {
+    _isDrawer =
+        widget.drawer ??
+        (padsTapTargets(context) ||
+            MediaQuery.sizeOf(context).width < Oito2Layout.drawerBreakpoint);
+    if (_isDrawer || !_isDrawerOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_isDrawer) closeDrawer();
+    });
+  }
+
+  /// Opens the drawer; does nothing while the sidebar is beside the body.
+  void openDrawer() {
+    if (_isDrawer) _scaffoldKey.currentState?.openDrawer();
+  }
+
+  /// Closes the drawer, when it is open.
+  void closeDrawer() => _scaffoldKey.currentState?.closeDrawer();
+
+  /// Opens or closes the drawer, or asks
+  /// [Oito2SidebarScaffold.onCollapsedChanged] to collapse or expand the
+  /// sidebar beside the body.
+  void toggle() {
+    if (!_isDrawer) {
+      widget.onCollapsedChanged?.call(!widget.sidebar.collapsed);
+    } else if (_isDrawerOpen) {
+      closeDrawer();
+    } else {
+      openDrawer();
+    }
+  }
+
+  /// Follows the drawer: once it closes, the focus goes back to the toggle
+  /// button or, without one, to where it was.
+  void _onDrawerChanged(bool open) {
+    if (open == _isDrawerOpen) return;
+    setState(() => _isDrawerOpen = open);
+    if (open) {
+      _previousFocus = FocusManager.instance.primaryFocus;
+      return;
+    }
+    final previous = _previousFocus;
+    _previousFocus = null;
+    if (_toggleFocusNode.context != null) {
+      _toggleFocusNode.requestFocus();
+    } else if (previous?.context != null) {
+      previous!.requestFocus();
+    }
+  }
+
+  /// Returns the sidebar for the drawer or for its place beside the body.
+  Widget _sidebar({required bool inDrawer}) => _SidebarScope(
+    inDrawer: inDrawer,
+    expanded: _expanded,
+    closeDrawer: closeDrawer,
+    child: widget.sidebar,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final background =
+        widget.backgroundColor ?? Oito2ChromeColors.maybeOf(context)?.frame;
+    // The drawer stays until it is told to close, and only then does the
+    // sidebar go back beside the body, so it is never built twice.
+    final drawer = _isDrawer || _isDrawerOpen;
+    return _SidebarScaffoldScope(
+      state: this,
+      isDrawer: _isDrawer,
+      shown: isSidebarShown,
+      canToggle: _toggleAction != null,
+      child: CallbackShortcuts(
+        bindings: {
+          if (_isDrawerOpen)
+            const SingleActivator(LogicalKeyboardKey.escape): closeDrawer,
+        },
+        child: Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: background,
+          appBar: widget.appBar,
+          bottomNavigationBar: widget.bottomNavigationBar,
+          onDrawerChanged: _onDrawerChanged,
+          drawer: drawer
+              ? Drawer(
+                  width: Oito2Layout.drawerWidth,
+                  backgroundColor: widget.sidebar.backgroundColor ?? background,
+                  child: SafeArea(child: _sidebar(inDrawer: true)),
+                )
+              : null,
+          body: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!drawer) _sidebar(inDrawer: false),
+              Expanded(key: const ValueKey('body'), child: widget.body),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

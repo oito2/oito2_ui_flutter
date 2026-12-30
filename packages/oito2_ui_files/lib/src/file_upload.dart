@@ -108,14 +108,13 @@ class _Oito2FileUploadState extends State<Oito2FileUpload> {
   String? _defaultHint(BuildContext context) {
     final strings = Oito2Localizations.of(context);
     final controller = widget.controller;
+    final types = controller.accept
+        .map((group) => group.label ?? group.extensions?.join(', '))
+        .whereType<String>()
+        .where((name) => name.isNotEmpty)
+        .join(', ');
     final parts = <String>[
-      if (controller.accept.isNotEmpty)
-        strings.acceptedFileTypes(
-          controller.accept
-              .map((group) => group.label ?? group.extensions?.join(', '))
-              .whereType<String>()
-              .join(', '),
-        ),
+      if (types.isNotEmpty) strings.acceptedFileTypes(types),
       if (controller.maxFileSize case final max?)
         strings.maxFileSizeHint(Oito2Format.of(context).bytes(max)),
     ];

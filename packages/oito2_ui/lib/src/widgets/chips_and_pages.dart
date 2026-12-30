@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -114,6 +115,46 @@ class _Oito2ChoiceChipBarState extends State<Oito2ChoiceChipBar> {
   bool _canGoBack = false;
   bool _canGoForward = false;
 
+  /// The keys of the segments, by index.
+  final List<GlobalKey> _segmentKeys = [];
+
+  @override
+  void didUpdateWidget(Oito2ChoiceChipBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final old = oldWidget.isSelected;
+    for (var i = 0; i < widget.isSelected.length; i++) {
+      if (!widget.isSelected[i] || (i < old.length && old[i])) continue;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_reveal(i));
+      });
+      return;
+    }
+  }
+
+  /// Scrolls the row as little as needed to show the whole segment at
+  /// [index]; then again, unless [settled], as an arrow button that
+  /// appears takes part of the row.
+  Future<void> _reveal(int index, {bool settled = false}) async {
+    if (!_controller.hasClients || index >= _segmentKeys.length) return;
+    final segment = _segmentKeys[index].currentContext?.findRenderObject();
+    if (segment == null) return;
+    final viewport = RenderAbstractViewport.maybeOf(segment);
+    if (viewport == null) return;
+    final leading = viewport.getOffsetToReveal(segment, 0).offset;
+    final trailing = viewport.getOffsetToReveal(segment, 1).offset;
+    final pixels = _controller.position.pixels;
+    if (pixels > leading) {
+      await _scrollBy(leading - pixels);
+    } else if (pixels < trailing) {
+      await _scrollBy(trailing - pixels);
+    } else {
+      return;
+    }
+    if (settled || !mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) await _reveal(index, settled: true);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -148,20 +189,22 @@ class _Oito2ChoiceChipBarState extends State<Oito2ChoiceChipBar> {
 
   /// Scrolls the row by [delta], within its extent, animating unless
   /// animations are disabled.
-  void _scrollBy(double delta) {
+  Future<void> _scrollBy(double delta) async {
     final position = _controller.position;
     final target = (position.pixels + delta).clamp(
       position.minScrollExtent,
       position.maxScrollExtent,
     );
     final duration = motionDuration(context, Oito2Motion.slow);
-    duration == Duration.zero
-        ? _controller.jumpTo(target)
-        : _controller.animateTo(
-            target,
-            duration: duration,
-            curve: Oito2Motion.standard,
-          );
+    if (duration == Duration.zero) {
+      _controller.jumpTo(target);
+      return;
+    }
+    await _controller.animateTo(
+      target,
+      duration: duration,
+      curve: Oito2Motion.standard,
+    );
   }
 
   /// Builds the connected segments, one per label, wrapping over rows
@@ -170,6 +213,9 @@ class _Oito2ChoiceChipBarState extends State<Oito2ChoiceChipBar> {
     final scheme = Theme.of(context).colorScheme;
     final enabled = widget.onSelected != null;
     final band = controlHeightOf(context);
+    while (_segmentKeys.length < widget.labels.length) {
+      _segmentKeys.add(GlobalKey());
+    }
     return _SegmentRows(
       wrap: wrap,
       runSpacing: widget.spacing ?? Oito2SpacingTheme.of(context).sm,
@@ -185,6 +231,7 @@ class _Oito2ChoiceChipBarState extends State<Oito2ChoiceChipBar> {
       children: [
         for (var i = 0; i < widget.labels.length; i++)
           _ChipSegment(
+            key: _segmentKeys[i],
             label: widget.labels[i],
             selected: widget.isSelected[i],
             showCheckmark: widget.showCheckmark,
@@ -203,8 +250,9 @@ class _Oito2ChoiceChipBarState extends State<Oito2ChoiceChipBar> {
       tooltip: forward
           ? widget.nextLabel ?? Oito2Localizations.of(context).scrollForward
           : widget.previousLabel ?? Oito2Localizations.of(context).scrollBack,
-      onPressed: () =>
-          _scrollBy(forward ? widget.scrollStep : -widget.scrollStep),
+      onPressed: () => unawaited(
+        _scrollBy(forward ? widget.scrollStep : -widget.scrollStep),
+      ),
       icon: Icon(directionalChevron(context, forward: forward)),
     );
     return NotificationListener<ScrollMetricsNotification>(
@@ -236,6 +284,7 @@ class _Oito2ChoiceChipBarState extends State<Oito2ChoiceChipBar> {
 /// when [selected]. A null [onTap] disables it.
 class _ChipSegment extends StatelessWidget {
   const _ChipSegment({
+    super.key,
     required this.label,
     required this.selected,
     required this.showCheckmark,

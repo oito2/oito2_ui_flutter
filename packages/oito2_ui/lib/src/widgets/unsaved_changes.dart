@@ -129,15 +129,24 @@ class Oito2UnsavedChangesController {
   /// Removes [handler], added by [addHandler].
   void removeHandler(Oito2LeaveHandler handler) => _handlers.remove(handler);
 
+  /// Whether the handlers are being asked.
+  bool _asking = false;
+
   /// Asks every handler, the last added first, until one refuses.
   ///
   /// Returns true when there are no handlers or all of them allow
-  /// leaving.
+  /// leaving, and false at once while an earlier call is still asking.
   Future<bool> confirmLeave() async {
-    for (final handler in _handlers.reversed.toList()) {
-      if (!await handler()) return false;
+    if (_asking) return false;
+    _asking = true;
+    try {
+      for (final handler in _handlers.reversed.toList()) {
+        if (!await handler()) return false;
+      }
+      return true;
+    } finally {
+      _asking = false;
     }
-    return true;
   }
 }
 
@@ -234,6 +243,12 @@ class _Oito2UnsavedChangesGuardState extends State<Oito2UnsavedChangesGuard> {
   Oito2UnsavedChangesController? _registeredScope;
   Oito2WindowCloseGuard? _registeredWindow;
 
+  /// The guards with changes of each route, which one pop asks in turn.
+  static final _routeGuards = Expando<Oito2UnsavedChangesController>();
+
+  ModalRoute<Object?>? _route;
+  Oito2UnsavedChangesController? _registeredRoute;
+
   Listenable get _source => widget.form ?? widget.isDirty!;
 
   bool get _readDirty => widget.form?.isDirty ?? widget.isDirty!.value;
@@ -249,6 +264,7 @@ class _Oito2UnsavedChangesGuardState extends State<Oito2UnsavedChangesGuard> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _scope = Oito2UnsavedChangesScope.maybeOf(context);
+    _route = ModalRoute.of(context);
     _window = switch (Oito2WindowScope.maybeOf(context)) {
       final Oito2WindowCloseGuard guard => guard,
       _ => null,
@@ -284,9 +300,17 @@ class _Oito2UnsavedChangesGuardState extends State<Oito2UnsavedChangesGuard> {
     _sync();
   }
 
-  /// Registers the handler with the scope and the window while there are
-  /// changes, and removes it otherwise.
+  /// Registers the handler with the scope, the window and the route while
+  /// there are changes, and removes it otherwise.
   void _sync() {
+    final route = _route;
+    final guards = _dirty && route != null
+        ? _routeGuards[route] ??= Oito2UnsavedChangesController()
+        : null;
+    if (!identical(guards, _registeredRoute)) {
+      _registeredRoute?.removeHandler(_confirm);
+      _registeredRoute = guards?..addHandler(_confirm);
+    }
     final scope = _dirty ? _scope : null;
     if (!identical(scope, _registeredScope)) {
       _registeredScope?.removeHandler(_confirm);
@@ -342,9 +366,13 @@ class _Oito2UnsavedChangesGuardState extends State<Oito2UnsavedChangesGuard> {
 
   /// Asks before a blocked pop and pops with [result] when the user
   /// leaves.
+  ///
+  /// A pop reaches every guard of the route: the first one asks them all,
+  /// and the others are refused while it does.
   Future<void> _onPop(bool didPop, Object? result) async {
     if (didPop) return;
-    if (!await _confirm() || !mounted) return;
+    final allowed = await (_registeredRoute?.confirmLeave() ?? _confirm());
+    if (!allowed || !mounted) return;
     final route = ModalRoute.of(context);
     if (route != null && !route.isCurrent) return;
     Navigator.of(context).pop(result);
